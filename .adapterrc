@@ -1,0 +1,6 @@
+{
+  "buildPlatform": "web-mobile",
+  "skipBuild": true,
+  "isZip": true,
+  "exportChannels": ["AppLovin", "Mintegral", "Facebook", "Google", "Unity", "TikTok"]
+}

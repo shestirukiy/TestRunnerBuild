@@ -1,0 +1,13 @@
+{
+  "name": "RunnerTest1",
+  "uuid": "14669a4b-e0c5-4537-bb7c-dcb17f0ade9b",
+  "creator": {
+    "version": "3.8.8",
+    "registry": {
+      "remote": {}
+    },
+    "dependencies": {
+      "plugin-import-2x": "1.1.10"
+    }
+  }
+}

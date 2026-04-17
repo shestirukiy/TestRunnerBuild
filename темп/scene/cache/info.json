@@ -1,0 +1,11 @@
+{
+    "systemInfo": {
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz",
+        "version": "Windows 11 Pro"
+    },
+    "sceneListMap": {
+        "86f701d7-084e-48af-97ca-65997322ca10": "H:\\CocosTest\\RunnerTest10\\assets\\Level1.scene"
+    },
+    "deviceMd5": "be23e631d91b4fd62faf4e074b606ea0"
+}

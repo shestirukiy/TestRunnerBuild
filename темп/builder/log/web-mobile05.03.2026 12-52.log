@@ -1,0 +1,468 @@
+05.03.2026 12:53:02 - debug: =================================== build Task (web-mobile) Start ================================
+05.03.2026 12:53:02 - debug: Start build task, options:{"platform":"web-mobile","outputName":"web-mobile","taskName":"web-mobile","buildMode":"normal","mainBundleCompressionType":"merge_dep","packages":{"adsense-h5g-plugin":{"enableAdsense":false,"enableTestAd":false,"__version__":"1.0.1","AFPHostPropertyCode":"ca-host-pub-5396158963872751","AFPHostDomain":"douyougame.com","otherAFPHostPropertyCode":"","otherAFPDomain":""},"web-mobile":{"useWebGPU":false,"orientation":"auto","embedWebDebugger":false},"cocos-service":{"configID":"bee3d4","services":[]}},"name":"RunnerTest1","server":"","engineModulesConfigKey":"defaultConfig","buildPath":"H:\\CocosTest\\TestBuild","debug":false,"mangleProperties":false,"md5Cache":false,"skipCompressTexture":true,"sourceMaps":"inline","overwriteProjectSettings":{"includeModules":{"gfx-webgl2":"on","physics":"inherit-project-setting","physics-2d":"inherit-project-setting"},"macroConfig":{"cleanupImageCache":"inherit-project-setting"}},"nativeCodeBundleMode":"both","polyfills":{"asyncFunctions":true},"experimentalEraseModules":false,"startSceneAssetBundle":false,"bundleConfigs":[],"inlineEnum":false,"useBuiltinServer":false,"md5CacheOptions":{"excludes":[],"includes":[],"replaceOnly":[],"handleTemplateMd5Link":true},"mainBundleIsRemote":false,"useSplashScreen":true,"bundleCommonChunk":false,"packAutoAtlas":true,"startScene":"86f701d7-084e-48af-97ca-65997322ca10","scenes":[{"url":"db://assets/Level1.scene","uuid":"86f701d7-084e-48af-97ca-65997322ca10"}],"wasmCompressionMode":false,"binGroupConfig":{"threshold":16,"enable":false},"logDest":"project://temp/builder/log/web-mobile05.03.2026 12-52.log"}
+05.03.2026 12:53:02 - debug: Build with Cocos Creator 3.8.8
+05.03.2026 12:53:02 - debug: cocos-service:(onBeforeBuild) start..., progress: 0%
+05.03.2026 12:53:02 - debug: // ---- build task cocos-service：onBeforeBuild ----
+05.03.2026 12:53:02 - debug: // ---- build task cocos-service：onBeforeBuild ---- (9ms)
+05.03.2026 12:53:02 - debug: cocos-service:(onBeforeBuild) in 9 ms ✓, progress: 2%
+05.03.2026 12:53:02 - debug: scene:(onBeforeBuild) start..., progress: 2%
+05.03.2026 12:53:02 - debug: // ---- build task scene：onBeforeBuild ----
+05.03.2026 12:53:02 - debug: // ---- build task scene：onBeforeBuild ---- (2ms)
+05.03.2026 12:53:02 - debug: scene:(onBeforeBuild) in 2 ms ✓, progress: 4%
+05.03.2026 12:53:02 - debug: playable-ads-adapter:(onBeforeBuild) start..., progress: 4%
+05.03.2026 12:53:02 - debug: // ---- build task playable-ads-adapter：onBeforeBuild ----
+05.03.2026 12:53:02 - log: {"platform":"web-mobile","outputName":"web-mobile","taskName":"web-mobile","buildMode":"normal","mainBundleCompressionType":"merge_dep","packages":{"adsense-h5g-plugin":{"enableAdsense":false,"enableTestAd":false,"__version__":"1.0.1","AFPHostPropertyCode":"ca-host-pub-5396158963872751","AFPHostDomain":"douyougame.com","otherAFPHostPropertyCode":"","otherAFPDomain":""},"web-mobile":{"useWebGPU":false,"orientation":"auto","embedWebDebugger":false},"cocos-service":{"configID":"bee3d4","services":[]}},"name":"RunnerTest1","server":"","engineModulesConfigKey":"defaultConfig","buildPath":"H:\\CocosTest\\TestBuild","debug":false,"mangleProperties":false,"md5Cache":false,"skipCompressTexture":true,"sourceMaps":"inline","overwriteProjectSettings":{"includeModules":{"gfx-webgl2":"on","physics":"inherit-project-setting","physics-2d":"inherit-project-setting"},"macroConfig":{"cleanupImageCache":"inherit-project-setting"}},"nativeCodeBundleMode":"both","polyfills":{"asyncFunctions":true},"experimentalEraseModules":false,"startSceneAssetBundle":false,"bundleConfigs":[],"inlineEnum":false,"useBuiltinServer":false,"md5CacheOptions":{"excludes":[],"includes":[],"replaceOnly":[],"handleTemplateMd5Link":true},"mainBundleIsRemote":false,"useSplashScreen":true,"bundleCommonChunk":false,"packAutoAtlas":true,"startScene":"86f701d7-084e-48af-97ca-65997322ca10","scenes":[{"url":"db://assets/Level1.scene","uuid":"86f701d7-084e-48af-97ca-65997322ca10"}],"wasmCompressionMode":false,"binGroupConfig":{"threshold":16,"enable":false},"logDest":"project://temp/builder/log/web-mobile05.03.2026 12-52.log"}
+05.03.2026 12:53:02 - log: playable-ads-adapter 进行预构建处理
+05.03.2026 12:53:02 - log: playable-ads-adapter 跳过预构建处理
+05.03.2026 12:53:02 - debug: // ---- build task playable-ads-adapter：onBeforeBuild ---- (4ms)
+05.03.2026 12:53:02 - debug: playable-ads-adapter:(onBeforeBuild) in 4 ms ✓, progress: 5%
+05.03.2026 12:53:02 - debug: Start lock asset db..., progress: 5%
+05.03.2026 12:53:02 - log: Asset DB is paused with build!
+05.03.2026 12:53:02 - debug: Query all assets info in project
+05.03.2026 12:53:02 - debug: init custom config: keepNodeUuid: false, useCache: true
+05.03.2026 12:53:02 - debug: web-mobile:(onAfterInit) start..., progress: 5%
+05.03.2026 12:53:02 - debug: // ---- build task web-mobile：onAfterInit ----
+05.03.2026 12:53:02 - debug: // ---- build task web-mobile：onAfterInit ---- (2ms)
+05.03.2026 12:53:02 - debug: web-mobile:(onAfterInit) in 2 ms ✓, progress: 7%
+05.03.2026 12:53:02 - debug: cocos-service:(onAfterInit) start..., progress: 7%
+05.03.2026 12:53:02 - debug: // ---- build task cocos-service：onAfterInit ----
+05.03.2026 12:53:02 - debug: // ---- build task cocos-service：onAfterInit ---- (8ms)
+05.03.2026 12:53:02 - debug: cocos-service:(onAfterInit) in 8 ms ✓, progress: 9%
+05.03.2026 12:53:02 - debug: adsense-h5g-plugin:(onBeforeBundleInit) start..., progress: 9%
+05.03.2026 12:53:02 - debug: adsense-h5g-plugin:(onBeforeBundleInit) start..., progress: 0%
+05.03.2026 12:53:02 - debug: // ---- build task adsense-h5g-plugin：onBeforeBundleInit ----
+05.03.2026 12:53:02 - debug: [adsense-h5g-plugin] remove script success
+05.03.2026 12:53:02 - debug: // ---- build task adsense-h5g-plugin：onBeforeBundleInit ---- (9ms)
+05.03.2026 12:53:02 - debug: adsense-h5g-plugin:(onBeforeBundleInit) in 9 ms ✓, progress: 9%
+05.03.2026 12:53:02 - debug: adsense-h5g-plugin:(onBeforeBundleInit) in 9 ms ✓, progress: 7%
+05.03.2026 12:53:02 - debug: Init all bundles start..., progress: 9%
+05.03.2026 12:53:02 - debug: Init all bundles start..., progress: 7%
+05.03.2026 12:53:02 - debug: Num of bundles: 3..., progress: 9%
+05.03.2026 12:53:02 - debug: Num of bundles: 3..., progress: 7%
+05.03.2026 12:53:02 - debug: web-mobile:(onAfterBundleInit) start..., progress: 9%
+05.03.2026 12:53:02 - debug: web-mobile:(onAfterBundleInit) start..., progress: 7%
+05.03.2026 12:53:02 - debug: // ---- build task web-mobile：onAfterBundleInit ----
+05.03.2026 12:53:02 - debug: // ---- build task web-mobile：onAfterBundleInit ---- (4ms)
+05.03.2026 12:53:02 - debug: web-mobile:(onAfterBundleInit) in 4 ms ✓, progress: 9%
+05.03.2026 12:53:02 - debug: web-mobile:(onAfterBundleInit) in 4 ms ✓, progress: 13%
+05.03.2026 12:53:02 - debug: Query asset bundle start, progress: 9%
+05.03.2026 12:53:02 - debug: // ---- build task Query asset bundle ----
+05.03.2026 12:53:02 - debug: Init bundle root assets start..., progress: 9%
+05.03.2026 12:53:02 - debug: Init bundle root assets start..., progress: 13%
+05.03.2026 12:53:02 - debug: Query preload assets/scripts from cc.config.json: 60f7195c-ec2a-45eb-ba94-8955f60e81d0,1c02ae6f-4492-4915-b8f8-7492a3b1e4cd,810e96e4-e456-4468-9b59-f4e8f39732c0,efe8e2a3-eace-427b-b4f1-cb8a937ec77d,e9aa9a3e-5b2b-4ac7-a2c7-073de2b2b24f,8bbdbcdd-5cd4-4100-b6d5-b7c9625b6107,50f4348b-c883-4e2f-8f11-ce233b859fa1,fda095cb-831d-4601-ad94-846013963de8,f92806d7-1768-443f-afe8-12bcde84d0f0,dd3a144d-ab7f-41f0-82b8-2e43a090d496,f0416e68-0200-4b77-a926-4f9d16e494da,970b0598-bcb0-4714-91fb-2e81440dccd8,bcd64cc6-2dd9-43f6-abbe-66318d332032,d930590d-bb92-4cc8-8bd1-23cd027f9edf,a3cd009f-0ab0-420d-9278-b9fdab939bbc,6a2d0734-bd9e-4ddf-946e-caa52498cb75,c27215d8-6835-4b68-bfbb-bdeac6100c04,b5d6115f-0370-4d7c-aad3-c194cc71cf98,871c3b6c-7379-419d-bda3-794b239ab90d,ff9b0199-ce04-4cfe-86cc-6c719f08d6e4,de1c2107-70c8-4021-8459-6399f24d01c6,cbf30902-517f-40dc-af90-a550bac27cf1,5c601d96-e4c7-4698-991b-7ee674b11079
+05.03.2026 12:53:02 - debug:   Number of all scenes: 1
+05.03.2026 12:53:02 - debug:   Number of all scripts: 19
+05.03.2026 12:53:02 - debug:   Number of other assets: 707
+05.03.2026 12:53:02 - debug: Init bundle root assets success..., progress: 9%
+05.03.2026 12:53:02 - debug: Init bundle root assets success..., progress: 13%
+05.03.2026 12:53:02 - debug: reload all scripts.
+05.03.2026 12:53:02 - log: creating executor ...
+05.03.2026 12:53:02 - debug: [[Executor]] reload before lock
+05.03.2026 12:53:02 - debug: Set detail map pack:///resolution-detail-map.json: {}
+05.03.2026 12:53:02 - groupCollapsed: Invalidate all modules
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\93\93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\93\93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/base" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl2" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-empty" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgpu" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/3d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/animation" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/skeletal-animation" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/2d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/rich-text" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/mask" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/graphics" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui-skew" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/affine-transform" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting-2d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle-2d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-framework" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-cannon" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-physx" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-ammo" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-builtin" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-framework" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-jsb" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-builtin" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-wasm" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/intersection-2d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/primitive" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/profiler" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/geometry-renderer" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/audio" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/video" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/xr" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/light-probe" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/terrain" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/webview" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tween" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tiled-map" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/vendor-google" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/spine" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/dragon-bones" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline-post-process" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/legacy-pipeline" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/base" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl2" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-empty" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgpu" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/3d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/animation" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/skeletal-animation" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/2d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/rich-text" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/mask" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/graphics" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui-skew" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/affine-transform" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting-2d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle-2d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-framework" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-cannon" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-physx" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-ammo" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-builtin" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-framework" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-builtin" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-wasm" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/intersection-2d" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/primitive" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/profiler" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/geometry-renderer" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/audio" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/video" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/xr" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/light-probe" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/terrain" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/webview" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tween" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tiled-map" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/spine" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/dragon-bones" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline-post-process" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/legacy-pipeline" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/vendor-google" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-jsb" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js" loaded.
+05.03.2026 12:53:02 - debug: Invalidating 'pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js'
+05.03.2026 12:53:02 - groupEnd: Invalidate all modules
+05.03.2026 12:53:02 - groupCollapsed: Imports all modules
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\6d\6d8fd2b0177941b032ddc0733af48a561fb60657.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\6d\6d8fd2b0177941b032ddc0733af48a561fb60657.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\50\50ec684ab28702df18cf262b25c26ec6d899c3a5.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\50\50ec684ab28702df18cf262b25c26ec6d899c3a5.js is not in module cache!
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\6a\6a5019a719a9014c047e67aa1cf34453ab8392ce.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\6a\6a5019a719a9014c047e67aa1cf34453ab8392ce.js is not in module cache!
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\e2\e2831fde95d58c09916d0f882742b7597544b8d1.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\e2\e2831fde95d58c09916d0f882742b7597544b8d1.js is not in module cache!
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\fd\fd74c742a972dbbcd3691d204a338b19a4515b62.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\fd\fd74c742a972dbbcd3691d204a338b19a4515b62.js is not in module cache!
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\b1\b18130d786bcadd1d0cb653401afdf2ede79b799.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\b1\b18130d786bcadd1d0cb653401afdf2ede79b799.js is not in module cache!
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\7d\7dd5f1b51da4ae6cb44c6f9d41d8fc719b109223.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\7d\7dd5f1b51da4ae6cb44c6f9d41d8fc719b109223.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/6a/6a5019a719a9014c047e67aa1cf34453ab8392ce.js" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/engine-export-to-editor/cc/editor/populate-internal-constants" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/7d/7dd5f1b51da4ae6cb44c6f9d41d8fc719b109223.js" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "cce:/internal/x/engine-export-to-editor/cc/editor/populate-internal-constants" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Register BuiltinPipelineSettings
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/e2/e2831fde95d58c09916d0f882742b7597544b8d1.js" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/fd/fd74c742a972dbbcd3691d204a338b19a4515b62.js" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Register BuiltinPipelinePassBuilder
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/b1/b18130d786bcadd1d0cb653401afdf2ede79b799.js" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Register BuiltinDepthOfFieldPass
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/50/50ec684ab28702df18cf262b25c26ec6d899c3a5.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\62\621a159ce4a7bac550092546e00c97e12458f12b.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\62\621a159ce4a7bac550092546e00c97e12458f12b.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Register DebugViewRuntimeControl
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/62/621a159ce4a7bac550092546e00c97e12458f12b.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\83\83bd94571dec45c8827c1ffc86bd8de133de4c27.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\83\83bd94571dec45c8827c1ffc86bd8de133de4c27.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Register CameraFollow
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/83/83bd94571dec45c8827c1ffc86bd8de133de4c27.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\14\145b2433cec1ed8ff480ad62d42496d5f00a99bd.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\14\145b2433cec1ed8ff480ad62d42496d5f00a99bd.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Register Coin
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/14/145b2433cec1ed8ff480ad62d42496d5f00a99bd.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\31\3171f329c2d543bc2d8d36ecafc9adf1afa9e6b0.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\31\3171f329c2d543bc2d8d36ecafc9adf1afa9e6b0.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Register GameManager
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/31/3171f329c2d543bc2d8d36ecafc9adf1afa9e6b0.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\eb\ebed3d28b850f5f124e8315da3459d63fd3faad2.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\eb\ebed3d28b850f5f124e8315da3459d63fd3faad2.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Register GameOverUI
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/eb/ebed3d28b850f5f124e8315da3459d63fd3faad2.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\f7\f74866dc758bf0118bc83b5c24833da07703ac15.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\f7\f74866dc758bf0118bc83b5c24833da07703ac15.js is not in module cache!
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\88\8867f97c90e864150e0435a6d4beec4238c51467.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\88\8867f97c90e864150e0435a6d4beec4238c51467.js is not in module cache!
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\df\df479e0cd925a209b1b1011569b1ca166cf50a5c.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\df\df479e0cd925a209b1b1011569b1ca166cf50a5c.js is not in module cache!
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\a4\a4255be1661bdbfded49faa0a7e9f24e490ea054.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\a4\a4255be1661bdbfded49faa0a7e9f24e490ea054.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Register ScoreManager
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/df/df479e0cd925a209b1b1011569b1ca166cf50a5c.js" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Register WinUI
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/a4/a4255be1661bdbfded49faa0a7e9f24e490ea054.js" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Register Player
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/88/8867f97c90e864150e0435a6d4beec4238c51467.js" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Register JumpOverlay
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/f7/f74866dc758bf0118bc83b5c24833da07703ac15.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\94\9452051368c5a5fffd7d644a1f25fdd8074bb4cf.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\94\9452051368c5a5fffd7d644a1f25fdd8074bb4cf.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Register LinkButton
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/94/9452051368c5a5fffd7d644a1f25fdd8074bb4cf.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\fc\fcfeddefd0b2d198daf2ecbf07f7b4b18740502b.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\fc\fcfeddefd0b2d198daf2ecbf07f7b4b18740502b.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Register Player
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/fc/fcfeddefd0b2d198daf2ecbf07f7b4b18740502b.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\70\703532e6c0cec011fe89ab9d316f2a478d38077a.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\70\703532e6c0cec011fe89ab9d316f2a478d38077a.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Register RestartButton
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/70/703532e6c0cec011fe89ab9d316f2a478d38077a.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\f3\f34a98d963f27ac2ffaf2e1de778c24e670f90a5.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\f3\f34a98d963f27ac2ffaf2e1de778c24e670f90a5.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Register ShowJump
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/f3/f34a98d963f27ac2ffaf2e1de778c24e670f90a5.js" loaded.
+05.03.2026 12:53:02 - debug: H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\0f\0f89c411edb355586c297c598a446b265f76fef2.js resolved to H:\CocosTest\RunnerTest4\temp\programming\packer-driver\targets\editor\chunks\0f\0f89c411edb355586c297c598a446b265f76fef2.js is not in module cache!
+05.03.2026 12:53:02 - debug: [[Executor]] Register StartOverlay
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/0f/0f89c411edb355586c297c598a446b265f76fef2.js" loaded.
+05.03.2026 12:53:02 - debug: [[Executor]] Module "pack:///chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js" loaded.
+05.03.2026 12:53:02 - groupEnd: Imports all modules
+05.03.2026 12:53:02 - debug: [[Executor]] after unlock
+05.03.2026 12:53:02 - debug: Incremental keys: regeneratorRuntime,b2jsb
+05.03.2026 12:53:02 - debug: Init bundle share assets start..., progress: 9%
+05.03.2026 12:53:02 - debug: Init bundle share assets start..., progress: 13%
+05.03.2026 12:53:02 - debug: Init bundle share assets success..., progress: 9%
+05.03.2026 12:53:02 - debug: Init bundle share assets success..., progress: 13%
+05.03.2026 12:53:02 - debug: handle json group in bundle internal
+05.03.2026 12:53:02 - debug: handle json group in bundle internal success
+05.03.2026 12:53:02 - debug: handle json group in bundle main
+05.03.2026 12:53:02 - debug: handle json group in bundle GopPNG
+05.03.2026 12:53:02 - debug: handle json group in bundle GopPNG success
+05.03.2026 12:53:02 - debug: handle json group in bundle main success
+05.03.2026 12:53:02 - debug: // ---- build task Query asset bundle ---- (426ms)
+05.03.2026 12:53:02 - log: run build task Query asset bundle success in 426 ms√, progress: 14%
+05.03.2026 12:53:02 - debug: [Build Memory track]: Query asset bundle start:235.18MB, end 236.92MB, increase: 1.74MB
+05.03.2026 12:53:02 - debug: Query asset bundle start, progress: 14%
+05.03.2026 12:53:02 - debug: // ---- build task Query asset bundle ----
+05.03.2026 12:53:02 - debug: // ---- build task Query asset bundle ---- (143ms)
+05.03.2026 12:53:02 - log: run build task Query asset bundle success in 143 ms√, progress: 19%
+05.03.2026 12:53:02 - debug: [Build Memory track]: Query asset bundle start:236.96MB, end 237.17MB, increase: 209.01KB
+05.03.2026 12:53:02 - debug: Build script start, progress: 19%
+05.03.2026 12:53:02 - debug: // ---- build task Build script ----
+05.03.2026 12:53:03 - log: [buildPolyfillsCommand]enter sub process 17444, 9229, see: chrome://inspect/#devices
+05.03.2026 12:53:10 - debug: execute-script-end with buildPolyfillsCommand 7342ms
+05.03.2026 12:53:10 - debug: Generate systemJs..., progress: 19%
+05.03.2026 12:53:17 - debug: execute-script-end with buildSystemJsCommand 7047ms
+05.03.2026 12:53:17 - debug: Build project script start..., progress: 19%
+05.03.2026 12:53:17 - debug: Build project script start..., progress: 13%
+05.03.2026 12:53:23 - log: [buildScriptCommand]Number of non-entry chunks: 3
+05.03.2026 12:53:23 - debug: execute-script-end with buildScriptCommand 6776ms
+05.03.2026 12:53:23 - debug: Copy externalScripts success!
+05.03.2026 12:53:23 - debug: Build project script in (6827 ms) √, progress: 19%
+05.03.2026 12:53:23 - debug: Build project script in (6827 ms) √, progress: 13%
+05.03.2026 12:53:23 - debug: Build engine start..., progress: 19%
+05.03.2026 12:53:23 - debug: mangleProperties is enabled, found engine-mangle-config.json, use it
+05.03.2026 12:53:24 - debug: Error: Exit process with code:null, signal:SIGTERM in task build-script    at ChildProcess.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\worker-pools\sub-process-manager.ccc:1:2409)    at ChildProcess.emit (node:events:519:28)    at Process.ChildProcess._handle.onexit (node:internal/child_process:294:12)
+05.03.2026 12:53:24 - debug: Use cache engine: {link(C:\Users\SHESTI~1\AppData\Local\Temp\CocosCreator\3.8.8\builder\engine\9d70af5655d240b0ecf9192740faa869)}
+05.03.2026 12:53:24 - debug: Use cache, md5String: debug=false,sourceMaps="inline",includeModules=["2d","affine-transform","animation","audio","base","custom-pipeline","dragon-bones","gfx-webgl","gfx-webgl2","graphics","intersection-2d","mask","particle-2d","physics-2d-box2d","profiler","rich-text","spine-3.8","tiled-map","tween","ui","video","webview","custom-pipeline-builtin-scripts"],engineVersion="3.8.8",platformType="HTML5",split=false,nativeCodeBundleMode="both",targets=undefined,entry="C:\\ProgramData\\cocos\\editors\\Creator\\3.8.8\\resources\\resources\\3d\\engine",noDeprecatedFeatures=undefined,loose=true,assetURLFormat="runtime-resolved",flags={"DEBUG":false,"LOAD_BULLET_MANUALLY":false,"LOAD_SPINE_MANUALLY":false,"WEBGPU":false},preserveType=undefined,wasmCompressionMode=false,enableNamedRegisterForSystemJSModuleFormat=undefined,mangleProperties=false,inlineEnum=false,
+05.03.2026 12:53:24 - debug: Use cache, options: {  "entry": "C:\\ProgramData\\cocos\\editors\\Creator\\3.8.8\\resources\\resources\\3d\\engine",  "debug": false,  "mangleProperties": false,  "inlineEnum": false,  "sourceMaps": "inline",  "includeModules": [    "2d",    "affine-transform",    "animation",    "audio",    "base",    "custom-pipeline",    "dragon-bones",    "gfx-webgl",    "gfx-webgl2",    "graphics",    "intersection-2d",    "mask",    "particle-2d",    "physics-2d-box2d",    "profiler",    "rich-text",    "spine-3.8",    "tiled-map",    "tween",    "ui",    "video",    "webview",    "custom-pipeline-builtin-scripts"  ],  "engineVersion": "3.8.8",  "md5Map": [],  "engineName": "cocos-js",  "output": "H:\\CocosTest\\TestBuild\\web-mobile\\cocos-js",  "platformType": "HTML5",  "useCache": true,  "nativeCodeBundleMode": "both",  "wasmCompressionMode": false,  "split": false,  "assetURLFormat": "runtime-resolved",  "flags": {    "DEBUG": false,    "LOAD_BULLET_MANUALLY": false,    "LOAD_SPINE_MANUALLY": false,    "WEBGPU": false  }}
+05.03.2026 12:53:24 - debug: Build engine in (142 ms) √, progress: 19%
+05.03.2026 12:53:24 - debug: Copy plugin script ..., progress: 19%
+05.03.2026 12:53:24 - debug: Generate import-map..., progress: 19%
+05.03.2026 12:53:24 - debug: // ---- build task Build script ---- (21388ms)
+05.03.2026 12:53:24 - log: run build task Build script success in 21 s√, progress: 24%
+05.03.2026 12:53:24 - debug: [Build Memory track]: Build script start:237.31MB, end 226.74MB, increase: -10830.64KB
+05.03.2026 12:53:24 - debug: Build Assets start, progress: 24%
+05.03.2026 12:53:24 - debug: // ---- build task Build Assets ----
+05.03.2026 12:53:24 - debug: Build bundles..., progress: 24%
+05.03.2026 12:53:24 - debug: Pack Images start, progress: 24%
+05.03.2026 12:53:24 - debug: Pack Images start, progress: 13%
+05.03.2026 12:53:24 - debug: Number of pac assets: 3
+05.03.2026 12:53:24 - debug: Get Cache info of pac success {asset(c69bdfa9-1d19-4bfd-aedb-f8faa2742e8b)}
+05.03.2026 12:53:24 - debug: Get Cache info of pac success {asset(3249a1f8-a66c-405a-b2f5-872731ec906a)}
+05.03.2026 12:53:24 - debug: Number of pack results: 2
+05.03.2026 12:53:24 - debug: start collect depend assets in pacc69bdfa9-1d19-4bfd-aedb-f8faa2742e8b
+05.03.2026 12:53:24 - debug: start collect depend assets in pac3249a1f8-a66c-405a-b2f5-872731ec906a
+05.03.2026 12:53:24 - debug: start sort bundle in pac3249a1f8-a66c-405a-b2f5-872731ec906a
+05.03.2026 12:53:24 - warn: The Image asset({asset(0c0f9366-8677-42ec-aed7-b8b9d5daeaa7)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(d93938cd-3abb-4fe9-807f-6551ea80e4b4)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(31a895c2-ec8d-4521-842e-a1b04328849f)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(c59fc556-22d4-44f6-b479-a0cddb8210fc)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(8100bd83-3332-449a-9412-2e1849c340bf)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(2b199c94-2713-47aa-b1f9-a167213da81d)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(7eec4d55-841b-4c44-96f1-4ae197d55901)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(aa00fe3e-aa33-4ff2-8739-bf5abdde8d4b)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(3b893946-eea5-4e9a-a066-c9a5c47190ae)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330,deddc4b6-e4a7-446f-8c1d-9d488245f8b0)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(0b284d4a-e078-44a4-923f-e1cd8c0faac5)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(45b19245-c6c6-44dc-ad3d-1e203ee2af94)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(0e07b1cd-cb85-4197-8c75-d16a06b38e44)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(46e996f1-46be-442c-9d3e-3daac1f1b32b)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(82f9da6d-e7dd-4321-89b5-653a60d01d39)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(6652005f-456f-4ae6-8a20-2ca71618a903)}) in the atlas has been directly used by other asset ({asset(feb41389-9639-45f5-96c9-65f116c17330)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - debug: end sort bundle in pac3249a1f8-a66c-405a-b2f5-872731ec906a
+05.03.2026 12:53:24 - debug: start sort bundle in pacc69bdfa9-1d19-4bfd-aedb-f8faa2742e8b
+05.03.2026 12:53:24 - warn: The Image asset({asset(f142d52d-70fb-4d3f-9c9b-00542cc6d513)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(08dc9d6f-0249-4c25-9b41-1979906d4e16)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(0ed202f1-5577-475d-917c-7ca043abb716)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(123ddb57-1275-4975-a546-d8f5a84fe852)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(193b3a60-6fd1-46b7-b368-94ef4d4ca28a)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(19c2fc99-bad3-4502-91fd-c5c65852b34d)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(2aff9f16-b463-489f-98d0-2c29c886ae78)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(2b2a19c2-7094-4c47-96b5-b3970117db51)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(311e5f3d-f203-466a-b386-79384887b0aa)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(5d1e8454-bb9d-4c47-86f6-a4eece811122)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(758c2ac0-dc3d-459a-851d-362c64216346)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(84096af0-3059-4237-8aac-aa82a5be8c93)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(8805ca9c-ecbb-4274-977f-9ecefd3482b0)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(ab29ae41-4132-4a98-b386-7519d4f222c0)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(c349d88b-4bc7-4f56-82c8-08047b5c1046)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(fe987143-4a53-45ce-a5c9-80227c09348d)}) in the atlas has been directly used by other asset ({asset(d48ff762-f73d-4da7-aed4-819eaacfbb5d)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(19cfb35b-c528-4c9a-b8b7-5d3b3f6753bf)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(29f31c40-0204-47da-a797-00045406513f)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(b510726c-cccf-4748-bcb5-1a515b62e498)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(e283a492-d612-4237-ade3-620861bcaf2c)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(43325078-b75c-4870-ba54-b931eff96b6a)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(9d2ba35d-0015-4fc3-a824-758d6910e768)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(da58e949-bd81-4bbc-ba62-4f76e7995c6f)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(9777ec2e-f30c-4d44-a72c-93dd99d394ab)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(42f8c581-5733-4827-861b-609d05e84271)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(b6a3843a-dde4-48be-9ed8-5e3989067cc3)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(5fe26ee4-00fc-4f13-8790-f5ccc6defbfe)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(83f88acf-5857-404f-9eca-476519f9c35c)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(980197e1-acb8-4f3b-9552-894747ca694f)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(99dedc78-205f-4eb8-81ed-e6257e8d0cd8)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(c04e7daa-744a-4cb2-8194-7a2bf2c3be5d)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(39dd216d-35ac-41d5-917b-1a67cdfed747)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(28814776-10f4-4284-a548-ea23e71fd14f)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(c6d4abcf-6f02-4f49-8fcb-02dde461e42d)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(4d1340c3-459e-4e9c-b042-3eb184389de0)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(7d7fa2b8-2cc2-4313-8e0f-860322d724b8)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(5cd75b28-fd0b-4688-a1a8-90447967082a)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(21be4382-abb2-4232-bda8-f0a836071f44)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(754cdfba-70de-4c3e-b822-31d0836dc159)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(3ccf6010-04e1-4a78-a484-8382eea3a167)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(0f367190-a5bc-4e75-8a9e-9defa4845f4a)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(2104a949-8756-4e7b-8992-b79fa280d936)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(c2162a40-515c-44c7-84c6-0ed86382e458)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(96833fa0-2375-4b18-bdee-5ad9e1c99853)}) in the atlas has been directly used by other asset ({asset(827b4ad7-adf5-4e92-858b-20c9942adc8c)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(0784f4ab-f994-48d7-b527-905edd797d6c)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(253825d0-2cb8-4fa8-8146-eb0604c134a5)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(d4172acc-0849-4974-ac11-0734e2c08e04)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(d33f1a44-65b5-4f8e-b37d-bed584392471)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(dcd3f7d4-9c5b-4e9f-bc03-c34bcbe4c2e5)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(0bcacf2e-286d-4ac2-a145-11eb8d7f45cc)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(fde16ae0-8247-4468-bc09-71bc31101384)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(4da89492-f4dd-4e13-ac2e-8624a6f3bb7e)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(a08255dc-fe3e-4f01-b07f-1c327ec47468)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(d4f8e5ea-b050-4bb4-8816-4f7ba4eedaff)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(4df085f2-0d87-4a2d-b082-9d8588cdfbee)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(0dd9ba6d-b714-49fb-8081-b18923e35562)}) in the atlas has been directly used by other asset ({asset(86f701d7-084e-48af-97ca-65997322ca10,54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(534c3550-3cfd-4bfa-af92-588b4ab006e1)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(c14d58c5-c7ac-448d-a17d-acf26e97375a)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(d7f5b8ab-31af-4ccb-bf30-f2b00d6c1298)}) in the atlas has been directly used by other asset ({asset(60e07336-dd16-4bee-a6ce-0d9ddeaaf87f)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - warn: The Image asset({asset(3a18fd41-8273-4d88-a1a5-563af5184e09)}) in the atlas has been directly used by other asset ({asset(54998710-2912-4993-9387-31747ea18540)}). The original asset and the new combined image asset will be generated at the same time. We recommended you to move the current image asset out of the folder of atlas.
+05.03.2026 12:53:24 - debug: end sort bundle in pacc69bdfa9-1d19-4bfd-aedb-f8faa2742e8b
+05.03.2026 12:53:24 - debug: builder:pack-auto-atlas-image (888ms)
+05.03.2026 12:53:24 - debug: Pack Images success, progress: 24%
+05.03.2026 12:53:24 - debug: Pack Images success, progress: 13%
+05.03.2026 12:53:24 - debug: Output asset in bundles start, progress: 24%
+05.03.2026 12:53:24 - debug: Output asset in bundles start, progress: 13%
+05.03.2026 12:53:24 - debug: Handle all json groups in bundle internal
+05.03.2026 12:53:24 - debug: handle json group
+05.03.2026 12:53:24 - debug: Handle all json groups in bundle main
+05.03.2026 12:53:25 - debug: handle json group
+05.03.2026 12:53:25 - debug: Handle all json groups in bundle GopPNG
+05.03.2026 12:53:25 - debug: handle json group
+05.03.2026 12:53:25 - debug: handle single json
+05.03.2026 12:53:25 - debug: Json group(0c414f3cc) compile success，json number: 6
+05.03.2026 12:53:25 - debug: Json group(04f923b60) compile success，json number: 6
+05.03.2026 12:53:25 - debug: handle single json
+05.03.2026 12:53:25 - debug: Json group(016632e08) compile success，json number: 6
+05.03.2026 12:53:25 - debug: Json group(0913fbff1) compile success，json number: 6
+05.03.2026 12:53:25 - debug: Json group(0a4294fb8) compile success，json number: 6
+05.03.2026 12:53:25 - debug: handle single json
+05.03.2026 12:53:25 - debug: Output asset in bundles success, progress: 24%
+05.03.2026 12:53:25 - debug: Output asset in bundles success, progress: 13%
+05.03.2026 12:53:25 - debug: Output asset in bundles start, progress: 24%
+05.03.2026 12:53:25 - debug: Output asset in bundles start, progress: 13%
+05.03.2026 12:53:25 - debug: compress config of bundle internal...
+05.03.2026 12:53:25 - debug: compress config of bundle internal success
+05.03.2026 12:53:25 - debug: compress config of bundle main...
+05.03.2026 12:53:25 - debug: compress config of bundle main success
+05.03.2026 12:53:25 - debug: compress config of bundle GopPNG...
+05.03.2026 12:53:25 - debug: compress config of bundle GopPNG success
+05.03.2026 12:53:25 - debug: output config of bundle internal
+05.03.2026 12:53:25 - debug: output config of bundle internal success
+05.03.2026 12:53:25 - debug: output config of bundle main
+05.03.2026 12:53:25 - debug: output config of bundle main success
+05.03.2026 12:53:25 - debug: output config of bundle GopPNG
+05.03.2026 12:53:25 - debug: output config of bundle GopPNG success
+05.03.2026 12:53:25 - debug: Output asset in bundles success, progress: 24%
+05.03.2026 12:53:25 - debug: Output asset in bundles success, progress: 13%
+05.03.2026 12:53:25 - debug: // ---- build task Build Assets ---- (1494ms)
+05.03.2026 12:53:25 - log: run build task Build Assets success in 1 s√, progress: 29%
+05.03.2026 12:53:25 - debug: [Build Memory track]: Build Assets start:226.78MB, end 239.80MB, increase: 13.02MB
+05.03.2026 12:53:25 - debug: Sort some build options to settings.json start, progress: 29%
+05.03.2026 12:53:25 - debug: // ---- build task Sort some build options to settings.json ----
+05.03.2026 12:53:25 - debug: // ---- build task Sort some build options to settings.json ---- (3ms)
+05.03.2026 12:53:25 - log: run build task Sort some build options to settings.json success in 3 ms√, progress: 31%
+05.03.2026 12:53:25 - debug: [Build Memory track]: Sort some build options to settings.json start:239.89MB, end 239.92MB, increase: 30.43KB
+05.03.2026 12:53:25 - debug: Fill script data to settings start, progress: 31%
+05.03.2026 12:53:25 - debug: // ---- build task Fill script data to settings ----
+05.03.2026 12:53:25 - debug: // ---- build task Fill script data to settings ---- (3ms)
+05.03.2026 12:53:25 - log: run build task Fill script data to settings success in 3 ms√, progress: 32%
+05.03.2026 12:53:25 - debug: [Build Memory track]: Fill script data to settings start:239.95MB, end 239.98MB, increase: 30.63KB
+05.03.2026 12:53:25 - debug: Sort some build options to settings.json start, progress: 32%
+05.03.2026 12:53:25 - debug: // ---- build task Sort some build options to settings.json ----
+05.03.2026 12:53:25 - debug: // ---- build task Sort some build options to settings.json ---- (8ms)
+05.03.2026 12:53:25 - log: run build task Sort some build options to settings.json success in 8 ms√, progress: 34%
+05.03.2026 12:53:25 - debug: [Build Memory track]: Sort some build options to settings.json start:240.01MB, end 240.15MB, increase: 141.62KB
+05.03.2026 12:53:25 - debug: web-mobile:(onBeforeCompressSettings) start..., progress: 34%
+05.03.2026 12:53:25 - debug: // ---- build task web-mobile：onBeforeCompressSettings ----
+05.03.2026 12:53:25 - debug: // ---- build task web-mobile：onBeforeCompressSettings ---- (2ms)
+05.03.2026 12:53:25 - debug: web-mobile:(onBeforeCompressSettings) in 2 ms ✓, progress: 36%
+05.03.2026 12:53:25 - debug: cocos-service:(onBeforeCompressSettings) start..., progress: 36%
+05.03.2026 12:53:25 - debug: // ---- build task cocos-service：onBeforeCompressSettings ----
+05.03.2026 12:53:25 - debug: // ---- build task cocos-service：onBeforeCompressSettings ---- (7ms)
+05.03.2026 12:53:25 - debug: cocos-service:(onBeforeCompressSettings) in 7 ms ✓, progress: 38%
+05.03.2026 12:53:25 - debug: Sort build template start, progress: 38%
+05.03.2026 12:53:25 - debug: // ---- build task Sort build template ----
+05.03.2026 12:53:25 - debug: // ---- build task Sort build template ---- (162ms)
+05.03.2026 12:53:25 - log: run build task Sort build template success in 162 ms√, progress: 43%
+05.03.2026 12:53:25 - debug: [Build Memory track]: Sort build template start:240.34MB, end 237.08MB, increase: -3338.54KB
+05.03.2026 12:53:25 - debug: cocos-service:(onAfterCompressSettings) start..., progress: 43%
+05.03.2026 12:53:25 - debug: // ---- build task cocos-service：onAfterCompressSettings ----
+05.03.2026 12:53:25 - debug: // ---- build task cocos-service：onAfterCompressSettings ---- (9ms)
+05.03.2026 12:53:25 - debug: cocos-service:(onAfterCompressSettings) in 9 ms ✓, progress: 45%
+05.03.2026 12:53:25 - debug: web-mobile:(onBeforeCopyBuildTemplate) start..., progress: 45%
+05.03.2026 12:53:25 - debug: // ---- build task web-mobile：onBeforeCopyBuildTemplate ----
+05.03.2026 12:53:25 - debug: // ---- build task web-mobile：onBeforeCopyBuildTemplate ---- (34ms)
+05.03.2026 12:53:25 - debug: web-mobile:(onBeforeCopyBuildTemplate) in 34 ms ✓, progress: 46%
+05.03.2026 12:53:25 - debug: Add md5 suffix to assets start, progress: 46%
+05.03.2026 12:53:25 - debug: // ---- build task Add md5 suffix to assets ----
+05.03.2026 12:53:25 - debug: // ---- build task Add md5 suffix to assets ---- (18ms)
+05.03.2026 12:53:25 - log: run build task Add md5 suffix to assets success in 18 ms√, progress: 56%
+05.03.2026 12:53:25 - debug: [Build Memory track]: Add md5 suffix to assets start:240.15MB, end 240.18MB, increase: 32.95KB
+05.03.2026 12:53:25 - debug: web-mobile:(onAfterBuild) start..., progress: 56%
+05.03.2026 12:53:25 - debug: // ---- build task web-mobile：onAfterBuild ----
+05.03.2026 12:53:25 - debug: // ---- build task web-mobile：onAfterBuild ---- (3ms)
+05.03.2026 12:53:25 - debug: web-mobile:(onAfterBuild) in 3 ms ✓, progress: 58%
+05.03.2026 12:53:25 - debug: cocos-service:(onAfterBuild) start..., progress: 58%
+05.03.2026 12:53:25 - debug: // ---- build task cocos-service：onAfterBuild ----
+05.03.2026 12:53:25 - debug: // ---- build task cocos-service：onAfterBuild ---- (57ms)
+05.03.2026 12:53:25 - debug: cocos-service:(onAfterBuild) in 57 ms ✓, progress: 60%
+05.03.2026 12:53:25 - debug: adsense-h5g-plugin:(onAfterBuild) start..., progress: 60%
+05.03.2026 12:53:25 - debug: // ---- build task adsense-h5g-plugin：onAfterBuild ----
+05.03.2026 12:53:25 - debug: // ---- build task adsense-h5g-plugin：onAfterBuild ---- (4ms)
+05.03.2026 12:53:25 - debug: adsense-h5g-plugin:(onAfterBuild) in 4 ms ✓, progress: 62%
+05.03.2026 12:53:25 - debug: playable-ads-adapter:(onAfterBuild) start..., progress: 62%
+05.03.2026 12:53:25 - debug: // ---- build task playable-ads-adapter：onAfterBuild ----
+05.03.2026 12:53:25 - log: {"platform":"web-mobile","outputName":"web-mobile","taskName":"web-mobile","buildMode":"normal","mainBundleCompressionType":"merge_dep","packages":{"adsense-h5g-plugin":{"enableAdsense":false,"enableTestAd":false,"__version__":"1.0.1","AFPHostPropertyCode":"ca-host-pub-5396158963872751","AFPHostDomain":"douyougame.com","otherAFPHostPropertyCode":"","otherAFPDomain":""},"web-mobile":{"useWebGPU":false,"orientation":"auto","embedWebDebugger":false},"cocos-service":{"configID":"bee3d4","services":[]}},"name":"RunnerTest1","server":"","engineModulesConfigKey":"defaultConfig","buildPath":"H:\\CocosTest\\TestBuild","debug":false,"mangleProperties":false,"md5Cache":false,"skipCompressTexture":true,"sourceMaps":"inline","overwriteProjectSettings":{"includeModules":{"gfx-webgl2":"on","physics":"inherit-project-setting","physics-2d":"inherit-project-setting"},"macroConfig":{"cleanupImageCache":"inherit-project-setting"}},"nativeCodeBundleMode":"both","polyfills":{"asyncFunctions":true},"experimentalEraseModules":false,"startSceneAssetBundle":false,"bundleConfigs":[],"inlineEnum":false,"useBuiltinServer":false,"md5CacheOptions":{"excludes":[],"includes":[],"replaceOnly":[],"handleTemplateMd5Link":true},"mainBundleIsRemote":false,"useSplashScreen":true,"bundleCommonChunk":false,"packAutoAtlas":true,"startScene":"86f701d7-084e-48af-97ca-65997322ca10","scenes":[{"url":"db://assets/Level1.scene","uuid":"86f701d7-084e-48af-97ca-65997322ca10"}],"wasmCompressionMode":false,"binGroupConfig":{"threshold":16,"enable":false},"logDest":"project://temp/builder/log/web-mobile05.03.2026 12-52.log"}
+05.03.2026 12:53:25 - log: 支持Worker，将开启子线程适配
+05.03.2026 12:53:25 - log: 不支持Worker，将开启主线程适配
+05.03.2026 12:53:25 - warn: Compression not enabled，aborting the image compression process
+05.03.2026 12:53:25 - error: Error: ENOENT: no such file or directory, open 'H:\CocosTest\RunnerTest4\build\web-mobile\index.html'    at Object.openSync (node:fs:573:18)    at Object.func [as openSync] (node:electron/js2c/node_init:2:2559)    at Object.readFileSync (node:fs:452:35)    at Object.t.readFileSync (node:electron/js2c/node_init:2:10245)    at Ya (H:\CocosTest\RunnerTest4\extensions\playable-ads-adapter\playable-adapter-core-b6c0debc.js:8:46326)    at Ju (H:\CocosTest\RunnerTest4\extensions\playable-ads-adapter\playable-adapter-core-b6c0debc.js:8:370824)    at H:\CocosTest\RunnerTest4\extensions\playable-ads-adapter\playable-adapter-core-b6c0debc.js:8:383811    at Object.exec3xAdapter (H:\CocosTest\RunnerTest4\extensions\playable-ads-adapter\playable-adapter-core-b6c0debc.js:8:383852)    at H:\CocosTest\RunnerTest4\extensions\playable-ads-adapter\3x-2c4c983c.js:1:2418
+05.03.2026 12:53:25 - debug: {"isTrusted":true}
+05.03.2026 12:53:25 - debug: // ---- build task playable-ads-adapter：onAfterBuild ---- (18ms)
+05.03.2026 12:53:25 - debug: playable-ads-adapter:(onAfterBuild) in 18 ms ✓, progress: 64%
+05.03.2026 12:53:25 - log: Asset DB is resume!
+05.03.2026 12:53:25 - debug: builder:build-project-total (23937ms)
+05.03.2026 12:53:25 - debug: build task(web-mobile) in 23937!
+05.03.2026 12:53:26 - debug: [Build Memory track]: builder:build-project-total start:238.96MB, end 235.18MB, increase: -3867.02KB
+05.03.2026 12:53:26 - debug: ================================ build Task (web-mobile) Finished in (24 s)ms ================================

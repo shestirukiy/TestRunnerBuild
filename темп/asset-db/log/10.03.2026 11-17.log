@@ -1,0 +1,552 @@
+10.03.2026 11:17:36-log: Cannot access game frame or container.
+10.03.2026 11:17:37-debug: asset-db:require-engine-code (1817ms)
+10.03.2026 11:17:37-log: meshopt wasm decoder initialized
+10.03.2026 11:17:38-log: [bullet]:bullet wasm lib loaded.
+10.03.2026 11:17:38-log: [box2d]:box2d wasm lib loaded.
+10.03.2026 11:17:38-log: Cocos Creator v3.8.8
+10.03.2026 11:17:38-log: Using legacy pipeline
+10.03.2026 11:17:38-log: Forward render pipeline initialized.
+10.03.2026 11:17:38-debug: [Assets Memory track]: asset-db:worker-init: initEngine start:31.82MB, end 79.27MB, increase: 47.44MB
+10.03.2026 11:17:41-debug: [Assets Memory track]: asset-db:worker-init: initPlugin start:79.30MB, end 221.18MB, increase: 141.88MB
+10.03.2026 11:17:41-debug: asset-db:worker-init: initPlugin (3436ms)
+10.03.2026 11:17:41-debug: [Assets Memory track]: asset-db:worker-init start:31.81MB, end 221.28MB, increase: 189.47MB
+10.03.2026 11:17:41-debug: Run asset db hook programming:beforePreStart success!
+10.03.2026 11:17:41-debug: Run asset db hook engine-extends:beforePreStart success!
+10.03.2026 11:17:41-debug: Run asset db hook engine-extends:beforePreStart ...
+10.03.2026 11:17:41-debug: Run asset db hook programming:beforePreStart ...
+10.03.2026 11:17:41-debug: asset-db:worker-init (6183ms)
+10.03.2026 11:17:41-debug: asset-db-hook-programming-beforePreStart (161ms)
+10.03.2026 11:17:41-debug: asset-db-hook-engine-extends-beforePreStart (161ms)
+10.03.2026 11:17:41-debug: Preimport db internal success
+10.03.2026 11:17:41-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Spritesbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:17:41-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PolicePNGbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:17:41-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coinsbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:17:41-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNGbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:17:41-debug: Preimport db assets success
+10.03.2026 11:17:41-debug: Run asset db hook programming:afterPreStart ...
+10.03.2026 11:17:41-debug: starting packer-driver...
+10.03.2026 11:17:43-debug: initialize scripting environment...
+10.03.2026 11:17:43-debug: [[Executor]] prepare before lock
+10.03.2026 11:17:43-debug: Set detail map pack:///resolution-detail-map.json: {}
+10.03.2026 11:17:43-debug: [[Executor]] prepare after unlock
+10.03.2026 11:17:43-debug: Run asset db hook programming:afterPreStart success!
+10.03.2026 11:17:43-debug: [Assets Memory track]: asset-db:worker-init: preStart start:221.30MB, end 222.74MB, increase: 1.44MB
+10.03.2026 11:17:43-debug: Run asset db hook engine-extends:afterPreStart ...
+10.03.2026 11:17:43-debug: Run asset db hook engine-extends:afterPreStart success!
+10.03.2026 11:17:43-debug: Start up the 'internal' database...
+10.03.2026 11:17:44-debug: asset-db-hook-programming-afterPreStart (2446ms)
+10.03.2026 11:17:44-debug: asset-db:worker-effect-data-processing (473ms)
+10.03.2026 11:17:44-debug: asset-db-hook-engine-extends-afterPreStart (473ms)
+10.03.2026 11:17:44-debug: Run asset db hook engine-extends:afterStartDB ...
+10.03.2026 11:17:44-debug: recompile effect.bin success
+10.03.2026 11:17:44-debug: Run asset db hook engine-extends:afterStartDB success!
+10.03.2026 11:17:44-debug: Start up the 'assets' database...
+10.03.2026 11:17:44-debug: asset-db:worker-effect-data-processing (415ms)
+10.03.2026 11:17:44-debug: asset-db-hook-engine-extends-afterStartDB (415ms)
+10.03.2026 11:17:44-debug: Run asset db hook engine-extends:afterStartDB ...
+10.03.2026 11:17:45-debug: recompile effect.bin success
+10.03.2026 11:17:45-debug: Run asset db hook engine-extends:afterStartDB success!
+10.03.2026 11:17:45-debug: lazy register asset handler directory
+10.03.2026 11:17:45-debug: [Assets Memory track]: asset-db:worker-init: startup start:222.81MB, end 255.95MB, increase: 33.14MB
+10.03.2026 11:17:45-debug: lazy register asset handler text
+10.03.2026 11:17:45-debug: lazy register asset handler *
+10.03.2026 11:17:45-debug: lazy register asset handler spine-data
+10.03.2026 11:17:45-debug: lazy register asset handler dragonbones
+10.03.2026 11:17:45-debug: lazy register asset handler dragonbones-atlas
+10.03.2026 11:17:45-debug: lazy register asset handler json
+10.03.2026 11:17:45-debug: lazy register asset handler terrain
+10.03.2026 11:17:45-debug: lazy register asset handler javascript
+10.03.2026 11:17:45-debug: lazy register asset handler prefab
+10.03.2026 11:17:45-debug: lazy register asset handler typescript
+10.03.2026 11:17:45-debug: lazy register asset handler sprite-frame
+10.03.2026 11:17:45-debug: lazy register asset handler scene
+10.03.2026 11:17:45-debug: lazy register asset handler tiled-map
+10.03.2026 11:17:45-debug: lazy register asset handler buffer
+10.03.2026 11:17:45-debug: lazy register asset handler sign-image
+10.03.2026 11:17:45-debug: lazy register asset handler alpha-image
+10.03.2026 11:17:45-debug: lazy register asset handler texture
+10.03.2026 11:17:45-debug: lazy register asset handler texture-cube
+10.03.2026 11:17:45-debug: lazy register asset handler erp-texture-cube
+10.03.2026 11:17:45-debug: lazy register asset handler render-texture
+10.03.2026 11:17:45-debug: lazy register asset handler texture-cube-face
+10.03.2026 11:17:45-debug: lazy register asset handler image
+10.03.2026 11:17:45-debug: lazy register asset handler rt-sprite-frame
+10.03.2026 11:17:45-debug: lazy register asset handler gltf
+10.03.2026 11:17:45-debug: lazy register asset handler gltf-mesh
+10.03.2026 11:17:45-debug: lazy register asset handler gltf-material
+10.03.2026 11:17:45-debug: lazy register asset handler gltf-animation
+10.03.2026 11:17:45-debug: lazy register asset handler gltf-scene
+10.03.2026 11:17:45-debug: lazy register asset handler gltf-embeded-image
+10.03.2026 11:17:45-debug: lazy register asset handler fbx
+10.03.2026 11:17:45-debug: lazy register asset handler material
+10.03.2026 11:17:45-debug: lazy register asset handler physics-material
+10.03.2026 11:17:45-debug: lazy register asset handler effect
+10.03.2026 11:17:45-debug: lazy register asset handler effect-header
+10.03.2026 11:17:45-debug: lazy register asset handler gltf-skeleton
+10.03.2026 11:17:45-debug: lazy register asset handler animation-clip
+10.03.2026 11:17:45-debug: lazy register asset handler animation-graph
+10.03.2026 11:17:45-debug: lazy register asset handler animation-graph-variant
+10.03.2026 11:17:45-debug: lazy register asset handler ttf-font
+10.03.2026 11:17:45-debug: lazy register asset handler audio-clip
+10.03.2026 11:17:45-debug: lazy register asset handler animation-mask
+10.03.2026 11:17:45-debug: lazy register asset handler bitmap-font
+10.03.2026 11:17:45-debug: lazy register asset handler sprite-atlas
+10.03.2026 11:17:45-debug: lazy register asset handler auto-atlas
+10.03.2026 11:17:45-debug: lazy register asset handler label-atlas
+10.03.2026 11:17:45-debug: lazy register asset handler render-pipeline
+10.03.2026 11:17:45-debug: lazy register asset handler particle
+10.03.2026 11:17:45-debug: lazy register asset handler render-stage
+10.03.2026 11:17:45-debug: lazy register asset handler instantiation-material
+10.03.2026 11:17:45-debug: lazy register asset handler instantiation-skeleton
+10.03.2026 11:17:45-debug: lazy register asset handler instantiation-animation
+10.03.2026 11:17:45-debug: lazy register asset handler video-clip
+10.03.2026 11:17:45-debug: lazy register asset handler render-flow
+10.03.2026 11:17:45-debug: lazy register asset handler instantiation-mesh
+10.03.2026 11:17:45-debug: asset-db:worker-effect-data-processing (415ms)
+10.03.2026 11:17:45-debug: asset-db-hook-engine-extends-afterStartDB (415ms)
+10.03.2026 11:17:45-debug: asset-db:start-database (3650ms)
+10.03.2026 11:17:45-debug: asset-db:ready (14671ms)
+10.03.2026 11:17:45-debug: init worker message success
+10.03.2026 11:17:46-debug: programming:execute-script (12ms)
+10.03.2026 11:17:46-debug: [Build Memory track]: builder:worker-init start:245.35MB, end 268.20MB, increase: 22.85MB
+10.03.2026 11:17:46-debug: builder:worker-init (1272ms)
+10.03.2026 11:18:37-debug: refresh db internal success
+10.03.2026 11:18:37-debug: refresh db assets success
+10.03.2026 11:18:37-debug: Run asset db hook engine-extends:afterRefresh ...
+10.03.2026 11:18:37-debug: Run asset db hook engine-extends:afterRefresh success!
+10.03.2026 11:18:37-debug: asset-db:refresh-all-database (163ms)
+10.03.2026 11:18:37-debug: asset-db-hook-engine-extends-afterRefresh (1ms)
+10.03.2026 11:20:25-debug: refresh db internal success
+10.03.2026 11:20:25-debug: refresh db assets success
+10.03.2026 11:20:25-debug: Run asset db hook engine-extends:afterRefresh ...
+10.03.2026 11:20:25-debug: Run asset db hook engine-extends:afterRefresh success!
+10.03.2026 11:20:25-debug: asset-db:refresh-all-database (156ms)
+10.03.2026 11:20:25-debug: asset-db:worker-effect-data-processing (4ms)
+10.03.2026 11:20:25-debug: asset-db-hook-engine-extends-afterRefresh (4ms)
+10.03.2026 11:20:57-debug: refresh db internal success
+10.03.2026 11:20:57-debug: refresh db assets success
+10.03.2026 11:20:57-debug: Run asset db hook engine-extends:afterRefresh ...
+10.03.2026 11:20:57-debug: Run asset db hook engine-extends:afterRefresh success!
+10.03.2026 11:20:57-debug: asset-db:refresh-all-database (140ms)
+10.03.2026 11:20:57-debug: asset-db:worker-effect-data-processing (-1ms)
+10.03.2026 11:21:33-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv3.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv2.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv1.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv4.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv5.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv4.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv3.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv2.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv5.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv1.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv4.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv3.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv2.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv5.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Coins\Coinv1.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:33-debug: asset-db:reimport-assetb2e83751-f906-49bf-b2fb-d1b76d6e2c86 (243ms)
+10.03.2026 11:21:33-debug: asset-db:reimport-asset2af90288-4975-4757-80fe-f312b8b76395 (242ms)
+10.03.2026 11:21:33-debug: asset-db:reimport-asseta30d7580-2e5c-4aa5-be13-4eced5b65f95 (241ms)
+10.03.2026 11:21:33-debug: asset-db:reimport-asset84fe17f3-96d7-4ae5-9595-5a6aa9926323 (241ms)
+10.03.2026 11:21:33-debug: asset-db:reimport-assetee1ae4bc-4646-436d-9b99-ce34ca55e545 (240ms)
+10.03.2026 11:21:33-debug: refresh db internal success
+10.03.2026 11:21:33-debug: refresh db assets success
+10.03.2026 11:21:33-debug: Run asset db hook engine-extends:afterRefresh ...
+10.03.2026 11:21:33-debug: Run asset db hook engine-extends:afterRefresh success!
+10.03.2026 11:21:33-debug: asset-db:refresh-all-database (305ms)
+10.03.2026 11:21:33-debug: asset-db:worker-effect-data-processing (3ms)
+10.03.2026 11:21:33-debug: asset-db-hook-engine-extends-afterRefresh (4ms)
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0001.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0002.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0004.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0005.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0003.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0005.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0002.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0001.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0004.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0003.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0005.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0002.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0004.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0001.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0003.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0006.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0007.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0008.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0009.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0010.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0008.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0010.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0009.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0008.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0010.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0009.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0006.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0007.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0006.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0007.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0011.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0012.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0013.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0014.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0015.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0011.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0012.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0013.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0011.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0012.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0013.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0014.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0015.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0014.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0015.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0016.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0017.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0018.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: refresh db internal success
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0019.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0020.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0016.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0017.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0018.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0016.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0017.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0019.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0018.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0020.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0019.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0020.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0021.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0022.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0023.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0024.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0025.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0021.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0022.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0021.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0023.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0022.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0024.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0025.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0023.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0024.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0025.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0026.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0027.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0028.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:47-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0029.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0030.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0026.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0027.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0026.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0027.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0028.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0029.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0030.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0029.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0028.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0030.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0031.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0032.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0034.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0033.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0035.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0032.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0031.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0034.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0032.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0031.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0035.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0034.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0035.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0033.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0033.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0036.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0037.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0038.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0039.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0040.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0036.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0038.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0037.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0038.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0036.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0037.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0039.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0040.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0039.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0040.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0041.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0042.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0043.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0044.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0045.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0042.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0041.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0042.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0041.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0043.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0043.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0044.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0044.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0045.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0046.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0045.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0047.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0048.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0049.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0046.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0050.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0046.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0047.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0048.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0047.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0048.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0049.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0050.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0051.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0049.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0050.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0052.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0053.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0054.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0051.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0055.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0051.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0052.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0052.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0053.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0054.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0053.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0056.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0054.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0055.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0055.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0057.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0058.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0059.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0056.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0060.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0056.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0058.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0057.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0058.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0057.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0059.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0059.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0060.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\GopPNG\Gop0060.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:21:48-debug: asset-db:reimport-asset0dd9ba6d-b714-49fb-8081-b18923e35562 (946ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset42f8c581-5733-4827-861b-609d05e84271 (943ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assete283a492-d612-4237-ade3-620861bcaf2c (942ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset5fe26ee4-00fc-4f13-8790-f5ccc6defbfe (941ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset7d7fa2b8-2cc2-4313-8e0f-860322d724b8 (941ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset2104a949-8756-4e7b-8992-b79fa280d936 (945ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetad267dd4-7342-43f5-8a8f-61a636d399b5 (940ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset39dd216d-35ac-41d5-917b-1a67cdfed747 (944ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset4ec9981e-cfa8-468b-aa71-c72356e25dbb (939ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset7a1e9823-2171-4f32-9e0d-05396ce9c7aa (940ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetf304e393-358d-4123-9442-209b44d3aa95 (936ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetb1ee14da-d6d1-4229-8c62-dcc2fca607ae (935ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset2eb4078d-6ad7-42d3-b304-e79b3eabf116 (934ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetd892788c-bce3-4a62-a7d4-ce3366e51590 (934ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset1f51d92b-f86e-49e1-b673-8c707af9dfc0 (934ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset6c3e901d-541c-458e-b57b-020afc01bb8d (933ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset3b117a49-19fa-4559-be06-20eecdc493e2 (933ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset753eeac6-f614-4dac-aeb4-a217948a3a4a (932ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset54a8a163-472c-4303-9ff4-df457a08cfcf (931ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetcb1d18f0-ce39-4e0e-8180-c3273161539b (930ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset713b5bf6-7b00-4d73-886b-e295236e0c5f (936ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset23186ab3-6143-4bbe-a4d3-762e247533ab (937ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset19476a1a-63a7-4cfe-84e2-023da366e074 (928ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset1c1161ea-ed15-4f43-a163-6e868b6a92c4 (929ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetd1fdea30-3778-4e55-a8af-ef1cfa0129d4 (928ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset85f054f4-b3d7-47b1-8e18-977836887977 (927ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset913e2660-bf8f-4e90-9f78-86e08560a51d (927ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset5e132884-5f86-43f2-8da2-38fb92c8af6c (930ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset7c76b4f4-bf9b-4a3f-99c3-a3be99ff1d3e (938ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset84fd87b6-dd82-4339-a56f-839404a4b5bd (927ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetc2162a40-515c-44c7-84c6-0ed86382e458 (925ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset5cd75b28-fd0b-4688-a1a8-90447967082a (925ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset253825d0-2cb8-4fa8-8146-eb0604c134a5 (923ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetd7f5b8ab-31af-4ccb-bf30-f2b00d6c1298 (922ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset534c3550-3cfd-4bfa-af92-588b4ab006e1 (921ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset0bcacf2e-286d-4ac2-a145-11eb8d7f45cc (921ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset4df085f2-0d87-4a2d-b082-9d8588cdfbee (920ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset4da89492-f4dd-4e13-ac2e-8624a6f3bb7e (919ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetc14d58c5-c7ac-448d-a17d-acf26e97375a (918ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset754cdfba-70de-4c3e-b822-31d0836dc159 (924ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset0784f4ab-f994-48d7-b527-905edd797d6c (918ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetfde16ae0-8247-4468-bc09-71bc31101384 (923ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset0f367190-a5bc-4e75-8a9e-9defa4845f4a (917ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset21be4382-abb2-4232-bda8-f0a836071f44 (917ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset193b3a60-6fd1-46b7-b368-94ef4d4ca28a (916ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetfe987143-4a53-45ce-a5c9-80227c09348d (914ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset2aff9f16-b463-489f-98d0-2c29c886ae78 (913ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset311e5f3d-f203-466a-b386-79384887b0aa (912ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset123ddb57-1275-4975-a546-d8f5a84fe852 (911ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset8805ca9c-ecbb-4274-977f-9ecefd3482b0 (911ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetdcd3f7d4-9c5b-4e9f-bc03-c34bcbe4c2e5 (919ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetc349d88b-4bc7-4f56-82c8-08047b5c1046 (915ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset19c2fc99-bad3-4502-91fd-c5c65852b34d (910ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset2b2a19c2-7094-4c47-96b5-b3970117db51 (909ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset84096af0-3059-4237-8aac-aa82a5be8c93 (909ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-assetab29ae41-4132-4a98-b386-7519d4f222c0 (908ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset08dc9d6f-0249-4c25-9b41-1979906d4e16 (907ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset758c2ac0-dc3d-459a-851d-362c64216346 (910ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset5d1e8454-bb9d-4c47-86f6-a4eece811122 (907ms)
+10.03.2026 11:21:48-debug: asset-db:reimport-asset0ed202f1-5577-475d-917c-7ca043abb716 (906ms)
+10.03.2026 11:21:48-debug: refresh db assets success
+10.03.2026 11:21:48-debug: Run asset db hook engine-extends:afterRefresh ...
+10.03.2026 11:21:48-debug: Run asset db hook engine-extends:afterRefresh success!
+10.03.2026 11:21:48-debug: asset-db:refresh-all-database (915ms)
+10.03.2026 11:21:48-debug: asset-db:worker-effect-data-processing (6ms)
+10.03.2026 11:21:48-debug: asset-db-hook-engine-extends-afterRefresh (7ms)
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Bush.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\BlackButtn.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Back.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\down.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\FingerCursor.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\down.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Bush.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\BlackButtn.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\FingerCursor.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Back.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\down.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Bush.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\BlackButtn.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\FingerCursor.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Back.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\FinishBack.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\FinishFront.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Heart.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\LINK.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Loose.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\FinishBack.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\FinishFront.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Heart.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\FinishBack.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\LINK.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\FinishFront.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Heart.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Loose.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\LINK.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Loose.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\OrangeСonfetti.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Pit.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PLAY AGAIN.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PoliceFinishBack2.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PoliceFinishBack.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\OrangeСonfetti.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Pit.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\OrangeСonfetti.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Pit.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PLAY AGAIN.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PoliceFinishBack2.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PoliceFinishBack.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PLAY AGAIN.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PoliceFinishBack2.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PoliceFinishBack.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PoliceFinishFront.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: refresh db internal success
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PurpleСonfetti.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\RedСonfetti.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\RoundLight.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PoliceFinishFront.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PoliceFinishFront.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\RedСonfetti.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PurpleСonfetti.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\RurredСonfetti.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\RedСonfetti.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\PurpleСonfetti.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\RoundLight.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\RoundLight.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\RurredСonfetti.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\RurredСonfetti.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\TrashBin.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Wallet.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Win.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\YellowСonfetti.pngbackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Wallet.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\TrashBin.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Wallet.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\TrashBin.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\YellowСonfetti.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Win.png@6c48abackground: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\YellowСonfetti.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: %cReImport%c: H:\CocosTest\RunnerTest10\assets\Sprites\Win.png@f9941background: #aaff85; color: #000;color: #000;
+10.03.2026 11:22:07-debug: asset-db:reimport-asset20ef2b6e-a314-4615-ae5e-9ac5be5588e0 (760ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-assetf927163e-17cc-4845-b616-4f678dbf2ea5 (760ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset835886e1-bd6d-4803-b401-d37614b52cca (759ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset12950cf9-8876-4c88-8a1b-17c7b49de47f (758ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset916b9e68-a2a4-4a79-99c1-1944b18081ee (757ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset5b178ae4-c2de-44d4-b6f1-fe5136863361 (758ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-assetedbb6c12-09a8-46c8-a182-91748c56e382 (755ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset06bc6fd9-6d62-477d-995f-1825c481e280 (754ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset116d3e37-35cb-4ca8-b4fa-d8fe1bd2b1e7 (753ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-assetfeb70600-4e2c-4e7d-a59d-4b12610c7d1c (752ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset6aaa554c-e1e1-44f5-bd4e-c32917d7eeee (756ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset710b85e9-4fb2-407b-8022-241625f7bdeb (751ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset425b94fa-9b64-4cc2-9c47-5630a2ed45df (752ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset4f6fcb8c-8939-4205-9cc8-8a25d54f6a37 (751ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset9d1a9e77-6c40-44de-8531-f8fde86124e2 (749ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset003691dd-da14-41c5-b1a4-0c8427b9d3b2 (750ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-assetfcb8ee5f-7c55-4d67-b522-e2b9c997a25f (748ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset5a970fae-6d63-4a72-9198-96900b3c749a (747ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset453b7679-3925-4ed6-a156-ffa69d0f5eb7 (748ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-assete7402ad8-0284-46c5-91fe-fb33db0fefb2 (746ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-assetf3537851-db6a-47fd-9d77-1c4f17525866 (746ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset2f8c98ca-a2af-4e83-bee5-7f8ae9831091 (745ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset6645c46d-1e56-40aa-85c2-49c8bb7f9962 (745ms)
+10.03.2026 11:22:07-debug: asset-db:reimport-asset1e8aaff0-c11c-4dd6-8f35-0d9cd0f35752 (745ms)
+10.03.2026 11:22:07-debug: refresh db assets success
+10.03.2026 11:22:07-debug: Run asset db hook engine-extends:afterRefresh ...
+10.03.2026 11:22:07-debug: Run asset db hook engine-extends:afterRefresh success!
+10.03.2026 11:22:07-debug: asset-db:refresh-all-database (726ms)
+10.03.2026 11:22:07-debug: asset-db-hook-engine-extends-afterRefresh (-1ms)
+10.03.2026 11:22:07-debug: asset-db:worker-effect-data-processing (-1ms)
+10.03.2026 11:22:46-debug: Query all assets info in project
+10.03.2026 11:22:46-debug: init custom config: keepNodeUuid: false, useCache: true
+10.03.2026 11:22:46-debug: Skip compress image, progress: 0%
+10.03.2026 11:22:46-debug: Init all bundles start..., progress: 0%
+10.03.2026 11:22:46-debug: Query asset bundle start, progress: 0%
+10.03.2026 11:22:46-debug: // ---- build task Query asset bundle ----
+10.03.2026 11:22:46-debug: Init bundle root assets start..., progress: 0%
+10.03.2026 11:22:46-debug: Num of bundles: 3..., progress: 0%
+10.03.2026 11:22:46-debug:   Number of all scenes: 1
+10.03.2026 11:22:46-debug: Query preload assets/scripts from cc.config.json: 60f7195c-ec2a-45eb-ba94-8955f60e81d0,1c02ae6f-4492-4915-b8f8-7492a3b1e4cd,810e96e4-e456-4468-9b59-f4e8f39732c0,efe8e2a3-eace-427b-b4f1-cb8a937ec77d,e9aa9a3e-5b2b-4ac7-a2c7-073de2b2b24f,8bbdbcdd-5cd4-4100-b6d5-b7c9625b6107,50f4348b-c883-4e2f-8f11-ce233b859fa1,fda095cb-831d-4601-ad94-846013963de8,f92806d7-1768-443f-afe8-12bcde84d0f0,dd3a144d-ab7f-41f0-82b8-2e43a090d496,f0416e68-0200-4b77-a926-4f9d16e494da,970b0598-bcb0-4714-91fb-2e81440dccd8,bcd64cc6-2dd9-43f6-abbe-66318d332032,d930590d-bb92-4cc8-8bd1-23cd027f9edf,a3cd009f-0ab0-420d-9278-b9fdab939bbc,6a2d0734-bd9e-4ddf-946e-caa52498cb75,c27215d8-6835-4b68-bfbb-bdeac6100c04,b5d6115f-0370-4d7c-aad3-c194cc71cf98,871c3b6c-7379-419d-bda3-794b239ab90d,ff9b0199-ce04-4cfe-86cc-6c719f08d6e4,de1c2107-70c8-4021-8459-6399f24d01c6,cbf30902-517f-40dc-af90-a550bac27cf1,5c601d96-e4c7-4698-991b-7ee674b11079
+10.03.2026 11:22:46-debug:   Number of all scripts: 20
+10.03.2026 11:22:46-debug:   Number of other assets: 641
+10.03.2026 11:22:46-debug: Init bundle root assets success..., progress: 0%
+10.03.2026 11:22:46-debug: // ---- build task Query asset bundle ---- (27ms)
+10.03.2026 11:22:46-log: run build task Query asset bundle success in 27 ms√, progress: 5%
+10.03.2026 11:22:46-debug: [Build Memory track]: Query asset bundle start:236.40MB, end 235.78MB, increase: -629.10KB
+10.03.2026 11:22:46-debug: Query asset bundle start, progress: 5%
+10.03.2026 11:22:46-debug: // ---- build task Query asset bundle ----
+10.03.2026 11:22:46-debug: // ---- build task Query asset bundle ---- (7ms)
+10.03.2026 11:22:46-log: run build task Query asset bundle success in 7 ms√, progress: 10%
+10.03.2026 11:22:46-debug: // ---- build task Sort some build options to settings.json ----
+10.03.2026 11:22:46-debug: [Build Memory track]: Query asset bundle start:235.81MB, end 235.97MB, increase: 166.04KB
+10.03.2026 11:22:46-debug: Sort some build options to settings.json start, progress: 10%
+10.03.2026 11:22:46-debug: // ---- build task Sort some build options to settings.json ---- (3ms)
+10.03.2026 11:22:46-log: run build task Sort some build options to settings.json success in 3 ms√, progress: 12%
+10.03.2026 11:22:46-debug: // ---- build task Fill script data to settings ----
+10.03.2026 11:22:46-debug: Fill script data to settings start, progress: 12%
+10.03.2026 11:22:46-debug: [Build Memory track]: Sort some build options to settings.json start:236.00MB, end 236.03MB, increase: 26.99KB
+10.03.2026 11:22:46-debug: // ---- build task Fill script data to settings ---- (2ms)
+10.03.2026 11:22:46-log: run build task Fill script data to settings success in 2 ms√, progress: 13%
+10.03.2026 11:22:46-debug: // ---- build task Sort some build options to settings.json ----
+10.03.2026 11:22:46-debug: [Build Memory track]: Fill script data to settings start:236.06MB, end 236.08MB, increase: 26.57KB
+10.03.2026 11:22:46-debug: Sort some build options to settings.json start, progress: 13%
+10.03.2026 11:22:46-debug: // ---- build task Sort some build options to settings.json ---- (7ms)
+10.03.2026 11:22:46-log: run build task Sort some build options to settings.json success in 7 ms√, progress: 15%
+10.03.2026 11:22:46-debug: [Build Memory track]: Sort some build options to settings.json start:236.11MB, end 236.25MB, increase: 139.05KB
+10.03.2026 11:22:56-debug: refresh db internal success
+10.03.2026 11:22:56-debug: refresh db assets success
+10.03.2026 11:22:56-debug: Run asset db hook engine-extends:afterRefresh ...
+10.03.2026 11:22:56-debug: Run asset db hook engine-extends:afterRefresh success!
+10.03.2026 11:22:56-debug: asset-db:refresh-all-database (144ms)
+10.03.2026 11:22:56-debug: asset-db:worker-effect-data-processing (1ms)
+10.03.2026 11:22:56-debug: asset-db-hook-engine-extends-afterRefresh (1ms)
+10.03.2026 11:23:10-debug: refresh db internal success
