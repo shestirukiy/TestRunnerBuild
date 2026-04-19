@@ -9,6 +9,12 @@ export class StartOverlay extends Component {
     @property(Node)
     player: Node | null = null; // ссылка на игрока
 
+    onLoad() {
+        // устанавливаем позицию оверлея в (0, 0) в начале игры
+        // если текст не отображается, попробуй изменить позицию на исходную (67.5, 85)
+        this.node.setPosition(0, 0, 0);
+    }
+
     onEnable() {
         input.on(Input.EventType.TOUCH_START, this.onClick, this);
         input.on(Input.EventType.MOUSE_DOWN, this.onClick, this);

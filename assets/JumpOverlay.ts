@@ -9,7 +9,15 @@ export class JumpOverlay extends Component {
     @property(Node)
     player: Node | null = null; // ссылка на игрока, чтобы вызвать прыжок
 
+    onLoad() {
+        // скрываем оверлей при загрузке сцены
+        // это нужно для редактора где нода может быть видна
+        this.node.active = false;
+    }
+
     onEnable() {
+        // устанавливаем позицию при активации
+        this.node.setPosition(0, 0, 0);
         input.on(Input.EventType.TOUCH_START, this.onClick, this);
         input.on(Input.EventType.MOUSE_DOWN, this.onClick, this);
     }
@@ -21,7 +29,7 @@ export class JumpOverlay extends Component {
         // снимаем паузу
         if (GameManager.isGamePaused) {
         GameManager.isGamePaused = false;
-}
+    }
 
         // прыжок персонажа через метод Player
         if (this.player) {
