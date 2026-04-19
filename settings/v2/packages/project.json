@@ -3,10 +3,10 @@
   "custom_joint_texture_layouts": [],
   "general": {
     "designResolution": {
-      "fitHeight": true,
+      "fitHeight": false,
       "fitWidth": false,
-      "height": 720,
-      "width": 1280
+      "height": 1079,
+      "width": 2368
     }
   }
 }

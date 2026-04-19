@@ -14,24 +14,41 @@ export class CameraFollow extends Component {
     offsetY: number = 0;    // постоянное смещение по Y (относительно начальной позиции камеры)
 
     private startY: number = 0; // фиксированный Y камеры (начальный)
+    private initialOrtho: number = 0;
 
     start() {
+        // trigger rebuild
         if (this.node) {
             this.startY = this.node.position.y; // запоминаем начальный Y
+            const cam = this.node.getComponent('Camera');
+            if (cam) {
+                this.initialOrtho = (cam as any).orthoHeight;
+                console.log('Initial orthoHeight:', this.initialOrtho);
+            }
         }
     }
 
     update() {
-    if (!this.target || !isValid(this.target)) return;
+        // Отслеживаем изменение orthoHeight
+        const cam = this.node.getComponent('Camera');
+        if (cam) {
+            const current = (cam as any).orthoHeight;
+            if (current !== this.initialOrtho && current !== 300) {
+                console.log('orthoHeight changed from', this.initialOrtho, 'to', current);
+                console.trace();
+                this.initialOrtho = current;
+            }
+        }
+        
+        if (!this.target || !isValid(this.target)) return;
 
-    const targetPos = this.target.position;
-
-    this.node.setPosition(
-        new Vec3(
-            targetPos.x + this.offsetX,
-            this.startY + this.offsetY,
-            this.node.position.z
-                )
+        const targetPos = this.target.position;
+        this.node.setPosition(
+            new Vec3(
+                targetPos.x + this.offsetX,
+                this.startY + this.offsetY,
+                this.node.position.z
+            )
         );
      }
 }
