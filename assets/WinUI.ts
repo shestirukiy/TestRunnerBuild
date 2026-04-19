@@ -15,6 +15,7 @@ export class WinUI extends Component {
     }
 
     show() {
+        this.node.setPosition(0, 0, 0);
         this.node.active = true;
 
         if (this.scoreLabel) {

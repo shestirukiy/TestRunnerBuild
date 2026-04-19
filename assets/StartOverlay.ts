@@ -10,8 +10,8 @@ export class StartOverlay extends Component {
     player: Node | null = null; // ссылка на игрока
 
     onLoad() {
-        // устанавливаем позицию оверлея в (0, 0) в начале игры
-        // если текст не отображается, попробуй изменить позицию на исходную (67.5, 85)
+        // простой вызов - без компенсации
+        console.log('StartOverlay onLoad called, active:', this.node.active);
         this.node.setPosition(0, 0, 0);
     }
 
