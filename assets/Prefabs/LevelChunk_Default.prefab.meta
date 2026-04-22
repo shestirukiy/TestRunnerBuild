@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "a90be3ce-45f1-4958-b1a5-ed838b32b2fc",
+  "uuid": "c235c9a9-3c42-43d1-81d0-0e680d47bd66",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "BackgroundTown"
+    "syncNodeName": "LevelChunk_Default"
   }
 }
