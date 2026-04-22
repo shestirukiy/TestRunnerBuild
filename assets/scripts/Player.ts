@@ -10,8 +10,8 @@ export class Player extends Component {
 
     @property({
         type: CCFloat,
-        displayName: 'РЎРєРѕСЂРѕСЃС‚СЊ РґРІРёР¶РµРЅРёСЏ',
-        tooltip: 'РЎРєРѕСЂРѕСЃС‚СЊ РґРІРёР¶РµРЅРёСЏ РёРіСЂРѕРєР° РІРїРµСЂРµРґ РїРѕ РѕСЃРё X'
+        displayName: 'Speed X',
+        tooltip: 'Скорость прокрутки уровня назад по оси X'
     })
     speedX = 300;                            // СЃРєРѕСЂРѕСЃС‚СЊ РґРІРёР¶РµРЅРёСЏ
 
@@ -38,54 +38,54 @@ export class Player extends Component {
 
     @property({
         type: CCFloat,
-        displayName: 'РЁР°Рі СЃРµСЂРґРµС†',
-        tooltip: 'Р Р°СЃСЃС‚РѕСЏРЅРёРµ РјРµР¶РґСѓ СЃРµСЂРґС†Р°РјРё РїРѕ РѕСЃРё X'
+        displayName: 'Heart Spacing',
+        tooltip: 'Расстояние между сердцами по оси X'
     })
     heartSpacing = 48;                      // С€Р°Рі РјРµР¶РґСѓ СЃРµСЂРґС†Р°РјРё
 
     @property({
         type: CCFloat,
-        displayName: 'РЎС‚Р°СЂС‚РѕРІС‹Р№ X СЃРµСЂРґРµС†',
-        tooltip: 'РЎРјРµС‰РµРЅРёРµ РїРµСЂРІРѕРіРѕ СЃРµСЂРґС†Р° РїРѕ РѕСЃРё X РІРЅСѓС‚СЂРё РєРѕРЅС‚РµР№РЅРµСЂР°'
+        displayName: 'Heart Start X',
+        tooltip: 'Смещение первого сердца по оси X внутри контейнера'
     })
     heartStartX = 0;                        // СЃС‚Р°СЂС‚РѕРІРѕРµ СЃРјРµС‰РµРЅРёРµ СЃРµСЂРґРµС†
 
     @property({
         type: CCFloat,
-        displayName: 'РЎС‚Р°СЂС‚РѕРІС‹Р№ Y СЃРµСЂРґРµС†',
-        tooltip: 'РЎРјРµС‰РµРЅРёРµ РїРµСЂРІРѕРіРѕ СЃРµСЂРґС†Р° РїРѕ РѕСЃРё Y РІРЅСѓС‚СЂРё РєРѕРЅС‚РµР№РЅРµСЂР°'
+        displayName: 'Heart Start Y',
+        tooltip: 'Смещение первого сердца по оси Y внутри контейнера'
     })
     heartStartY = 0;                        // СЃС‚Р°СЂС‚РѕРІРѕРµ СЃРјРµС‰РµРЅРёРµ СЃРµСЂРґРµС† РїРѕ Y
 
     @property({
         type: CCFloat,
-        displayName: 'РњР°РєСЃ. РІС‹СЃРѕС‚Р° РїСЂС‹Р¶РєР°',
-        tooltip: 'РњР°РєСЃРёРјР°Р»СЊРЅР°СЏ РІС‹СЃРѕС‚Р° РїСЂС‹Р¶РєР° РїСЂРё РїРѕР»РЅРѕРј СѓРґРµСЂР¶Р°РЅРёРё РЅР°Р¶Р°С‚РёСЏ'
+        displayName: 'Jump Height',
+        tooltip: 'Максимальная высота прыжка при полном удержании нажатия'
     })
     jumpHeight = 150;                        // РјР°РєСЃРёРјР°Р»СЊРЅР°СЏ РІС‹СЃРѕС‚Р° РїСЂС‹Р¶РєР°
     @property({
         type: CCFloat,
-        displayName: 'РњРёРЅ. РІС‹СЃРѕС‚Р° РїСЂС‹Р¶РєР°',
-        tooltip: 'РњРёРЅРёРјР°Р»СЊРЅР°СЏ РІС‹СЃРѕС‚Р° РїСЂС‹Р¶РєР°, РµСЃР»Рё РѕС‚РїСѓСЃС‚РёС‚СЊ РЅР°Р¶Р°С‚РёРµ РѕС‡РµРЅСЊ Р±С‹СЃС‚СЂРѕ'
+        displayName: 'Min Jump Height',
+        tooltip: 'Минимальная высота прыжка, если отпустить нажатие очень быстро'
     })
     minJumpHeight = 70;                      // РјРёРЅРёРјР°Р»СЊРЅР°СЏ РІС‹СЃРѕС‚Р° РїСЂС‹Р¶РєР° РїСЂРё Р±С‹СЃС‚СЂРѕРј РѕС‚РїСѓСЃРєР°РЅРёРё
     @property({
         type: CCFloat,
-        displayName: 'Р’СЂРµРјСЏ СѓРґРµСЂР¶Р°РЅРёСЏ РїСЂС‹Р¶РєР°',
-        tooltip: 'РњР°РєСЃРёРјР°Р»СЊРЅРѕРµ РІСЂРµРјСЏ, РІ С‚РµС‡РµРЅРёРµ РєРѕС‚РѕСЂРѕРіРѕ СѓРґРµСЂР¶Р°РЅРёРµ СѓРІРµР»РёС‡РёРІР°РµС‚ РІС‹СЃРѕС‚Сѓ РїСЂС‹Р¶РєР°'
+        displayName: 'Jump Hold Time',
+        tooltip: 'Максимальное время, в течение которого удержание увеличивает высоту прыжка'
     })
     jumpHoldTime = 0.18;                     // СЃРєРѕР»СЊРєРѕ РјРѕР¶РЅРѕ СѓРґРµСЂР¶РёРІР°С‚СЊ РїСЂС‹Р¶РѕРє РґР»СЏ РЅР°Р±РѕСЂР° РІС‹СЃРѕС‚С‹
     @property({
         type: CCInteger,
-        displayName: 'РЎС‚Р°СЂС‚РѕРІС‹Рµ РґРµРЅСЊРіРё',
-        tooltip: 'РљРѕР»РёС‡РµСЃС‚РІРѕ РґРµРЅРµРі РёР»Рё РѕС‡РєРѕРІ, СЃ РєРѕС‚РѕСЂС‹Рј РёРіСЂРѕРє РЅР°С‡РёРЅР°РµС‚ Р·Р°Р±РµРі'
+        displayName: 'Money',
+        tooltip: 'Количество денег или очков, с которым игрок начинает забег'
     })
     Money: number = 150;                     // СЃС‚Р°СЂС‚РѕРІРѕРµ Р·РЅР°С‡РµРЅРёРµ РґРµРЅРµРі/РѕС‡РєРѕРІ РёРіСЂРѕРєР°
 
     @property({
         type: CCInteger,
-        displayName: 'Р–РёР·РЅРё',
-        tooltip: 'РњР°РєСЃРёРјР°Р»СЊРЅРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ Р¶РёР·РЅРµР№ РёРіСЂРѕРєР° РІ РЅР°С‡Р°Р»Рµ Р·Р°Р±РµРіР°'
+        displayName: 'Lives',
+        tooltip: 'Максимальное количество жизней игрока в начале забега'
     })
     lives = 3;                              // СЃС‚Р°СЂС‚РѕРІРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ Р¶РёР·РЅРµР№ РёРіСЂРѕРєР°
 
@@ -357,8 +357,7 @@ private winScreen() {
 update(deltaTime: number) {
     if (!GameManager.gameStarted || this.isGameOver || GameManager.isGamePaused) return;
 
-    let pos = this.node.position;
-    let newX = pos.x + this.speedX * deltaTime;
+    const pos = this.node.position;
 
     // рџ”Ґ Р’РљР›Р®Р§РђР•Рњ Р‘Р•Р“, Р•РЎР›Р РћРќ РќР• РџР Р«Р“РђР•Рў
     if (!this.isJumping && !this.isInDamage) {
@@ -391,7 +390,7 @@ update(deltaTime: number) {
         }
     }
 
-    this.node.setPosition(new Vec3(newX, pos.y, pos.z));
+    this.node.setPosition(new Vec3(pos.x, pos.y, pos.z));
 }
 
     private clearHearts() {
@@ -423,3 +422,4 @@ update(deltaTime: number) {
         if (collider) collider.off(Contact2DType.BEGIN_CONTACT, this.onBeginContact, this);
     }
 }
+

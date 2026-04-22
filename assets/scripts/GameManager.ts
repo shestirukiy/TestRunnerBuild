@@ -1,5 +1,6 @@
-// GameManager.ts
-import { _decorator, Component } from 'cc';
+import { _decorator, Component, Node, Vec3, find } from 'cc';
+import { Player } from './Player';
+
 const { ccclass } = _decorator;
 
 export type PlayerRuntimeTuning = {
@@ -13,16 +14,65 @@ export type PlayerRuntimeTuning = {
 
 @ccclass('GameManager')
 export class GameManager extends Component {
-    // статус игры
     public static gameStarted: boolean = false;
-
-    // глобальная пауза
     public static isGamePaused: boolean = true;
-
-    // временно хранит тюнинг Player между перезагрузками сцены
     public static playerRuntimeTuning: PlayerRuntimeTuning | null = null;
 
-    // метод для сброса состояния игры
+    private playerNode: Node | null = null;
+    private levelChunkTargets: Node[] = [];
+    private readonly levelChunkNamePrefix = 'LevelChunk_';
+
+    start() {
+        this.refreshChunkTargets();
+    }
+
+    update(deltaTime: number) {
+        if (!GameManager.gameStarted || GameManager.isGamePaused) return;
+
+        this.refreshChunkTargets();
+
+        const player = this.getPlayerComponent();
+        if (!player) return;
+
+        const scrollSpeed = player.speedX;
+        if (scrollSpeed === 0) return;
+
+        const offset = -scrollSpeed * deltaTime;
+        for (const target of this.levelChunkTargets) {
+            if (!target || !target.isValid) continue;
+            if (target === this.node) continue;
+
+            const pos = target.position;
+            target.setPosition(new Vec3(pos.x + offset, pos.y, pos.z));
+        }
+    }
+
+    private getPlayerComponent() {
+        const playerNode = this.playerNode || find('Canvas/Player');
+        this.playerNode = playerNode || null;
+        return this.playerNode?.getComponent(Player) ?? null;
+    }
+
+    private refreshChunkTargets() {
+        const canvas = find('Canvas');
+        if (!canvas) return;
+
+        const chunks: Node[] = [];
+        const visit = (node: Node) => {
+            if (node.name.startsWith(this.levelChunkNamePrefix)) {
+                chunks.push(node);
+                return;
+            }
+
+            for (const child of node.children) {
+                visit(child);
+            }
+        };
+
+        visit(canvas);
+        this.levelChunkTargets = chunks;
+    }
+
     public static resetGameState() {
         GameManager.gameStarted = false;
         GameManager.isGamePaused = true;
