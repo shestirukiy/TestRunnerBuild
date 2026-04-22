@@ -58,12 +58,18 @@ export class Player extends Component {
     })
     Money: number = 150;                     // стартовое значение денег/очков игрока
 
+    @property({
+        type: CCInteger,
+        displayName: 'Жизни',
+        tooltip: 'Количество жизней игрока в начале забега'
+    })
+    lives = 3;                              // стартовое количество жизней игрока
+
     // внутренние состояния
     private isJumping = false;
     private jumpVelocity = 0;
     private groundY = 0;
     private isInDamage = false;
-    private lives = 3;
     private isInvulnerable = false;
     private damageHandlerAttached = false; // защита от повторного слушателя
     private isGameOver: boolean = false;
