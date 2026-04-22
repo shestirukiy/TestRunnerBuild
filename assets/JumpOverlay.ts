@@ -23,7 +23,6 @@ export class JumpOverlay extends Component {
     }
 
     onClick() {
-        console.log("JumpOverlay clicked!");
         this.node.active = false;
 
         // снимаем паузу
@@ -43,6 +42,6 @@ export class JumpOverlay extends Component {
 
     onDisable() {
         input.off(Input.EventType.TOUCH_START, this.onClick, this);
-        input.off(Input.EventType.MOUSE_DOWN, this.onClick);
+        input.off(Input.EventType.MOUSE_DOWN, this.onClick, this);
     }
 }

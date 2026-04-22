@@ -10,8 +10,6 @@ export class StartOverlay extends Component {
     player: Node | null = null; // ссылка на игрока
 
     onLoad() {
-        // простой вызов - без компенсации
-        console.log('StartOverlay onLoad called, active:', this.node.active);
         this.node.setPosition(0, 0, 0);
     }
 
@@ -21,7 +19,6 @@ export class StartOverlay extends Component {
     }
 
     onClick() {
-        console.log("Overlay clicked!");
         this.node.active = false;
 
         // старт игры и снятие паузы
@@ -42,6 +39,6 @@ export class StartOverlay extends Component {
 
     onDisable() {
         input.off(Input.EventType.TOUCH_START, this.onClick, this);
-        input.off(Input.EventType.MOUSE_DOWN, this.onClick);
+        input.off(Input.EventType.MOUSE_DOWN, this.onClick, this);
     }
 }

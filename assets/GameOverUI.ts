@@ -31,9 +31,6 @@ export class GameOverUI extends Component {
             // Убираем всё кроме цифр: ₽, :, пробелы и т.д.
             const cleaned = text.replace(/[^0-9]/g, '');
             realScore = parseInt(cleaned, 10) || 0;
-            console.log("Извлечённый счёт из HUD:", realScore, "(оригинал:", text, ")");
-        } else {
-            console.warn("hudScoreLabel не привязан или пустой");
         }
 
         this.animateScore(realScore);
