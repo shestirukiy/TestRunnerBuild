@@ -2,6 +2,22 @@ import { _decorator, Component, Node, Prefab, UITransform, find, instantiate } f
 
 const { ccclass, property } = _decorator;
 
+@ccclass('WeightedChunk')
+export class WeightedChunk {
+    @property({
+        type: Prefab,
+        displayName: 'Chunk',
+        tooltip: 'Префаб чанка, который может выпадать в бесконечной части уровня',
+    })
+    prefab: Prefab | null = null;
+
+    @property({
+        displayName: 'Weight',
+        tooltip: 'Чем больше вес, тем чаще этот чанк будет выпадать',
+    })
+    weight = 1;
+}
+
 @ccclass('LevelGenerator')
 export class LevelGenerator extends Component {
     @property({
@@ -23,19 +39,41 @@ export class LevelGenerator extends Component {
     private despawnBehindDistance = 500;
 
     @property({
-        type: Prefab,
-        displayName: 'Chunk Prefab',
-        tooltip: 'Необязательный префаб-образец для будущего расширения',
+        type: [Prefab],
+        displayName: 'Tutorial Chunks',
+        tooltip: 'Список фиксированных чанков, которые идут в начале уровня',
     })
-    private chunkPrefab: Prefab | null = null;
+    private tutorialChunks: Prefab[] = [];
+
+    @property({
+        type: [Prefab],
+        displayName: 'Mandatory Chunks',
+        tooltip: 'Список чанков, которые должны появиться один раз после пролога',
+    })
+    private mandatoryChunks: Prefab[] = [];
+
+    @property({
+        type: [WeightedChunk],
+        displayName: 'Endless Chunks',
+        tooltip: 'Список чанков для бесконечной части уровня с весами выпадения',
+    })
+    private endlessChunks: WeightedChunk[] = [];
+
+    @property({
+        type: Prefab,
+        displayName: 'Fallback Chunk Prefab',
+        tooltip: 'Запасной префаб, если список чанков пока не заполнен',
+    })
+    private fallbackChunkPrefab: Prefab | null = null;
 
     private templateChunk: Node | null = null;
     private cameraNode: Node | null = null;
-    private chunkWidth = 0;
+    private spawnedChunkCount = 0;
     private nextCloneIndex = 1;
 
     onLoad() {
         this.refreshTemplateChunk();
+        this.replaceInitialChunk();
     }
 
     update() {
@@ -46,7 +84,6 @@ export class LevelGenerator extends Component {
 
     private refreshTemplateChunk() {
         if (this.templateChunk && this.templateChunk.isValid) {
-            this.chunkWidth = this.getChunkWidth(this.templateChunk);
             return;
         }
 
@@ -54,18 +91,56 @@ export class LevelGenerator extends Component {
         if (chunks.length === 0) return;
 
         this.templateChunk = chunks[0];
-        this.chunkWidth = this.getChunkWidth(this.templateChunk);
+    }
+
+    private replaceInitialChunk() {
+        const currentChunks = this.getChunksSorted();
+        const firstChunk = currentChunks[0];
+        if (!firstChunk) return;
+
+        const replacementSource = this.getChunkSourceByIndex(0);
+        if (!replacementSource) {
+            this.templateChunk = firstChunk;
+            return;
+        }
+
+        const replacement = this.instantiateChunkSource(replacementSource);
+        if (!replacement) {
+            this.templateChunk = firstChunk;
+            return;
+        }
+
+        const parent = firstChunk.parent;
+        if (!parent) {
+            replacement.destroy();
+            this.templateChunk = firstChunk;
+            return;
+        }
+
+        replacement.name = this.makeSpawnedChunkName(replacement.name, 0);
+        parent.addChild(replacement);
+        replacement.setSiblingIndex(firstChunk.getSiblingIndex());
+        replacement.setPosition(firstChunk.position);
+
+        firstChunk.destroy();
+        this.templateChunk = replacement;
+        this.spawnedChunkCount = 1;
     }
 
     private ensureForwardChunks() {
         const chunks = this.getChunksSorted();
-        if (chunks.length === 0 || !this.templateChunk || !this.templateChunk.isValid) return;
+        if (chunks.length === 0) return;
 
         const cameraRightEdge = this.getCameraRightEdge();
-
         let lastChunk = chunks[chunks.length - 1];
+
         while (this.getRightEdge(lastChunk) <= cameraRightEdge + this.spawnAheadDistance) {
-            lastChunk = this.spawnNextChunk(lastChunk);
+            const nextChunk = this.spawnNextChunk(lastChunk);
+            if (nextChunk === lastChunk) {
+                break;
+            }
+
+            lastChunk = nextChunk;
         }
     }
 
@@ -85,19 +160,91 @@ export class LevelGenerator extends Component {
     }
 
     private spawnNextChunk(previousChunk: Node) {
-        if (!this.templateChunk || !this.templateChunk.isValid) {
+        const source = this.getNextChunkSource();
+        if (!source) {
             return previousChunk;
         }
 
-        const source = this.chunkPrefab ? instantiate(this.chunkPrefab) : instantiate(this.templateChunk);
-        const nextChunk = source;
-        nextChunk.name = `${this.templateChunk.name}_${this.nextCloneIndex++}`;
-        previousChunk.parent?.addChild(nextChunk);
+        const nextChunk = instantiate(source);
+        nextChunk.name = this.makeSpawnedChunkName(nextChunk.name);
+
+        const parent = previousChunk.parent;
+        if (!parent) {
+            return previousChunk;
+        }
+
+        parent.addChild(nextChunk);
         nextChunk.setSiblingIndex(previousChunk.getSiblingIndex() + 1);
 
-        const previousPosition = previousChunk.position;
-        nextChunk.setPosition(previousPosition.x + this.chunkWidth, previousPosition.y, previousPosition.z);
+        const previousRightEdge = this.getRightEdge(previousChunk);
+        const nextWidth = this.getChunkWidth(nextChunk);
+        const nextX = previousRightEdge + nextWidth * 0.5;
+        nextChunk.setPosition(nextX, previousChunk.position.y, previousChunk.position.z);
+
+        this.spawnedChunkCount++;
         return nextChunk;
+    }
+
+    private getNextChunkSource(): Prefab | Node | null {
+        return this.getChunkSourceByIndex(this.spawnedChunkCount);
+    }
+
+    private getChunkSourceByIndex(index: number): Prefab | Node | null {
+        if (index < this.tutorialChunks.length) {
+            return this.tutorialChunks[index];
+        }
+
+        const mandatoryIndex = index - this.tutorialChunks.length;
+        if (mandatoryIndex < this.mandatoryChunks.length) {
+            return this.mandatoryChunks[mandatoryIndex];
+        }
+
+        const endlessPrefab = this.pickEndlessChunkPrefab();
+        if (endlessPrefab) {
+            return endlessPrefab;
+        }
+
+        if (this.fallbackChunkPrefab) {
+            return this.fallbackChunkPrefab;
+        }
+
+        return this.templateChunk;
+    }
+
+    private instantiateChunkSource(source: Prefab | Node) {
+        if (source instanceof Node) {
+            return instantiate(source);
+        }
+
+        return instantiate(source);
+    }
+
+    private pickEndlessChunkPrefab() {
+        const validEntries = this.endlessChunks.filter((entry) => entry && entry.prefab && entry.weight > 0);
+        if (validEntries.length === 0) {
+            return null;
+        }
+
+        const totalWeight = validEntries.reduce((sum, entry) => sum + entry.weight, 0);
+        let roll = Math.random() * totalWeight;
+
+        for (const entry of validEntries) {
+            roll -= entry.weight;
+            if (roll <= 0) {
+                return entry.prefab;
+            }
+        }
+
+        return validEntries[validEntries.length - 1].prefab;
+    }
+
+    private makeSpawnedChunkName(baseName: string, suffixIndex?: number) {
+        const normalized = baseName.startsWith(this.chunkNamePrefix)
+            ? baseName
+            : `${this.chunkNamePrefix}${baseName}`;
+
+        const suffix = suffixIndex ?? this.nextCloneIndex++;
+        return `${normalized}_${suffix}`;
     }
 
     private getChunksSorted() {
@@ -156,6 +303,7 @@ export class LevelGenerator extends Component {
     }
 
     private getRightEdge(chunk: Node) {
-        return chunk.position.x + this.chunkWidth * 0.5;
+        return chunk.position.x + this.getChunkWidth(chunk) * 0.5;
     }
 }
+
