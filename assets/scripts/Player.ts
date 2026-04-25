@@ -1,8 +1,9 @@
-import { _decorator, Component, Node, Vec3, input, Input, EventMouse, EventTouch, Animation, Collider2D, Contact2DType, IPhysics2DContact, CCFloat, CCInteger, Prefab, instantiate, find } from 'cc';
-import { GameManager } from './GameManager'; 
-import { GameOverUI } from './GameOverUI';  
+import { _decorator, Component, Node, Vec3, input, Input, EventMouse, EventTouch, Animation, Collider2D, Contact2DType, IPhysics2DContact, CCFloat, CCInteger } from 'cc';
+import { GameManager } from './GameManager';
+import { GameOverUI } from './GameOverUI';
 import { ScoreManager } from './ScoreManager';
 import { WinUI } from './WinUI';
+import { LivesPanel } from './LivesPanel';
 const { ccclass, property } = _decorator;
 
 @ccclass('Player')
@@ -11,7 +12,7 @@ export class Player extends Component {
     @property({
         type: CCFloat,
         displayName: 'Speed X',
-        tooltip: 'Скорость прокрутки уровня назад по оси X'
+        tooltip: 'пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ X'
     })
     speedX = 300;                            // СЃРєРѕСЂРѕСЃС‚СЊ РґРІРёР¶РµРЅРёСЏ
 
@@ -30,62 +31,38 @@ export class Player extends Component {
     @property(Node)
     jumpOverlay: Node | null = null;        // РѕРІРµСЂР»РµР№, РєРѕС‚РѕСЂС‹Р№ РїРѕРєР°Р·С‹РІР°РµС‚СЃСЏ РїРµСЂРµРґ РїСЂС‹Р¶РєРѕРј РёР· С‚СЂРёРіРіРµСЂР°
 
-    @property(Prefab)
-    heartPrefab: Prefab | null = null;      // РїСЂРµС„Р°Р± СЃРµСЂРґРµС‡РєР° РґР»СЏ UI
-
-    @property(Node)
-    heartContainer: Node | null = null;     // РєРѕРЅС‚РµР№РЅРµСЂ, РіРґРµ Р±СѓРґСѓС‚ Р»РµР¶Р°С‚СЊ СЃРµСЂРґС†Р°
-
-    @property({
-        type: CCFloat,
-        displayName: 'Heart Spacing',
-        tooltip: 'Расстояние между сердцами по оси X'
-    })
-    heartSpacing = 48;                      // С€Р°Рі РјРµР¶РґСѓ СЃРµСЂРґС†Р°РјРё
-
-    @property({
-        type: CCFloat,
-        displayName: 'Heart Start X',
-        tooltip: 'Смещение первого сердца по оси X внутри контейнера'
-    })
-    heartStartX = 0;                        // СЃС‚Р°СЂС‚РѕРІРѕРµ СЃРјРµС‰РµРЅРёРµ СЃРµСЂРґРµС†
-
-    @property({
-        type: CCFloat,
-        displayName: 'Heart Start Y',
-        tooltip: 'Смещение первого сердца по оси Y внутри контейнера'
-    })
-    heartStartY = 0;                        // СЃС‚Р°СЂС‚РѕРІРѕРµ СЃРјРµС‰РµРЅРёРµ СЃРµСЂРґРµС† РїРѕ Y
+    @property(LivesPanel)
+    livesPanel: LivesPanel | null = null;   // UI-РїР°РЅРµР»СЊ Р¶РёР·РЅРµР№
 
     @property({
         type: CCFloat,
         displayName: 'Jump Height',
-        tooltip: 'Максимальная высота прыжка при полном удержании нажатия'
+        tooltip: 'пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ'
     })
     jumpHeight = 150;                        // РјР°РєСЃРёРјР°Р»СЊРЅР°СЏ РІС‹СЃРѕС‚Р° РїСЂС‹Р¶РєР°
     @property({
         type: CCFloat,
         displayName: 'Min Jump Height',
-        tooltip: 'Минимальная высота прыжка, если отпустить нажатие очень быстро'
+        tooltip: 'пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ'
     })
     minJumpHeight = 70;                      // РјРёРЅРёРјР°Р»СЊРЅР°СЏ РІС‹СЃРѕС‚Р° РїСЂС‹Р¶РєР° РїСЂРё Р±С‹СЃС‚СЂРѕРј РѕС‚РїСѓСЃРєР°РЅРёРё
     @property({
         type: CCFloat,
         displayName: 'Jump Hold Time',
-        tooltip: 'Максимальное время, в течение которого удержание увеличивает высоту прыжка'
+        tooltip: 'пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ'
     })
     jumpHoldTime = 0.18;                     // СЃРєРѕР»СЊРєРѕ РјРѕР¶РЅРѕ СѓРґРµСЂР¶РёРІР°С‚СЊ РїСЂС‹Р¶РѕРє РґР»СЏ РЅР°Р±РѕСЂР° РІС‹СЃРѕС‚С‹
     @property({
         type: CCInteger,
         displayName: 'Money',
-        tooltip: 'Количество денег или очков, с которым игрок начинает забег'
+        tooltip: 'пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ'
     })
     Money: number = 150;                     // СЃС‚Р°СЂС‚РѕРІРѕРµ Р·РЅР°С‡РµРЅРёРµ РґРµРЅРµРі/РѕС‡РєРѕРІ РёРіСЂРѕРєР°
 
     @property({
         type: CCInteger,
         displayName: 'Lives',
-        tooltip: 'Максимальное количество жизней игрока в начале забега'
+        tooltip: 'пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ'
     })
     lives = 3;                              // СЃС‚Р°СЂС‚РѕРІРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ Р¶РёР·РЅРµР№ РёРіСЂРѕРєР°
 
@@ -105,12 +82,11 @@ export class Player extends Component {
     private minJumpVelocity = 0;
     private maxJumpVelocity = 0;
     private canCutCurrentJump = false;
-    private spawnedHearts: Node[] = [];
 
     start() {
         this.applyRuntimeTuningOverride();
         this.currentLives = Math.max(0, Math.floor(this.lives));
-        this.buildHearts();
+        this.livesPanel?.initialize(this.currentLives);
         this.groundY = this.node.position.y;
         this.minJumpVelocity = Math.sqrt(2 * this.gravity * this.minJumpHeight);
         this.maxJumpVelocity = Math.sqrt(2 * this.gravity * this.jumpHeight);
@@ -152,35 +128,6 @@ export class Player extends Component {
             Money: this.Money,
             lives: this.lives,
         };
-    }
-
-    private resolveHeartContainer(): Node | null {
-        return this.heartContainer
-            || find('Canvas/LivesPanel/HeartsSprites')
-            || find('Canvas/HeartsSprites')
-            || find('LivesPanel/HeartsSprites')
-            || find('HeartsSprites');
-    }
-
-    private buildHearts() {
-        const container = this.resolveHeartContainer();
-        if (!container) return;
-
-        for (const child of container.children.slice()) {
-            child.destroy();
-        }
-        this.spawnedHearts.length = 0;
-
-        if (this.heartPrefab) {
-            for (let i = 0; i < this.currentLives; i++) {
-                const heart = instantiate(this.heartPrefab);
-                heart.setParent(container);
-                heart.setPosition(new Vec3(this.heartStartX + i * this.heartSpacing, this.heartStartY, 0));
-                this.spawnedHearts.push(heart);
-            }
-        }
-
-        this.removeLegacyHeartNode();
     }
 
     onJumpPress(event?: EventTouch | EventMouse) {
@@ -278,11 +225,7 @@ export class Player extends Component {
         if (this.currentLives <= 0) return false;
 
         this.currentLives--;
-
-        const heart = this.spawnedHearts.pop();
-        if (heart && heart.isValid) {
-            heart.destroy();
-        }
+        this.livesPanel?.consumeLife();
 
         // РµСЃР»Рё Р¶РёР·РЅРё РєРѕРЅС‡РёР»РёСЃСЊ в†’ game over
         if (this.currentLives <= 0) {
@@ -305,7 +248,7 @@ private gameOver() {
     this.isJumpHeld = false;
     this.canCutCurrentJump = false;
     this.jumpVelocity = 0;
-    this.clearHearts();
+    this.livesPanel?.clearHearts();
 
         //  РћРўРџРРЎРљРђ РћРў РљРћР›Р›РР—РР™
     const collider = this.getComponent(Collider2D);
@@ -336,7 +279,7 @@ private winScreen() {
     this.isJumpHeld = false;
     this.canCutCurrentJump = false;
     this.jumpVelocity = 0;
-    this.clearHearts();
+    this.livesPanel?.clearHearts();
 
     // РїРѕРєР°Р·Р°С‚СЊ WinPanel
     if (this.winPanel) {
@@ -392,23 +335,6 @@ update(deltaTime: number) {
 
     this.node.setPosition(new Vec3(pos.x, pos.y, pos.z));
 }
-
-    private clearHearts() {
-        for (const heart of this.spawnedHearts) {
-            if (heart && heart.isValid) {
-                heart.destroy();
-            }
-        }
-        this.spawnedHearts.length = 0;
-    }
-
-    private removeLegacyHeartNode() {
-        const legacyHeart = find('Heart1');
-        if (legacyHeart && legacyHeart.isValid) {
-            legacyHeart.destroy();
-        }
-    }
-
 
     onDestroy() {
         this.captureRuntimeTuning();
