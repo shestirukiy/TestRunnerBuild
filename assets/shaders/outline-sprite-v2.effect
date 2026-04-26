@@ -22,7 +22,7 @@ CCEffect %{
 
 CCProgram vs %{
     precision highp float;
-    #include <cc-global>
+    #include <builtin/uniforms/cc-global>
     in vec3 a_position;
     in vec4 a_color;
     in vec2 a_texCoord;
