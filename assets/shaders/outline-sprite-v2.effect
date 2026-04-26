@@ -1,0 +1,80 @@
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: vs:vert
+      frag: fs:frag
+      depthStencilState:
+          depthTest: false
+          depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        outlineColor: { value: [0, 0, 0, 1], editor: { type: color } }
+        outlineSize: { value: 0.01, editor: { step: 0.005, min: 0.0, max: 0.2 } }
+        alphaCutoff: { value: 0.01, editor: { step: 0.01, min: 0.0, max: 1.0 } }
+}%
+
+CCProgram vs %{
+    precision highp float;
+    #include <cc-global>
+    in vec3 a_position;
+    in vec4 a_color;
+    in vec2 a_texCoord;
+
+    out vec4 v_color;
+    out vec2 uv0;
+
+    vec4 vert () {
+      uv0 = a_texCoord;
+      v_color = a_color;
+      return cc_matViewProj * vec4(a_position, 1);
+    }
+}%
+
+CCProgram fs %{
+  #if CC_SUPPORT_standard_derivatives
+    #extension GL_OES_standard_derivatives : enable
+  #endif
+
+  precision highp float;
+  #include <builtin/internal/embedded-alpha>
+
+  in vec4 v_color;
+  in vec2 uv0;
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+
+  uniform Outline {
+    vec4 outlineColor;
+    float outlineSize;
+    float alphaCutoff;
+  };
+
+  bool hasOutlineNeighbor(vec2 offset) {
+    return texture(cc_spriteTexture, uv0 + offset).a > alphaCutoff;
+  }
+
+  vec4 frag () {
+    vec4 src = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
+    vec4 front = src * v_color;
+
+    if (src.a > alphaCutoff) {
+      return front;
+    }
+
+    if (hasOutlineNeighbor(vec2(outlineSize, 0.0)) ||
+        hasOutlineNeighbor(vec2(-outlineSize, 0.0)) ||
+        hasOutlineNeighbor(vec2(0.0, outlineSize)) ||
+        hasOutlineNeighbor(vec2(0.0, -outlineSize))) {
+      return vec4(outlineColor.rgb, outlineColor.a);
+    }
+
+    return vec4(0.0);
+  }
+}%

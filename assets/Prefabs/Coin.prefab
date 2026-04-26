@@ -108,7 +108,10 @@
     "__prefab": {
       "__id__": 5
     },
-    "_customMaterial": null,
+    "_customMaterial": {
+      "__uuid__": "fb00aa9c-96c9-47eb-b0e8-74b6c57c5c3d",
+      "__expectedType__": "cc.Material"
+    },
     "_srcBlendFactor": 2,
     "_dstBlendFactor": 4,
     "_color": {
@@ -183,7 +186,6 @@
     "__prefab": {
       "__id__": 9
     },
-    "scoreLabel": null,
     "_id": ""
   },
   {
