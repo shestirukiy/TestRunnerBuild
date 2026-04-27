@@ -1,26 +1,36 @@
-# outline-sprite
+# outline-sprite-v3
+
+Active runtime variant: `outline-sprite-v5`.
 
 ## Original goal
 
-Render a sprite outline in Cocos Creator without the outline drifting in Play Mode and without breaking under Dynamic Atlas.
+Render a sprite outline in Cocos Creator without Play Mode drift and without Dynamic Atlas breaking the result.
 
 ## Chosen approach
 
-Use a separate copy of the sprite as an outline layer, with extra padding/size reserved for the outline.
+Use a separate outline copy under the original sprite, and reserve the extra outline space at the node level.
 
 How it works:
-- the base sprite stays unchanged
-- the outline is rendered on a separate layer or copy
-- the outline copy gets enough extra space so the outer contour is not clipped
-- the effect is only responsible for the outline appearance
+- the top sprite stays unchanged and renders the fill
+- a lower copy renders only the outline
+- the lower copy gets a larger UITransform size so the outline has real room to exist
+- the shader itself does not try to create padding
+- apply this effect only to the outline duplicate, not to the top fill sprite
 
 Why this approach:
 - avoids UV-based drift
-- avoids deforming the original sprite quad
-- keeps the outline visually stable
-- is easier to reason about than mixing geometry extrusion and fragment sampling in one pass
+- avoids deforming the original icon
+- keeps the outline visually predictable
+- makes the reserved outline space explicit instead of hidden inside the shader
 
 Notes:
-- `outlineSize` controls outline thickness
-- the outline layer needs extra space, otherwise the outer contour will be clipped
-- this approach is intended for UI icons and sprite-like elements where predictable outline behavior matters
+- `outlineSize` controls outline thickness in texel space
+- `outlinePadding` is handled by the controller component / node size, not by the effect
+- the controller also pushes `outlineColor`, `outlineSize`, `alphaCutoff`, and `textureSize` into the outline material
+- the controller component can auto-create the `outline-sprite-v5` material for the outline copy, or you can assign your own `outlineMaterial`
+- `textureSize` is taken from the real sprite texture for texel-based sampling
+- this is intended for UI icons and sprite-like elements where predictable outline behavior matters
+
+Fallback note:
+- if shader-based outline still clips at the alpha boundary, use `IconOutlineCopies` instead of the shader copy
+- that version builds the outline from 8 real sprite copies and does not rely on sampling beyond the quad

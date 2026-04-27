@@ -1,24 +1,6 @@
-import { _decorator, Color, Component, Node, Sprite, UITransform, Vec3 } from 'cc';
+import { _decorator, Color, Component, Material, Node, Size, Sprite, UITransform, Vec2 } from 'cc';
 
 const { ccclass, property, requireComponent } = _decorator;
-
-type OutlineOffset = {
-    x: number;
-    y: number;
-};
-
-const OUTLINE_OFFSETS: OutlineOffset[] = [
-    { x: 1, y: 0 },
-    { x: -1, y: 0 },
-    { x: 0, y: 1 },
-    { x: 0, y: -1 },
-    { x: 1, y: 1 },
-    { x: 1, y: -1 },
-    { x: -1, y: 1 },
-    { x: -1, y: -1 },
-];
-
-const DIAGONAL_FACTOR = Math.SQRT1_2;
 
 @ccclass('IconOutline')
 @requireComponent(Sprite)
@@ -28,26 +10,27 @@ export class IconOutline extends Component {
     enabledOutline = true;
 
     @property
-    outlineWidth = 4;
+    outlineSize = 1;
+
+    @property
+    outlinePadding = 4;
 
     @property(Color)
     outlineColor = new Color(0, 0, 0, 255);
 
-    private sourceSprite: Sprite | null = null;
-    private outlineRoot: Node | null = null;
-    private outlineSprites: Sprite[] = [];
+    @property(Material)
+    outlineMaterial: Material | null = null;
 
-    private lastSpriteFrame: Sprite['spriteFrame'] | null = null;
-    private lastOutlineWidth = -1;
-    private lastOutlineEnabled = false;
-    private lastOutlineColor = new Color(-1, -1, -1, -1);
-    private lastContentWidth = -1;
-    private lastContentHeight = -1;
-    private lastAnchorX = -1;
-    private lastAnchorY = -1;
+    private sourceSprite: Sprite | null = null;
+    private sourceTransform: UITransform | null = null;
+    private outlineNode: Node | null = null;
+    private outlineSprite: Sprite | null = null;
+    private outlineTransform: UITransform | null = null;
+    private runtimeOutlineMaterial: Material | null = null;
+    private readonly neutralColor = new Color(255, 255, 255, 255);
 
     onLoad() {
-        this.sourceSprite = this.getComponent(Sprite);
+        this.resolveSource();
         this.syncOutline(true);
     }
 
@@ -64,176 +47,135 @@ export class IconOutline extends Component {
     }
 
     onDestroy() {
-        this.outlineSprites.length = 0;
-        this.outlineRoot = null;
+        if (this.outlineNode && this.outlineNode.isValid) {
+            this.outlineNode.destroy();
+        }
+
+        this.outlineNode = null;
+        this.outlineSprite = null;
+        this.outlineTransform = null;
+        this.runtimeOutlineMaterial = null;
         this.sourceSprite = null;
+        this.sourceTransform = null;
     }
 
     public refreshOutline() {
         this.syncOutline(true);
     }
 
-    private syncOutline(force: boolean) {
-        if (!this.sourceSprite) {
+    private resolveSource() {
+        if (!this.sourceSprite || !this.sourceSprite.isValid) {
             this.sourceSprite = this.getComponent(Sprite);
         }
 
-        if (!this.sourceSprite) {
+        if (!this.sourceTransform || !this.sourceTransform.isValid) {
+            this.sourceTransform = this.getComponent(UITransform);
+        }
+    }
+
+    private syncOutline(force: boolean) {
+        this.resolveSource();
+
+        if (!this.sourceSprite || !this.sourceTransform) {
             return;
         }
 
-        const sourceTransform = this.getComponent(UITransform);
         const spriteFrame = this.sourceSprite.spriteFrame;
-        const contentSize = sourceTransform?.contentSize;
-        const anchorPoint = sourceTransform?.anchorPoint;
+        const contentSize = this.sourceTransform.contentSize;
+        const anchorPoint = this.sourceTransform.anchorPoint;
+        const parent = this.node.parent;
 
-        const colorChanged = this.lastOutlineColor.r !== this.outlineColor.r
-            || this.lastOutlineColor.g !== this.outlineColor.g
-            || this.lastOutlineColor.b !== this.outlineColor.b
-            || this.lastOutlineColor.a !== this.outlineColor.a;
+        if (!this.enabledOutline || this.outlinePadding <= 0 || !spriteFrame || !parent) {
+            this.setOutlineVisible(false);
+            return;
+        }
 
-        const sizeChanged = !!contentSize && (
-            this.lastContentWidth !== contentSize.width ||
-            this.lastContentHeight !== contentSize.height
+        const outlineNode = this.ensureOutlineNode(parent);
+        const outlineSprite = this.ensureOutlineSprite();
+        const outlineTransform = this.outlineTransform;
+
+        if (!outlineNode || !outlineSprite || !outlineTransform) {
+            return;
+        }
+
+        const expandedWidth = Math.max(0, contentSize.width + this.outlinePadding * 2);
+        const expandedHeight = Math.max(0, contentSize.height + this.outlinePadding * 2);
+        const offsetX = this.outlinePadding * (2 * anchorPoint.x - 1);
+        const offsetY = this.outlinePadding * (2 * anchorPoint.y - 1);
+        const texture = spriteFrame.texture;
+        const material = this.outlineMaterial ?? this.ensureRuntimeOutlineMaterial();
+
+        outlineNode.active = true;
+        outlineNode.setSiblingIndex(Math.max(0, this.node.getSiblingIndex() - 1));
+        outlineNode.setPosition(
+            this.node.position.x + offsetX,
+            this.node.position.y + offsetY,
+            this.node.position.z,
         );
+        outlineNode.setRotationFromEuler(this.node.eulerAngles.x, this.node.eulerAngles.y, this.node.eulerAngles.z);
+        outlineNode.setScale(this.node.scale.x, this.node.scale.y, this.node.scale.z);
 
-        const anchorChanged = !!anchorPoint && (
-            this.lastAnchorX !== anchorPoint.x ||
-            this.lastAnchorY !== anchorPoint.y
+        outlineTransform.contentSize = new Size(expandedWidth, expandedHeight);
+        outlineTransform.anchorPoint = new Vec2(anchorPoint.x, anchorPoint.y);
+
+        outlineSprite.spriteFrame = spriteFrame;
+        outlineSprite.type = this.sourceSprite.type;
+        outlineSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        outlineSprite.color = this.neutralColor;
+        outlineSprite.customMaterial = material;
+        material.setProperty('outlineColor', this.outlineColor);
+        material.setProperty('outlineSize', this.outlineSize);
+        material.setProperty('alphaCutoff', 0.01);
+        material.setProperty(
+            'textureSize',
+            new Vec2(texture?.width ?? contentSize.width, texture?.height ?? contentSize.height),
         );
+    }
 
-        const stateChanged = force
-            || this.lastSpriteFrame !== spriteFrame
-            || this.lastOutlineWidth !== this.outlineWidth
-            || this.lastOutlineEnabled !== this.enabledOutline
-            || colorChanged
-            || sizeChanged
-            || anchorChanged;
-
-        if (!stateChanged) {
-            return;
-        }
-
-        this.lastSpriteFrame = spriteFrame;
-        this.lastOutlineWidth = this.outlineWidth;
-        this.lastOutlineEnabled = this.enabledOutline;
-        this.lastOutlineColor.set(this.outlineColor);
-
-        if (contentSize) {
-            this.lastContentWidth = contentSize.width;
-            this.lastContentHeight = contentSize.height;
-        }
-
-        if (anchorPoint) {
-            this.lastAnchorX = anchorPoint.x;
-            this.lastAnchorY = anchorPoint.y;
-        }
-
-        if (!this.enabledOutline || this.outlineWidth <= 0 || !spriteFrame) {
-            if (this.outlineRoot) {
-                this.outlineRoot.active = false;
-            }
-            return;
-        }
-
-        const outlineRoot = this.ensureOutlineRoot();
-        if (!outlineRoot) {
-            return;
-        }
-
-        outlineRoot.active = true;
-        outlineRoot.setSiblingIndex(0);
-
-        const outlineSprites = this.ensureOutlineSprites();
-        if (outlineSprites.length === 0) {
-            return;
-        }
-
-        const sourceSizeMode = this.sourceSprite.sizeMode;
-        const sourceType = this.sourceSprite.type;
-        const outlineRadius = this.outlineWidth;
-        const diagonalRadius = outlineRadius * DIAGONAL_FACTOR;
-
-        for (let i = 0; i < outlineSprites.length; i++) {
-            const sprite = outlineSprites[i];
-            const offset = OUTLINE_OFFSETS[i];
-            const transform = sprite.getComponent(UITransform);
-
-            sprite.node.active = true;
-            sprite.spriteFrame = spriteFrame;
-            sprite.type = sourceType;
-            sprite.sizeMode = sourceSizeMode;
-            sprite.color = this.outlineColor;
-
-            if (transform && contentSize) {
-                transform.contentSize = contentSize;
-                transform.anchorPoint = anchorPoint ?? transform.anchorPoint;
-            }
-
-            const offsetX = offset.x !== 0 ? (offset.y !== 0 ? diagonalRadius : outlineRadius) * offset.x : 0;
-            const offsetY = offset.y !== 0 ? (offset.x !== 0 ? diagonalRadius : outlineRadius) * offset.y : 0;
-            sprite.node.setPosition(new Vec3(offsetX, offsetY, 0));
-        }
-
-        if (sourceTransform) {
-            const outlineRootTransform = outlineRoot.getComponent(UITransform);
-            if (outlineRootTransform && contentSize) {
-                outlineRootTransform.contentSize = contentSize;
-                outlineRootTransform.anchorPoint = anchorPoint ?? outlineRootTransform.anchorPoint;
-            }
+    private setOutlineVisible(visible: boolean) {
+        if (this.outlineNode && this.outlineNode.isValid) {
+            this.outlineNode.active = visible;
         }
     }
 
-    private ensureOutlineRoot(): Node | null {
-        if (!this.outlineRoot || !this.outlineRoot.isValid) {
-            this.outlineRoot = this.node.getChildByName('IconOutline');
+    private ensureOutlineNode(parent: Node): Node | null {
+        if (!this.outlineNode || !this.outlineNode.isValid) {
+            this.outlineNode = parent.getChildByName('IconOutline');
 
-            if (!this.outlineRoot) {
-                this.outlineRoot = new Node('IconOutline');
-                this.outlineRoot.setParent(this.node);
-                this.outlineRoot.setSiblingIndex(0);
+            if (!this.outlineNode) {
+                this.outlineNode = new Node('IconOutline');
+                this.outlineNode.setParent(parent);
             }
+        } else if (this.outlineNode.parent !== parent) {
+            this.outlineNode.setParent(parent);
         }
 
-        if (this.outlineRoot && !this.outlineRoot.getComponent(UITransform)) {
-            this.outlineRoot.addComponent(UITransform);
+        if (this.outlineNode) {
+            const transform = this.outlineNode.getComponent(UITransform) ?? this.outlineNode.addComponent(UITransform);
+            this.outlineTransform = transform;
         }
 
-        return this.outlineRoot;
+        return this.outlineNode;
     }
 
-    private ensureOutlineSprites(): Sprite[] {
-        const root = this.outlineRoot;
-        if (!root) {
-            return [];
+    private ensureOutlineSprite(): Sprite | null {
+        if (!this.outlineNode) {
+            return null;
         }
 
-        if (this.outlineSprites.length === OUTLINE_OFFSETS.length && this.outlineSprites.every((sprite) => sprite && sprite.isValid)) {
-            return this.outlineSprites;
+        if (!this.outlineSprite || !this.outlineSprite.isValid || this.outlineSprite.node !== this.outlineNode) {
+            this.outlineSprite = this.outlineNode.getComponent(Sprite) ?? this.outlineNode.addComponent(Sprite);
         }
 
-        this.outlineSprites.length = 0;
+        return this.outlineSprite;
+    }
 
-        for (let i = 0; i < OUTLINE_OFFSETS.length; i++) {
-            const childName = `Outline_${i}`;
-            let child = root.getChildByName(childName);
-            if (!child) {
-                child = new Node(childName);
-                child.setParent(root);
-            }
-
-            if (!child.getComponent(UITransform)) {
-                child.addComponent(UITransform);
-            }
-
-            let sprite = child.getComponent(Sprite);
-            if (!sprite) {
-                sprite = child.addComponent(Sprite);
-            }
-
-            this.outlineSprites.push(sprite);
+    private ensureRuntimeOutlineMaterial(): Material {
+        if (!this.runtimeOutlineMaterial) {
+            this.runtimeOutlineMaterial = new Material();
+            this.runtimeOutlineMaterial.initialize({ effectName: 'outline-sprite-v5' });
         }
 
-        return this.outlineSprites;
+        return this.runtimeOutlineMaterial;
     }
 }
