@@ -34,3 +34,4 @@ Notes:
 Fallback note:
 - if shader-based outline still clips at the alpha boundary, use `IconOutlineCopies` instead of the shader copy
 - that version builds the outline from 8 real sprite copies and does not rely on sampling beyond the quad
+- those copies use `outline-solid.effect`, which keeps only the source alpha and replaces RGB with a single outline color

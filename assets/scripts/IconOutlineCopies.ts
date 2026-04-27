@@ -1,4 +1,4 @@
-import { _decorator, Color, Component, Node, Sprite, UITransform, Vec2, Vec3 } from 'cc';
+import { _decorator, Color, Component, Material, Node, Sprite, UITransform, Vec2, Vec3 } from 'cc';
 
 const { ccclass, property, requireComponent } = _decorator;
 
@@ -32,6 +32,9 @@ export class IconOutlineCopies extends Component {
 
     @property(Color)
     outlineColor = new Color(0, 0, 0, 255);
+
+    @property(Material)
+    outlineMaterial: Material | null = null;
 
     private sourceSprite: Sprite | null = null;
     private sourceTransform: UITransform | null = null;
@@ -113,6 +116,12 @@ export class IconOutlineCopies extends Component {
         const sourceType = this.sourceSprite.type;
         const outlineRadius = this.outlineWidth;
         const diagonalRadius = outlineRadius * DIAGONAL_FACTOR;
+        const material = this.outlineMaterial;
+        if (!material) {
+            this.setOutlineVisible(false);
+            return;
+        }
+        material.setProperty('outlineColor', this.outlineColor);
 
         for (let i = 0; i < outlineSprites.length; i++) {
             const sprite = outlineSprites[i];
@@ -123,7 +132,8 @@ export class IconOutlineCopies extends Component {
             sprite.spriteFrame = spriteFrame;
             sprite.type = sourceType;
             sprite.sizeMode = sourceSizeMode;
-            sprite.color = this.outlineColor;
+            sprite.color = new Color(255, 255, 255, 255);
+            sprite.customMaterial = material;
 
             if (transform) {
                 transform.contentSize = contentSize.clone();
