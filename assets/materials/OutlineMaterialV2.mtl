@@ -17,13 +17,6 @@
       "rasterizerState": {},
       "depthStencilState": {},
       "blendState": {
-        "blendColor": {
-          "__type__": "cc.Color",
-          "r": 255,
-          "g": 241,
-          "b": 241,
-          "a": 255
-        },
         "targets": [
           {}
         ]
@@ -39,8 +32,7 @@
         "b": 105,
         "a": 255
       },
-      "outlineSize": 0.03,
-      "alphaCutoff": 0.75
+      "outlineSize": 0.03
     }
   ]
 }

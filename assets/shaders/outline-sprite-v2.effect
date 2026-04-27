@@ -16,8 +16,9 @@ CCEffect %{
         cullMode: none
       properties:
         outlineColor: { value: [0, 0, 0, 1], editor: { type: color } }
-        outlineSize: { value: 0.01, editor: { step: 0.005, min: 0.0, max: 0.2 } }
-        alphaCutoff: { value: 0.01, editor: { step: 0.01, min: 0.0, max: 1.0 } }
+        outlineSize: { value: 1.0, editor: { step: 0.5, min: 0.0, max: 10.0 } }
+        alphaCutoff: { value: 0.08, editor: { step: 0.01, min: 0.0, max: 1.0 } }
+        textureSize: { value: [256, 256] }
 }%
 
 CCProgram vs %{
@@ -54,6 +55,7 @@ CCProgram fs %{
     vec4 outlineColor;
     float outlineSize;
     float alphaCutoff;
+    vec2 textureSize;
   };
 
   bool hasOutlineNeighbor(vec2 offset) {
@@ -63,18 +65,19 @@ CCProgram fs %{
   vec4 frag () {
     vec4 src = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
     vec4 front = src * v_color;
+    vec2 pixel = outlineSize / textureSize;
 
     if (src.a > alphaCutoff) {
       return front;
     }
 
-    if (hasOutlineNeighbor(vec2(outlineSize, 0.0)) ||
-        hasOutlineNeighbor(vec2(-outlineSize, 0.0)) ||
-        hasOutlineNeighbor(vec2(0.0, outlineSize)) ||
-        hasOutlineNeighbor(vec2(0.0, -outlineSize))) {
+    if (hasOutlineNeighbor(vec2(pixel.x, 0.0)) ||
+        hasOutlineNeighbor(vec2(-pixel.x, 0.0)) ||
+        hasOutlineNeighbor(vec2(0.0, pixel.y)) ||
+        hasOutlineNeighbor(vec2(0.0, -pixel.y))) {
       return vec4(outlineColor.rgb, outlineColor.a);
     }
 
-    return vec4(0.0);
+    discard;
   }
 }%

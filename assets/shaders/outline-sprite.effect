@@ -16,8 +16,9 @@ CCEffect %{
         cullMode: none
       properties:
         outlineColor: { value: [0, 0, 0, 1], editor: { type: color } }
-        outlineSize: { value: 0.01, editor: { step: 0.01, min: 0.0, max: 1.0 } }
+        outlineSize: { value: 1.0, editor: { step: 0.5, min: 0.0, max: 10.0 } }
         alphaCutoff: { value: 0.01, editor: { step: 0.01, min: 0.0, max: 1.0 } }
+        textureSize: { value: [256, 256] }
 }%
 
 CCProgram vs %{
@@ -54,11 +55,13 @@ CCProgram fs %{
     vec4 outlineColor;
     float outlineSize;
     float alphaCutoff;
+    vec2 textureSize;
   };
 
   vec4 frag () {
     vec4 src = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
-    vec4 front = src;
+    vec4 front = src * v_color;
+    vec2 pixel = outlineSize / textureSize;
 
     if (src.a > alphaCutoff) {
       return front;
@@ -66,28 +69,28 @@ CCProgram fs %{
 
     float outlineMask = 0.0;
 
-    if (texture2D(cc_spriteTexture, uv0 + vec2(outlineSize, 0.0)).a > alphaCutoff) {
+    if (texture(cc_spriteTexture, uv0 + vec2(pixel.x, 0.0)).a > alphaCutoff) {
       outlineMask = 1.0;
     }
-    if (outlineMask == 0.0 && texture2D(cc_spriteTexture, uv0 + vec2(-outlineSize, 0.0)).a > alphaCutoff) {
+    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(-pixel.x, 0.0)).a > alphaCutoff) {
       outlineMask = 1.0;
     }
-    if (outlineMask == 0.0 && texture2D(cc_spriteTexture, uv0 + vec2(0.0, outlineSize)).a > alphaCutoff) {
+    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(0.0, pixel.y)).a > alphaCutoff) {
       outlineMask = 1.0;
     }
-    if (outlineMask == 0.0 && texture2D(cc_spriteTexture, uv0 + vec2(0.0, -outlineSize)).a > alphaCutoff) {
+    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(0.0, -pixel.y)).a > alphaCutoff) {
       outlineMask = 1.0;
     }
-    if (outlineMask == 0.0 && texture2D(cc_spriteTexture, uv0 + vec2(outlineSize, outlineSize)).a > alphaCutoff) {
+    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(pixel.x, pixel.y)).a > alphaCutoff) {
       outlineMask = 1.0;
     }
-    if (outlineMask == 0.0 && texture2D(cc_spriteTexture, uv0 + vec2(outlineSize, -outlineSize)).a > alphaCutoff) {
+    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(pixel.x, -pixel.y)).a > alphaCutoff) {
       outlineMask = 1.0;
     }
-    if (outlineMask == 0.0 && texture2D(cc_spriteTexture, uv0 + vec2(-outlineSize, outlineSize)).a > alphaCutoff) {
+    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(-pixel.x, pixel.y)).a > alphaCutoff) {
       outlineMask = 1.0;
     }
-    if (outlineMask == 0.0 && texture2D(cc_spriteTexture, uv0 + vec2(-outlineSize, -outlineSize)).a > alphaCutoff) {
+    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(-pixel.x, -pixel.y)).a > alphaCutoff) {
       outlineMask = 1.0;
     }
 
@@ -95,6 +98,6 @@ CCProgram fs %{
       return vec4(outlineColor.rgb, outlineColor.a);
     }
 
-    return vec4(0.0);
+    discard;
   }
 }%

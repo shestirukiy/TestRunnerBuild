@@ -23,7 +23,7 @@
     "_active": true,
     "_components": [],
     "_prefab": {
-      "__id__": 199
+      "__id__": 203
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -54,7 +54,7 @@
     },
     "autoReleaseAssets": false,
     "_globals": {
-      "__id__": 200
+      "__id__": 204
     },
     "_id": "86f701d7-084e-48af-97ca-65997322ca10"
   },
@@ -104,13 +104,16 @@
     "_active": true,
     "_components": [
       {
-        "__id__": 196
+        "__id__": 199
       },
       {
-        "__id__": 197
+        "__id__": 200
       },
       {
-        "__id__": 198
+        "__id__": 201
+      },
+      {
+        "__id__": 202
       }
     ],
     "_prefab": null,
@@ -5540,7 +5543,10 @@
     "propertyPath": [
       "_customMaterial"
     ],
-    "value": null
+    "value": {
+      "__uuid__": "8131d892-eef9-4faa-ae7d-820b62d2a2b4",
+      "__expectedType__": "cc.Material"
+    }
   },
   {
     "__type__": "cc.TargetInfo",
@@ -5700,10 +5706,10 @@
         "__id__": 193
       },
       {
-        "__id__": 194
+        "__id__": 195
       },
       {
-        "__id__": 195
+        "__id__": 197
       }
     ],
     "removedComponents": []
@@ -5718,8 +5724,8 @@
     ],
     "value": {
       "__type__": "cc.Vec3",
-      "x": -478.024,
-      "y": -195.609,
+      "x": -482.263,
+      "y": -225.651,
       "z": 0
     }
   },
@@ -5732,7 +5738,7 @@
   {
     "__type__": "CCPropertyOverrideInfo",
     "targetInfo": {
-      "__id__": 192
+      "__id__": 194
     },
     "propertyPath": [
       "_name"
@@ -5740,9 +5746,15 @@
     "value": "Coin"
   },
   {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "78CgwpHx9MTKEP6PUdRMB2"
+    ]
+  },
+  {
     "__type__": "CCPropertyOverrideInfo",
     "targetInfo": {
-      "__id__": 192
+      "__id__": 196
     },
     "propertyPath": [
       "_lrot"
@@ -5756,9 +5768,15 @@
     }
   },
   {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "78CgwpHx9MTKEP6PUdRMB2"
+    ]
+  },
+  {
     "__type__": "CCPropertyOverrideInfo",
     "targetInfo": {
-      "__id__": 192
+      "__id__": 198
     },
     "propertyPath": [
       "_euler"
@@ -5769,6 +5787,12 @@
       "y": 0,
       "z": 0
     }
+  },
+  {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "78CgwpHx9MTKEP6PUdRMB2"
+    ]
   },
   {
     "__type__": "cc.UITransform",
@@ -5839,6 +5863,18 @@
     "_id": "4fWWqcIqRCJ4XxQmqDzt1+"
   },
   {
+    "__type__": "69d50xeuhVC3JcLOPPua3vP",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 2
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "_id": "16f0FhZSZMQLXYhPRnW/Tn"
+  },
+  {
     "__type__": "cc.PrefabInfo",
     "root": null,
     "asset": null,
@@ -5869,28 +5905,28 @@
   {
     "__type__": "cc.SceneGlobals",
     "ambient": {
-      "__id__": 201
-    },
-    "shadows": {
-      "__id__": 202
-    },
-    "_skybox": {
-      "__id__": 203
-    },
-    "fog": {
-      "__id__": 204
-    },
-    "octree": {
       "__id__": 205
     },
-    "skin": {
+    "shadows": {
       "__id__": 206
     },
-    "lightProbeInfo": {
+    "_skybox": {
       "__id__": 207
     },
-    "postSettings": {
+    "fog": {
       "__id__": 208
+    },
+    "octree": {
+      "__id__": 209
+    },
+    "skin": {
+      "__id__": 210
+    },
+    "lightProbeInfo": {
+      "__id__": 211
+    },
+    "postSettings": {
+      "__id__": 212
     },
     "bakedWithStationaryMainLight": false,
     "bakedWithHighpLightmap": false

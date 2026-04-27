@@ -59,6 +59,12 @@ export class IconOutline extends Component {
             return;
         }
 
+        const spriteFrameAny = spriteFrame as any;
+        const sizeModeAny = Sprite as any;
+        if (sizeModeAny?.SizeMode?.RAW !== undefined && outlineSprite.sizeMode !== sizeModeAny.SizeMode.RAW) {
+            outlineSprite.sizeMode = sizeModeAny.SizeMode.RAW;
+        }
+
         outlineSprite.node.active = true;
         outlineSprite.spriteFrame = spriteFrame;
         outlineSprite.color = this.outlineColor;
@@ -67,11 +73,12 @@ export class IconOutline extends Component {
         if (sourceTransform) {
             const outlineTransform = outlineSprite.getComponent(UITransform);
             if (outlineTransform) {
-                outlineTransform.contentSize = sourceTransform.contentSize;
+                const originalSize = spriteFrameAny?.originalSize ?? sourceTransform.contentSize;
+                outlineTransform.contentSize = originalSize;
                 outlineTransform.anchorPoint = sourceTransform.anchorPoint;
             }
 
-            const size = sourceTransform.contentSize;
+            const size = spriteFrameAny?.originalSize ?? sourceTransform.contentSize;
             const baseSize = Math.max(size.width, size.height);
             const scale = baseSize > 0 ? 1 + (this.outlineWidth * 2) / baseSize : 1;
             outlineSprite.node.setScale(new Vec3(scale, scale, 1));
