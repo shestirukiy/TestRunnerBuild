@@ -1,25 +1,26 @@
 # outline-sprite
 
-Идея эффекта: рисовать обводку отдельным слоем поверх/под иконкой, а не пытаться “вытянуть” её только одним проходом внутри исходного спрайта.
+## Original goal
 
-Текущая реализация:
-- `outline-pass` отдельно определяет, есть ли рядом непрозрачные пиксели, через 8-direction sampling
-- `fill-pass` рисует сам спрайт без изменений
-- `outlineSize` управляет толщиной контура, а `textureSize` задаёт texel-step для sampling
+Render a sprite outline in Cocos Creator without the outline drifting in Play Mode and without breaking under Dynamic Atlas.
 
-Что это даёт:
-- обводка может быть стабильнее при Dynamic Atlas
-- легче контролировать цвет и толщину
-- основной спрайт не должен деформироваться ради outline
+## Chosen approach
 
-Когда подходит:
-- для UI-иконок
-- для спрайтов, где важна предсказуемая обводка
+Use a separate copy of the sprite as an outline layer, with extra padding/size reserved for the outline.
 
-Когда может потребоваться другой подход:
-- если нужен внешний контур без любых артефактов на краях
-- если спрайт сильно масштабируется или часто меняет форму
-- если нужен максимально чистый outline без зависимости от quad
+How it works:
+- the base sprite stays unchanged
+- the outline is rendered on a separate layer or copy
+- the outline copy gets enough extra space so the outer contour is not clipped
+- the effect is only responsible for the outline appearance
 
-Примечание:
-- текущая реализация может использовать отдельную подложку с запасом по размеру или отдельный outline-pass в effect, в зависимости от выбранного варианта.
+Why this approach:
+- avoids UV-based drift
+- avoids deforming the original sprite quad
+- keeps the outline visually stable
+- is easier to reason about than mixing geometry extrusion and fragment sampling in one pass
+
+Notes:
+- `outlineSize` controls outline thickness
+- the outline layer needs extra space, otherwise the outer contour will be clipped
+- this approach is intended for UI icons and sprite-like elements where predictable outline behavior matters
