@@ -5,11 +5,12 @@
   "__editorExtras__": {},
   "_native": "",
   "_effectAsset": {
-    "__uuid__": "7ddcec2b-1717-4e5f-9ee1-33edfa670953",
+    "__uuid__": "cf3b86e3-d50e-4b80-87b0-488fb3dbf31b",
     "__expectedType__": "cc.EffectAsset"
   },
   "_techIdx": 0,
   "_defines": [
+    {},
     {}
   ],
   "_states": [
@@ -29,6 +30,15 @@
           {}
         ]
       }
+    },
+    {
+      "rasterizerState": {},
+      "depthStencilState": {},
+      "blendState": {
+        "targets": [
+          {}
+        ]
+      }
     }
   ],
   "_props": [
@@ -40,8 +50,9 @@
         "b": 188,
         "a": 255
       },
-      "outlineSize": 9.52,
-      "alphaCutoff": 0.63
-    }
+      "outlineSize": 1.52,
+      "alphaCutoff": 0.2
+    },
+    {}
   ]
 }

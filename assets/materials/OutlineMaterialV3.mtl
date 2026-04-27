@@ -25,6 +25,7 @@
   ],
   "_props": [
     {
+      "outlineSize": 8,
       "alphaCutoff": 0.55
     }
   ]

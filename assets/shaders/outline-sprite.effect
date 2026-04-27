@@ -1,8 +1,8 @@
 CCEffect %{
   techniques:
   - passes:
-    - vert: vs:vert
-      frag: fs:frag
+    - vert: vs_outline:vert
+      frag: fs_outline:frag
       depthStencilState:
           depthTest: false
           depthWrite: false
@@ -19,9 +19,22 @@ CCEffect %{
         outlineSize: { value: 1.0, editor: { step: 0.5, min: 0.0, max: 10.0 } }
         alphaCutoff: { value: 0.01, editor: { step: 0.01, min: 0.0, max: 1.0 } }
         textureSize: { value: [256, 256] }
+    - vert: vs_fill:vert
+      frag: fs_fill:frag
+      depthStencilState:
+          depthTest: false
+          depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
 }%
 
-CCProgram vs %{
+CCProgram vs_outline %{
     precision highp float;
     #include <cc-global>
     in vec3 a_position;
@@ -31,14 +44,21 @@ CCProgram vs %{
     out vec4 v_color;
     out vec2 uv0;
 
+    uniform Outline {
+      vec4 outlineColor;
+      float outlineSize;
+      float alphaCutoff;
+      vec2 textureSize;
+    };
+
     vec4 vert () {
       uv0 = a_texCoord;
       v_color = a_color;
-      return cc_matViewProj * vec4(a_position, 1);
+      return cc_matViewProj * vec4(a_position, 1.0);
     }
 }%
 
-CCProgram fs %{
+CCProgram fs_outline %{
   #if CC_SUPPORT_standard_derivatives
     #extension GL_OES_standard_derivatives : enable
   #endif
@@ -58,46 +78,73 @@ CCProgram fs %{
     vec2 textureSize;
   };
 
+  float sampleAlpha(vec2 uv) {
+    return CCSampleWithAlphaSeparated(cc_spriteTexture, uv).a;
+  }
+
   vec4 frag () {
     vec4 src = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
-    vec4 front = src * v_color;
-    vec2 pixel = outlineSize / textureSize;
 
     if (src.a > alphaCutoff) {
-      return front;
+      discard;
     }
+
+    vec2 texel = (1.0 / textureSize) * outlineSize;
+    vec2 offsets[8];
+    offsets[0] = vec2( 1.0000,  0.0000);
+    offsets[1] = vec2(-1.0000,  0.0000);
+    offsets[2] = vec2( 0.0000,  1.0000);
+    offsets[3] = vec2( 0.0000, -1.0000);
+    offsets[4] = vec2( 0.7071,  0.7071);
+    offsets[5] = vec2(-0.7071,  0.7071);
+    offsets[6] = vec2( 0.7071, -0.7071);
+    offsets[7] = vec2(-0.7071, -0.7071);
 
     float outlineMask = 0.0;
-
-    if (texture(cc_spriteTexture, uv0 + vec2(pixel.x, 0.0)).a > alphaCutoff) {
-      outlineMask = 1.0;
-    }
-    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(-pixel.x, 0.0)).a > alphaCutoff) {
-      outlineMask = 1.0;
-    }
-    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(0.0, pixel.y)).a > alphaCutoff) {
-      outlineMask = 1.0;
-    }
-    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(0.0, -pixel.y)).a > alphaCutoff) {
-      outlineMask = 1.0;
-    }
-    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(pixel.x, pixel.y)).a > alphaCutoff) {
-      outlineMask = 1.0;
-    }
-    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(pixel.x, -pixel.y)).a > alphaCutoff) {
-      outlineMask = 1.0;
-    }
-    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(-pixel.x, pixel.y)).a > alphaCutoff) {
-      outlineMask = 1.0;
-    }
-    if (outlineMask == 0.0 && texture(cc_spriteTexture, uv0 + vec2(-pixel.x, -pixel.y)).a > alphaCutoff) {
-      outlineMask = 1.0;
+    for (int i = 0; i < 8; i++) {
+      outlineMask += step(alphaCutoff, sampleAlpha(uv0 + texel * offsets[i]));
     }
 
     if (outlineMask > 0.0) {
-      return vec4(outlineColor.rgb, outlineColor.a);
+      return vec4(outlineColor.rgb * v_color.rgb, outlineColor.a * v_color.a);
     }
 
     discard;
+  }
+}%
+
+CCProgram vs_fill %{
+    precision highp float;
+    #include <cc-global>
+    in vec3 a_position;
+    in vec4 a_color;
+    in vec2 a_texCoord;
+
+    out vec4 v_color;
+    out vec2 uv0;
+
+    vec4 vert () {
+      uv0 = a_texCoord;
+      v_color = a_color;
+      return cc_matViewProj * vec4(a_position, 1.0);
+    }
+}%
+
+CCProgram fs_fill %{
+  #if CC_SUPPORT_standard_derivatives
+    #extension GL_OES_standard_derivatives : enable
+  #endif
+
+  precision highp float;
+  #include <builtin/internal/embedded-alpha>
+
+  in vec4 v_color;
+  in vec2 uv0;
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+
+  vec4 frag () {
+    vec4 src = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
+    return src * v_color;
   }
 }%
