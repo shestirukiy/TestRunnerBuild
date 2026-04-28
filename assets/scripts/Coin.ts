@@ -1,20 +1,186 @@
 import { _decorator, Component, Collider2D, Contact2DType, Enum, IPhysics2DContact } from 'cc';
 import { ScoreManager } from './ScoreManager';
 import { InventoryStore } from './InventoryStore';
-import { ItemDatabase, ItemCategory, ItemKind, ItemRecord } from './ItemDatabase';
-import {
-    ITEM_CATEGORY_TO_VALUE,
-    ITEM_KIND_TO_VALUE,
-    ITEM_VALUE_TO_VALUE,
-    ItemCategoryOption,
-    ItemKindOption,
-    ItemValueOption,
-    PRODUCT_ITEM_ID_TO_CATEGORY,
-    PRODUCT_ITEM_ID_TO_VALUE,
-    ProductItemIdOption,
-} from './ItemInspectorOptions';
+import { ItemDatabase, ItemCategory, ItemKind, ItemRecord, ItemValue } from './ItemDatabase';
 
 const { ccclass, property } = _decorator;
+
+export enum ItemKindOption {
+    Product,
+    Money,
+    Bonus,
+}
+
+const ITEM_KIND_TO_VALUE: Record<ItemKindOption, ItemKind> = {
+    [ItemKindOption.Product]: 'product',
+    [ItemKindOption.Money]: 'money',
+    [ItemKindOption.Bonus]: 'bonus',
+};
+
+export enum ItemCategoryOption {
+    Tech,
+    Clothing,
+    Food,
+    Media,
+    Jewelry,
+}
+
+const ITEM_CATEGORY_TO_VALUE: Record<ItemCategoryOption, ItemCategory> = {
+    [ItemCategoryOption.Tech]: 'tech',
+    [ItemCategoryOption.Clothing]: 'clothing',
+    [ItemCategoryOption.Food]: 'food',
+    [ItemCategoryOption.Media]: 'media',
+    [ItemCategoryOption.Jewelry]: 'jewelry',
+};
+
+export const ItemValueOption = {
+    Cheap: 0,
+    Normal: 1,
+    Expensive: 2,
+    Rare: 3,
+    Luxury: 4,
+    Dangerous: 5,
+} as const;
+
+export type ItemValueOption = (typeof ItemValueOption)[keyof typeof ItemValueOption];
+
+const ITEM_VALUE_TO_VALUE: Record<ItemValueOption, ItemValue> = {
+    [ItemValueOption.Cheap]: 'cheap',
+    [ItemValueOption.Normal]: 'normal',
+    [ItemValueOption.Expensive]: 'expensive',
+    [ItemValueOption.Rare]: 'rare',
+    [ItemValueOption.Luxury]: 'luxury',
+    [ItemValueOption.Dangerous]: 'dangerous',
+};
+
+export enum ProductItemIdOption {
+    Item18Cassette,
+    AudioCassette,
+    BlackWaistBag,
+    BlackWomensHandbag,
+    BlueSneakers,
+    Brandy,
+    BrickMobilePhone,
+    ButterflyKnife,
+    CarStereo,
+    CassettePlayer,
+    CDPlayer,
+    ChansonHitsCD,
+    CheapCD,
+    CheapWatch,
+    FlipPhone,
+    GoldChain,
+    GoldEarrings,
+    GoldRing,
+    GoldWatch,
+    Hawthorn,
+    Headphones,
+    iPod,
+    Jaguar,
+    Jeans,
+    LMCigarettes,
+    LMCigarettes_2,
+    LawOfTheTaigaCD,
+    LeatherJacket,
+    Pager,
+    PinkWomensHandbag,
+    PrimaCigarettes,
+    SilverChain,
+    Stimorol,
+    SunnyValleyWine,
+    TracksuitPants,
+    UshankaHat,
+    VHSCassette,
+    Vodka,
+    ZippoLighter,
+    Layer37,
+}
+
+const PRODUCT_ITEM_ID_TO_VALUE: Record<ProductItemIdOption, string> = {
+    [ProductItemIdOption.Item18Cassette]: '18+Cassette',
+    [ProductItemIdOption.AudioCassette]: 'AudioCassette',
+    [ProductItemIdOption.BlackWaistBag]: 'Black Waist Bag',
+    [ProductItemIdOption.BlackWomensHandbag]: "BlackWomen'sHandbag",
+    [ProductItemIdOption.BlueSneakers]: 'BlueSneakers',
+    [ProductItemIdOption.Brandy]: 'Brandy',
+    [ProductItemIdOption.BrickMobilePhone]: 'BrickMobilePhone',
+    [ProductItemIdOption.ButterflyKnife]: 'ButterflyKnife',
+    [ProductItemIdOption.CarStereo]: 'CarStereo',
+    [ProductItemIdOption.CassettePlayer]: 'CassettePlayer',
+    [ProductItemIdOption.CDPlayer]: 'CDPlayer',
+    [ProductItemIdOption.ChansonHitsCD]: 'ChansonHitsCD',
+    [ProductItemIdOption.CheapCD]: 'CheapCD',
+    [ProductItemIdOption.CheapWatch]: 'CheapWatch',
+    [ProductItemIdOption.FlipPhone]: 'FlipPhone',
+    [ProductItemIdOption.GoldChain]: 'GoldChain',
+    [ProductItemIdOption.GoldEarrings]: 'GoldEarrings',
+    [ProductItemIdOption.GoldRing]: 'GoldRing',
+    [ProductItemIdOption.GoldWatch]: 'GoldWatch',
+    [ProductItemIdOption.Hawthorn]: 'Hawthorn',
+    [ProductItemIdOption.Headphones]: 'Headphones',
+    [ProductItemIdOption.iPod]: 'iPod',
+    [ProductItemIdOption.Jaguar]: 'Jaguar',
+    [ProductItemIdOption.Jeans]: 'Jeans',
+    [ProductItemIdOption.LMCigarettes]: 'L&MCigarettes',
+    [ProductItemIdOption.LMCigarettes_2]: 'L&MCigarettes_2',
+    [ProductItemIdOption.LawOfTheTaigaCD]: 'LawOf theTaigaCD',
+    [ProductItemIdOption.LeatherJacket]: 'LeatherJacket',
+    [ProductItemIdOption.Pager]: 'Pager',
+    [ProductItemIdOption.PinkWomensHandbag]: "PinkWomen'sHandbag",
+    [ProductItemIdOption.PrimaCigarettes]: 'PrimaCigarettes',
+    [ProductItemIdOption.SilverChain]: 'SilverChain',
+    [ProductItemIdOption.Stimorol]: 'Stimorol',
+    [ProductItemIdOption.SunnyValleyWine]: 'SunnyValleyWine',
+    [ProductItemIdOption.TracksuitPants]: 'TracksuitPants',
+    [ProductItemIdOption.UshankaHat]: 'Ushanka Hat',
+    [ProductItemIdOption.VHSCassette]: 'VHSCassette',
+    [ProductItemIdOption.Vodka]: 'Vodka',
+    [ProductItemIdOption.ZippoLighter]: 'ZippoLighter',
+    [ProductItemIdOption.Layer37]: 'Layer 37',
+};
+
+const PRODUCT_ITEM_ID_TO_CATEGORY: Record<ProductItemIdOption, ItemCategoryOption> = {
+    [ProductItemIdOption.Item18Cassette]: ItemCategoryOption.Media,
+    [ProductItemIdOption.AudioCassette]: ItemCategoryOption.Media,
+    [ProductItemIdOption.BlackWaistBag]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.BlackWomensHandbag]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.BlueSneakers]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.Brandy]: ItemCategoryOption.Food,
+    [ProductItemIdOption.BrickMobilePhone]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.ButterflyKnife]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.CarStereo]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.CassettePlayer]: ItemCategoryOption.Media,
+    [ProductItemIdOption.CDPlayer]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.ChansonHitsCD]: ItemCategoryOption.Media,
+    [ProductItemIdOption.CheapCD]: ItemCategoryOption.Media,
+    [ProductItemIdOption.CheapWatch]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.FlipPhone]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.GoldChain]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.GoldEarrings]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.GoldRing]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.GoldWatch]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.Hawthorn]: ItemCategoryOption.Food,
+    [ProductItemIdOption.Headphones]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.iPod]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.Jaguar]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.Jeans]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.LMCigarettes]: ItemCategoryOption.Food,
+    [ProductItemIdOption.LMCigarettes_2]: ItemCategoryOption.Food,
+    [ProductItemIdOption.LawOfTheTaigaCD]: ItemCategoryOption.Media,
+    [ProductItemIdOption.LeatherJacket]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.Pager]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.PinkWomensHandbag]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.PrimaCigarettes]: ItemCategoryOption.Food,
+    [ProductItemIdOption.SilverChain]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.Stimorol]: ItemCategoryOption.Food,
+    [ProductItemIdOption.SunnyValleyWine]: ItemCategoryOption.Food,
+    [ProductItemIdOption.TracksuitPants]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.UshankaHat]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.VHSCassette]: ItemCategoryOption.Media,
+    [ProductItemIdOption.Vodka]: ItemCategoryOption.Food,
+    [ProductItemIdOption.ZippoLighter]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.Layer37]: ItemCategoryOption.Tech,
+};
 
 @ccclass('Coin')
 export class Coin extends Component {
@@ -226,7 +392,7 @@ export class Coin extends Component {
         return null;
     }
 
-    private findValueOptionByValue(value: string) {
+    private findValueOptionByValue(value: ItemValue) {
         for (const key of Object.values(ItemValueOption)) {
             if (typeof key !== 'number') continue;
             if (ITEM_VALUE_TO_VALUE[key as ItemValueOption] === value) {
