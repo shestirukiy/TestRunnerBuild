@@ -1,4 +1,4 @@
-export const ITEM_KINDS = ['product', 'money', 'bonus'] as const;
+﻿export const ITEM_KINDS = ['item', 'money', 'bonus'] as const;
 
 export type ItemKind = (typeof ITEM_KINDS)[number];
 
@@ -10,6 +10,183 @@ export const ITEM_VALUES = ['cheap', 'normal', 'expensive', 'rare', 'luxury', 'd
 
 export type ItemValue = (typeof ITEM_VALUES)[number];
 
+export enum ItemKindOption {
+    Item,
+    Money,
+    Bonus,
+}
+
+export const ITEM_KIND_TO_VALUE: Record<ItemKindOption, ItemKind> = {
+    [ItemKindOption.Item]: 'item',
+    [ItemKindOption.Money]: 'money',
+    [ItemKindOption.Bonus]: 'bonus',
+};
+
+export enum ItemCategoryOption {
+    Tech,
+    Clothing,
+    Food,
+    Media,
+    Jewelry,
+}
+
+export const ITEM_CATEGORY_TO_VALUE: Record<ItemCategoryOption, ItemCategory> = {
+    [ItemCategoryOption.Tech]: 'tech',
+    [ItemCategoryOption.Clothing]: 'clothing',
+    [ItemCategoryOption.Food]: 'food',
+    [ItemCategoryOption.Media]: 'media',
+    [ItemCategoryOption.Jewelry]: 'jewelry',
+};
+
+export const ItemValueOption = {
+    Cheap: 0,
+    Normal: 1,
+    Expensive: 2,
+    Rare: 3,
+    Luxury: 4,
+    Dangerous: 5,
+} as const;
+
+export type ItemValueOption = (typeof ItemValueOption)[keyof typeof ItemValueOption];
+
+export const ITEM_VALUE_TO_VALUE: Record<ItemValueOption, ItemValue> = {
+    [ItemValueOption.Cheap]: 'cheap',
+    [ItemValueOption.Normal]: 'normal',
+    [ItemValueOption.Expensive]: 'expensive',
+    [ItemValueOption.Rare]: 'rare',
+    [ItemValueOption.Luxury]: 'luxury',
+    [ItemValueOption.Dangerous]: 'dangerous',
+};
+
+export enum ProductItemIdOption {
+    Item18Cassette,
+    AudioCassette,
+    BlackWaistBag,
+    BlackWomensHandbag,
+    BlueSneakers,
+    Brandy,
+    BrickMobilePhone,
+    ButterflyKnife,
+    CarStereo,
+    CassettePlayer,
+    CDPlayer,
+    ChansonHitsCD,
+    CheapCD,
+    CheapWatch,
+    FlipPhone,
+    GoldChain,
+    GoldEarrings,
+    GoldRing,
+    GoldWatch,
+    Hawthorn,
+    Headphones,
+    iPod,
+    Jaguar,
+    Jeans,
+    LMCigarettes,
+    LMCigarettes_2,
+    LawOfTheTaigaCD,
+    LeatherJacket,
+    Pager,
+    PinkWomensHandbag,
+    PrimaCigarettes,
+    SilverChain,
+    Stimorol,
+    SunnyValleyWine,
+    TracksuitPants,
+    UshankaHat,
+    VHSCassette,
+    Vodka,
+    ZippoLighter,
+    Layer37,
+}
+
+export const PRODUCT_ITEM_ID_TO_VALUE: Record<ProductItemIdOption, string> = {
+    [ProductItemIdOption.Item18Cassette]: '18+Cassette',
+    [ProductItemIdOption.AudioCassette]: 'AudioCassette',
+    [ProductItemIdOption.BlackWaistBag]: 'Black Waist Bag',
+    [ProductItemIdOption.BlackWomensHandbag]: "BlackWomen'sHandbag",
+    [ProductItemIdOption.BlueSneakers]: 'BlueSneakers',
+    [ProductItemIdOption.Brandy]: 'Brandy',
+    [ProductItemIdOption.BrickMobilePhone]: 'BrickMobilePhone',
+    [ProductItemIdOption.ButterflyKnife]: 'ButterflyKnife',
+    [ProductItemIdOption.CarStereo]: 'CarStereo',
+    [ProductItemIdOption.CassettePlayer]: 'CassettePlayer',
+    [ProductItemIdOption.CDPlayer]: 'CDPlayer',
+    [ProductItemIdOption.ChansonHitsCD]: 'ChansonHitsCD',
+    [ProductItemIdOption.CheapCD]: 'CheapCD',
+    [ProductItemIdOption.CheapWatch]: 'CheapWatch',
+    [ProductItemIdOption.FlipPhone]: 'FlipPhone',
+    [ProductItemIdOption.GoldChain]: 'GoldChain',
+    [ProductItemIdOption.GoldEarrings]: 'GoldEarrings',
+    [ProductItemIdOption.GoldRing]: 'GoldRing',
+    [ProductItemIdOption.GoldWatch]: 'GoldWatch',
+    [ProductItemIdOption.Hawthorn]: 'Hawthorn',
+    [ProductItemIdOption.Headphones]: 'Headphones',
+    [ProductItemIdOption.iPod]: 'iPod',
+    [ProductItemIdOption.Jaguar]: 'Jaguar',
+    [ProductItemIdOption.Jeans]: 'Jeans',
+    [ProductItemIdOption.LMCigarettes]: 'L&MCigarettes',
+    [ProductItemIdOption.LMCigarettes_2]: 'L&MCigarettes_2',
+    [ProductItemIdOption.LawOfTheTaigaCD]: 'LawOf theTaigaCD',
+    [ProductItemIdOption.LeatherJacket]: 'LeatherJacket',
+    [ProductItemIdOption.Pager]: 'Pager',
+    [ProductItemIdOption.PinkWomensHandbag]: "PinkWomen'sHandbag",
+    [ProductItemIdOption.PrimaCigarettes]: 'PrimaCigarettes',
+    [ProductItemIdOption.SilverChain]: 'SilverChain',
+    [ProductItemIdOption.Stimorol]: 'Stimorol',
+    [ProductItemIdOption.SunnyValleyWine]: 'SunnyValleyWine',
+    [ProductItemIdOption.TracksuitPants]: 'TracksuitPants',
+    [ProductItemIdOption.UshankaHat]: 'Ushanka Hat',
+    [ProductItemIdOption.VHSCassette]: 'VHSCassette',
+    [ProductItemIdOption.Vodka]: 'Vodka',
+    [ProductItemIdOption.ZippoLighter]: 'ZippoLighter',
+    [ProductItemIdOption.Layer37]: 'Layer 37',
+};
+
+export const PRODUCT_ITEM_ID_TO_CATEGORY: Record<ProductItemIdOption, ItemCategoryOption> = {
+    [ProductItemIdOption.Item18Cassette]: ItemCategoryOption.Media,
+    [ProductItemIdOption.AudioCassette]: ItemCategoryOption.Media,
+    [ProductItemIdOption.BlackWaistBag]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.BlackWomensHandbag]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.BlueSneakers]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.Brandy]: ItemCategoryOption.Food,
+    [ProductItemIdOption.BrickMobilePhone]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.ButterflyKnife]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.CarStereo]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.CassettePlayer]: ItemCategoryOption.Media,
+    [ProductItemIdOption.CDPlayer]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.ChansonHitsCD]: ItemCategoryOption.Media,
+    [ProductItemIdOption.CheapCD]: ItemCategoryOption.Media,
+    [ProductItemIdOption.CheapWatch]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.FlipPhone]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.GoldChain]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.GoldEarrings]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.GoldRing]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.GoldWatch]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.Hawthorn]: ItemCategoryOption.Food,
+    [ProductItemIdOption.Headphones]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.iPod]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.Jaguar]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.Jeans]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.LMCigarettes]: ItemCategoryOption.Food,
+    [ProductItemIdOption.LMCigarettes_2]: ItemCategoryOption.Food,
+    [ProductItemIdOption.LawOfTheTaigaCD]: ItemCategoryOption.Media,
+    [ProductItemIdOption.LeatherJacket]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.Pager]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.PinkWomensHandbag]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.PrimaCigarettes]: ItemCategoryOption.Food,
+    [ProductItemIdOption.SilverChain]: ItemCategoryOption.Jewelry,
+    [ProductItemIdOption.Stimorol]: ItemCategoryOption.Food,
+    [ProductItemIdOption.SunnyValleyWine]: ItemCategoryOption.Food,
+    [ProductItemIdOption.TracksuitPants]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.UshankaHat]: ItemCategoryOption.Clothing,
+    [ProductItemIdOption.VHSCassette]: ItemCategoryOption.Media,
+    [ProductItemIdOption.Vodka]: ItemCategoryOption.Food,
+    [ProductItemIdOption.ZippoLighter]: ItemCategoryOption.Tech,
+    [ProductItemIdOption.Layer37]: ItemCategoryOption.Tech,
+};
+
 export type ItemRecord = {
     id: string;
     displayName: string;
@@ -17,50 +194,50 @@ export type ItemRecord = {
     category: ItemCategory;
     value: ItemValue;
     price: number;
-    iconPath: string;
+    iconUuid: string;
 };
 
 const ITEM_RECORDS: ItemRecord[] = [
-    { id: '18+Cassette', displayName: '18+Cassette', kind: 'product', category: 'media', value: 'cheap', price: 15, iconPath: 'assets/Sprites/ItemIcons/18+Cassette.png' },
-    { id: 'AudioCassette', displayName: 'AudioCassette', kind: 'product', category: 'media', value: 'cheap', price: 20, iconPath: 'assets/Sprites/ItemIcons/AudioCassette.png' },
-    { id: 'BlackWaistBag', displayName: 'Black Waist Bag', kind: 'product', category: 'clothing', value: 'normal', price: 80, iconPath: 'assets/Sprites/ItemIcons/Black Waist Bag.png' },
-    { id: 'BlackWomensHandbag', displayName: "BlackWomen'sHandbag", kind: 'product', category: 'clothing', value: 'normal', price: 90, iconPath: "assets/Sprites/ItemIcons/BlackWomen'sHandbag.png" },
-    { id: 'BlueSneakers', displayName: 'BlueSneakers', kind: 'product', category: 'clothing', value: 'normal', price: 110, iconPath: 'assets/Sprites/ItemIcons/BlueSneakers.png' },
-    { id: 'Brandy', displayName: 'Brandy', kind: 'product', category: 'food', value: 'normal', price: 70, iconPath: 'assets/Sprites/ItemIcons/Brandy.png' },
-    { id: 'BrickMobilePhone', displayName: 'BrickMobilePhone', kind: 'product', category: 'tech', value: 'normal', price: 120, iconPath: 'assets/Sprites/ItemIcons/BrickMobilePhone.png' },
-    { id: 'ButterflyKnife', displayName: 'ButterflyKnife', kind: 'product', category: 'tech', value: 'dangerous', price: 300, iconPath: 'assets/Sprites/ItemIcons/ButterflyKnife.png' },
-    { id: 'CarStereo', displayName: 'CarStereo', kind: 'product', category: 'tech', value: 'expensive', price: 220, iconPath: 'assets/Sprites/ItemIcons/CarStereo.png' },
-    { id: 'CassettePlayer', displayName: 'CassettePlayer', kind: 'product', category: 'media', value: 'rare', price: 140, iconPath: 'assets/Sprites/ItemIcons/CassettePlayer.png' },
-    { id: 'CDPlayer', displayName: 'CDPlayer', kind: 'product', category: 'tech', value: 'expensive', price: 130, iconPath: 'assets/Sprites/ItemIcons/CDPlayer.png' },
-    { id: 'ChansonHitsCD', displayName: 'ChansonHitsCD', kind: 'product', category: 'media', value: 'cheap', price: 25, iconPath: 'assets/Sprites/ItemIcons/ChansonHitsCD.png' },
-    { id: 'CheapCD', displayName: 'CheapCD', kind: 'product', category: 'media', value: 'cheap', price: 15, iconPath: 'assets/Sprites/ItemIcons/CheapCD.png' },
-    { id: 'CheapWatch', displayName: 'CheapWatch', kind: 'product', category: 'jewelry', value: 'rare', price: 40, iconPath: 'assets/Sprites/ItemIcons/CheapWatch.png' },
-    { id: 'FlipPhone', displayName: 'FlipPhone', kind: 'product', category: 'tech', value: 'expensive', price: 170, iconPath: 'assets/Sprites/ItemIcons/FlipPhone.png' },
-    { id: 'GoldChain', displayName: 'GoldChain', kind: 'product', category: 'jewelry', value: 'luxury', price: 450, iconPath: 'assets/Sprites/ItemIcons/GoldChain.png' },
-    { id: 'GoldEarrings', displayName: 'GoldEarrings', kind: 'product', category: 'jewelry', value: 'rare', price: 380, iconPath: 'assets/Sprites/ItemIcons/GoldEarrings.png' },
-    { id: 'GoldRing', displayName: 'GoldRing', kind: 'product', category: 'jewelry', value: 'rare', price: 320, iconPath: 'assets/Sprites/ItemIcons/GoldRing.png' },
-    { id: 'GoldWatch', displayName: 'GoldWatch', kind: 'product', category: 'jewelry', value: 'luxury', price: 500, iconPath: 'assets/Sprites/ItemIcons/GoldWatch.png' },
-    { id: 'Hawthorn', displayName: 'Hawthorn', kind: 'product', category: 'food', value: 'cheap', price: 10, iconPath: 'assets/Sprites/ItemIcons/Hawthorn.png' },
-    { id: 'Headphones', displayName: 'Headphones', kind: 'product', category: 'tech', value: 'normal', price: 60, iconPath: 'assets/Sprites/ItemIcons/Headphones.png' },
-    { id: 'iPod', displayName: 'iPod', kind: 'product', category: 'tech', value: 'rare', price: 260, iconPath: 'assets/Sprites/ItemIcons/iPod.png' },
-    { id: 'Jaguar', displayName: 'Jaguar', kind: 'product', category: 'tech', value: 'dangerous', price: 1500, iconPath: 'assets/Sprites/ItemIcons/Jaguar.png' },
-    { id: 'Jeans', displayName: 'Jeans', kind: 'product', category: 'clothing', value: 'normal', price: 95, iconPath: 'assets/Sprites/ItemIcons/Jeans.png' },
-    { id: 'LMCigarettes', displayName: 'L&MCigarettes', kind: 'product', category: 'food', value: 'cheap', price: 20, iconPath: 'assets/Sprites/ItemIcons/L&MCigarettes.png' },
-    { id: 'LMCigarettes_2', displayName: 'L&MCigarettes_2', kind: 'product', category: 'food', value: 'cheap', price: 20, iconPath: 'assets/Sprites/ItemIcons/L&MCigarettes_2.png' },
-    { id: 'LawOfTheTaigaCD', displayName: 'LawOf theTaigaCD', kind: 'product', category: 'media', value: 'cheap', price: 30, iconPath: 'assets/Sprites/ItemIcons/LawOf theTaigaCD.png' },
-    { id: 'LeatherJacket', displayName: 'LeatherJacket', kind: 'product', category: 'clothing', value: 'rare', price: 180, iconPath: 'assets/Sprites/ItemIcons/LeatherJacket.png' },
-    { id: 'Pager', displayName: 'Pager', kind: 'product', category: 'tech', value: 'normal', price: 90, iconPath: 'assets/Sprites/ItemIcons/Pager.png' },
-    { id: 'PinkWomensHandbag', displayName: "PinkWomen'sHandbag", kind: 'product', category: 'clothing', value: 'normal', price: 95, iconPath: "assets/Sprites/ItemIcons/PinkWomen'sHandbag.png" },
-    { id: 'PrimaCigarettes', displayName: 'PrimaCigarettes', kind: 'product', category: 'food', value: 'cheap', price: 18, iconPath: 'assets/Sprites/ItemIcons/PrimaCigarettes.png' },
-    { id: 'SilverChain', displayName: 'SilverChain', kind: 'product', category: 'jewelry', value: 'rare', price: 280, iconPath: 'assets/Sprites/ItemIcons/SilverChain.png' },
-    { id: 'Stimorol', displayName: 'Stimorol', kind: 'product', category: 'food', value: 'cheap', price: 8, iconPath: 'assets/Sprites/ItemIcons/Stimorol.png' },
-    { id: 'SunnyValleyWine', displayName: 'SunnyValleyWine', kind: 'product', category: 'food', value: 'normal', price: 60, iconPath: 'assets/Sprites/ItemIcons/SunnyValleyWine.png' },
-    { id: 'TracksuitPants', displayName: 'TracksuitPants', kind: 'product', category: 'clothing', value: 'normal', price: 85, iconPath: 'assets/Sprites/ItemIcons/TracksuitPants.png' },
-    { id: 'UshankaHat', displayName: 'Ushanka Hat', kind: 'product', category: 'clothing', value: 'normal', price: 70, iconPath: 'assets/Sprites/ItemIcons/Ushanka Hat.png' },
-    { id: 'VHSCassette', displayName: 'VHSCassette', kind: 'product', category: 'media', value: 'cheap', price: 18, iconPath: 'assets/Sprites/ItemIcons/VHSCassette.png' },
-    { id: 'Vodka', displayName: 'Vodka', kind: 'product', category: 'food', value: 'normal', price: 50, iconPath: 'assets/Sprites/ItemIcons/Vodka.png' },
-    { id: 'ZippoLighter', displayName: 'ZippoLighter', kind: 'product', category: 'tech', value: 'normal', price: 75, iconPath: 'assets/Sprites/ItemIcons/ZippoLighter.png' },
-    { id: 'Layer37', displayName: 'Layer 37', kind: 'product', category: 'tech', value: 'normal', price: 100, iconPath: 'assets/Sprites/ItemIcons/РЎР»РѕР№ 37.png' },
+    { id: '18+Cassette', displayName: '18+Cassette', kind: 'item', category: 'media', value: 'cheap', price: 15, iconUuid: '5ee66c8c-bd3d-4216-863e-3503e6289fe7@f9941' },
+    { id: 'AudioCassette', displayName: 'AudioCassette', kind: 'item', category: 'media', value: 'cheap', price: 20, iconUuid: 'd7dd3f55-d19c-4e86-937a-7cddc6860009@f9941' },
+    { id: 'BlackWaistBag', displayName: 'Black Waist Bag', kind: 'item', category: 'clothing', value: 'normal', price: 80, iconUuid: 'cdfbdb50-366f-44ce-80ba-b56ec21bfec9@f9941' },
+    { id: 'BlackWomensHandbag', displayName: "BlackWomen'sHandbag", kind: 'item', category: 'clothing', value: 'normal', price: 90, iconUuid: '7dba7a75-8591-4744-8a71-927ab14b04ac@f9941' },
+    { id: 'BlueSneakers', displayName: 'BlueSneakers', kind: 'item', category: 'clothing', value: 'normal', price: 110, iconUuid: 'a6ba19d5-481b-439c-8117-f4d26745efa1@f9941' },
+    { id: 'Brandy', displayName: 'Brandy', kind: 'item', category: 'food', value: 'normal', price: 70, iconUuid: 'b1e75c7b-61a1-473f-b63d-95fbb4ab93c4@f9941' },
+    { id: 'BrickMobilePhone', displayName: 'BrickMobilePhone', kind: 'item', category: 'tech', value: 'normal', price: 120, iconUuid: '2b76807b-8f48-446a-979b-022c414723b9@f9941' },
+    { id: 'ButterflyKnife', displayName: 'ButterflyKnife', kind: 'item', category: 'tech', value: 'dangerous', price: 300, iconUuid: 'e36d10d3-ae60-49f4-8f21-9b5a19a37602@f9941' },
+    { id: 'CarStereo', displayName: 'CarStereo', kind: 'item', category: 'tech', value: 'expensive', price: 220, iconUuid: '9b9c726a-9e53-484f-90c5-ee4a0fa6495a@f9941' },
+    { id: 'CassettePlayer', displayName: 'CassettePlayer', kind: 'item', category: 'media', value: 'rare', price: 140, iconUuid: '19945604-9beb-4774-8948-651f3c5691ad@f9941' },
+    { id: 'CDPlayer', displayName: 'CDPlayer', kind: 'item', category: 'tech', value: 'expensive', price: 130, iconUuid: 'b1e771fa-4bb9-4c92-8ddd-29bc645cf5ed@f9941' },
+    { id: 'ChansonHitsCD', displayName: 'ChansonHitsCD', kind: 'item', category: 'media', value: 'cheap', price: 25, iconUuid: '19236c2f-123c-4dcd-aad8-39a1b0b6c652@f9941' },
+    { id: 'CheapCD', displayName: 'CheapCD', kind: 'item', category: 'media', value: 'cheap', price: 15, iconUuid: '4e0b86f7-72bb-4940-b66e-15dabdbdf7b4@f9941' },
+    { id: 'CheapWatch', displayName: 'CheapWatch', kind: 'item', category: 'jewelry', value: 'rare', price: 40, iconUuid: 'd8adecfb-16a3-40bf-9bff-c726124753e1@f9941' },
+    { id: 'FlipPhone', displayName: 'FlipPhone', kind: 'item', category: 'tech', value: 'expensive', price: 170, iconUuid: 'f18c956a-50a9-4630-a684-265d78c6851a@f9941' },
+    { id: 'GoldChain', displayName: 'GoldChain', kind: 'item', category: 'jewelry', value: 'luxury', price: 450, iconUuid: '610455f6-3b4f-4339-9285-6cc081788925@f9941' },
+    { id: 'GoldEarrings', displayName: 'GoldEarrings', kind: 'item', category: 'jewelry', value: 'rare', price: 380, iconUuid: '19e9911d-e41f-4539-860a-44a2f90259fb@f9941' },
+    { id: 'GoldRing', displayName: 'GoldRing', kind: 'item', category: 'jewelry', value: 'rare', price: 320, iconUuid: '2d244efc-1ae6-416b-81da-06a2efdbb96a@f9941' },
+    { id: 'GoldWatch', displayName: 'GoldWatch', kind: 'item', category: 'jewelry', value: 'luxury', price: 500, iconUuid: '33c3e9a6-68f2-48c0-8967-8d16cbf67d4e@f9941' },
+    { id: 'Hawthorn', displayName: 'Hawthorn', kind: 'item', category: 'food', value: 'cheap', price: 10, iconUuid: '212221ae-f722-44a9-914a-b6e92be25399@f9941' },
+    { id: 'Headphones', displayName: 'Headphones', kind: 'item', category: 'tech', value: 'normal', price: 60, iconUuid: '5028606e-179f-47a7-a8d2-35cb2f289904@f9941' },
+    { id: 'iPod', displayName: 'iPod', kind: 'item', category: 'tech', value: 'rare', price: 260, iconUuid: '5289a321-8d89-49fa-9ee9-08d6624533d3@f9941' },
+    { id: 'Jaguar', displayName: 'Jaguar', kind: 'item', category: 'tech', value: 'dangerous', price: 1500, iconUuid: 'ae64b683-11c8-4f08-b157-0e76a3330cf6@f9941' },
+    { id: 'Jeans', displayName: 'Jeans', kind: 'item', category: 'clothing', value: 'normal', price: 95, iconUuid: 'c5cd4bff-584e-47d1-8038-cc28f596aa47@f9941' },
+    { id: 'LMCigarettes', displayName: 'L&MCigarettes', kind: 'item', category: 'food', value: 'cheap', price: 20, iconUuid: 'b6220415-e73b-4b52-b400-75d984f940be@f9941' },
+    { id: 'LMCigarettes_2', displayName: 'L&MCigarettes_2', kind: 'item', category: 'food', value: 'cheap', price: 20, iconUuid: '955612d2-859c-48c0-887e-d0ce91b6706f@f9941' },
+    { id: 'LawOfTheTaigaCD', displayName: 'LawOf theTaigaCD', kind: 'item', category: 'media', value: 'cheap', price: 30, iconUuid: 'f614dc98-36b7-4dcb-b918-6c2821fa5cc3@f9941' },
+    { id: 'LeatherJacket', displayName: 'LeatherJacket', kind: 'item', category: 'clothing', value: 'rare', price: 180, iconUuid: 'f11e8c63-6cf3-4349-b96f-6a9d0839f963@f9941' },
+    { id: 'Pager', displayName: 'Pager', kind: 'item', category: 'tech', value: 'normal', price: 90, iconUuid: 'd489a932-07b9-47ef-9137-0e814630951a@f9941' },
+    { id: 'PinkWomensHandbag', displayName: "PinkWomen'sHandbag", kind: 'item', category: 'clothing', value: 'normal', price: 95, iconUuid: 'e0ea53f0-c15a-4df0-a708-bf3a2738ca13@f9941' },
+    { id: 'PrimaCigarettes', displayName: 'PrimaCigarettes', kind: 'item', category: 'food', value: 'cheap', price: 18, iconUuid: '60beef51-6105-4816-a5f7-a743a663385f@f9941' },
+    { id: 'SilverChain', displayName: 'SilverChain', kind: 'item', category: 'jewelry', value: 'rare', price: 280, iconUuid: 'e0a02bd2-6680-4b18-bc49-f4a36d8e8361@f9941' },
+    { id: 'Stimorol', displayName: 'Stimorol', kind: 'item', category: 'food', value: 'cheap', price: 8, iconUuid: 'a7e9be5d-f50d-4441-a3fe-e72e22d0f9a3@f9941' },
+    { id: 'SunnyValleyWine', displayName: 'SunnyValleyWine', kind: 'item', category: 'food', value: 'normal', price: 60, iconUuid: 'b9e512f6-89ad-44de-892c-689b71441086@f9941' },
+    { id: 'TracksuitPants', displayName: 'TracksuitPants', kind: 'item', category: 'clothing', value: 'normal', price: 85, iconUuid: '7cecd12c-7f91-4f95-84b7-0dce613b47c3@f9941' },
+    { id: 'UshankaHat', displayName: 'Ushanka Hat', kind: 'item', category: 'clothing', value: 'normal', price: 70, iconUuid: '34055bd1-02da-4151-9edc-5b3761bae445@f9941' },
+    { id: 'VHSCassette', displayName: 'VHSCassette', kind: 'item', category: 'media', value: 'cheap', price: 18, iconUuid: '74b18f5a-9d38-4d7a-b068-e1695b78e456@f9941' },
+    { id: 'Vodka', displayName: 'Vodka', kind: 'item', category: 'food', value: 'normal', price: 50, iconUuid: 'e588202e-8214-4380-984c-dba553413f62@f9941' },
+    { id: 'ZippoLighter', displayName: 'ZippoLighter', kind: 'item', category: 'tech', value: 'normal', price: 75, iconUuid: '0e517a56-dd54-43b0-b2e7-cd53a72dddb3@f9941' },
+    { id: 'Layer37', displayName: 'Layer 37', kind: 'item', category: 'tech', value: 'normal', price: 100, iconUuid: 'b3645882-ea58-4276-9095-a76db4cd17ba@f9941' },
 ];
 
 export class ItemDatabase {
@@ -83,9 +260,10 @@ export class ItemDatabase {
         return ITEM_RECORDS.filter((item) => item.category === category);
     }
 
-    public static getProductIds(): string[] {
+    public static getItemIds(): string[] {
         return ITEM_RECORDS
-            .filter((item) => item.kind === 'product')
+            .filter((item) => item.kind === 'item')
             .map((item) => item.id);
     }
 }
+

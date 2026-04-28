@@ -2,48 +2,56 @@ import { ItemRecord } from './ItemDatabase';
 
 export type InventoryEntry = {
     id: string;
+    itemId: string;
     displayName: string;
     category: string;
     value: string;
     price: number;
-    iconPath: string;
+    iconUuid: string;
     count: number;
+    slotIndex: number | null;
 };
 
-const inventoryEntries = new Map<string, InventoryEntry>();
+const inventoryEntries: InventoryEntry[] = [];
+let nextInventoryEntryId = 1;
 
 export class InventoryStore {
-    public static addItem(item: ItemRecord, count = 1) {
-        const current = inventoryEntries.get(item.id);
-        if (current) {
-            current.count += Math.max(1, Math.floor(count));
-            return current;
-        }
-
+    public static addItem(item: ItemRecord, count = 1, slotIndex: number | null = null) {
         const nextEntry: InventoryEntry = {
-            id: item.id,
+            id: `${item.id}#${nextInventoryEntryId++}`,
+            itemId: item.id,
             displayName: item.displayName,
             category: item.category,
             value: item.value,
             price: item.price,
-            iconPath: item.iconPath,
+            iconUuid: item.iconUuid,
             count: Math.max(1, Math.floor(count)),
+            slotIndex: slotIndex !== null ? Math.max(0, Math.floor(slotIndex)) : null,
         };
 
-        inventoryEntries.set(item.id, nextEntry);
+        inventoryEntries.push(nextEntry);
         return nextEntry;
     }
 
+    public static setSlotIndex(id: string, slotIndex: number | null) {
+        const entry = inventoryEntries.find((entry) => entry.id === id);
+        if (!entry) return null;
+
+        entry.slotIndex = slotIndex !== null ? Math.max(0, Math.floor(slotIndex)) : null;
+        return entry;
+    }
+
     public static getAll(): InventoryEntry[] {
-        return Array.from(inventoryEntries.values()).map((entry) => ({ ...entry }));
+        return inventoryEntries.map((entry) => ({ ...entry }));
     }
 
     public static getById(id: string): InventoryEntry | null {
-        const entry = inventoryEntries.get(id);
+        const entry = inventoryEntries.find((entry) => entry.id === id);
         return entry ? { ...entry } : null;
     }
 
     public static clear() {
-        inventoryEntries.clear();
+        inventoryEntries.length = 0;
+        nextInventoryEntryId = 1;
     }
 }
