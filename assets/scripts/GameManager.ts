@@ -1,5 +1,6 @@
 import { _decorator, Component, Node, Vec3, find } from 'cc';
 import { Player } from './Player';
+import { InventoryStore } from './InventoryStore';
 
 const { ccclass } = _decorator;
 
@@ -53,6 +54,10 @@ export class GameManager extends Component {
         return this.playerNode?.getComponent(Player) ?? null;
     }
 
+    public static getPlayer() {
+        return find('Canvas/Player')?.getComponent(Player) ?? null;
+    }
+
     private refreshChunkTargets() {
         const canvas = find('Canvas');
         if (!canvas) return;
@@ -76,5 +81,6 @@ export class GameManager extends Component {
     public static resetGameState() {
         GameManager.gameStarted = false;
         GameManager.isGamePaused = true;
+        InventoryStore.clear();
     }
 }

@@ -1,4 +1,5 @@
 import { _decorator, Component, Node, Prefab, UITransform, find, instantiate } from 'cc';
+import { TutorialController } from './TutorialController';
 
 const { ccclass, property } = _decorator;
 
@@ -190,11 +191,14 @@ export class LevelGenerator extends Component {
     }
 
     private getChunkSourceByIndex(index: number): Prefab | Node | null {
-        if (index < this.tutorialChunks.length) {
+        const hasTutorial = TutorialController.isJumpTutorialEnabledForRun();
+
+        if (hasTutorial && index < this.tutorialChunks.length) {
             return this.tutorialChunks[index];
         }
 
-        const mandatoryIndex = index - this.tutorialChunks.length;
+        const tutorialOffset = hasTutorial ? this.tutorialChunks.length : 0;
+        const mandatoryIndex = index - tutorialOffset;
         if (mandatoryIndex < this.mandatoryChunks.length) {
             return this.mandatoryChunks[mandatoryIndex];
         }

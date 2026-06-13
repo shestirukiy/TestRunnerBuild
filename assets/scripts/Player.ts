@@ -4,6 +4,7 @@ import { GameOverUI } from './GameOverUI';
 import { ScoreManager } from './ScoreManager';
 import { WinUI } from './WinUI';
 import { LivesPanel } from './LivesPanel';
+import { TutorialController } from './TutorialController';
 const { ccclass, property } = _decorator;
 
 @ccclass('Player')
@@ -27,9 +28,6 @@ export class Player extends Component {
 
     @property(Node)
     gameOverPanel: Node | null = null;      // нода панели Game Over
-
-    @property(Node)
-    jumpOverlay: Node | null = null;        // оверлей, который показывается перед прыжком из триггера
 
     @property(LivesPanel)
     livesPanel: LivesPanel | null = null;   // UI-панель жизней
@@ -82,6 +80,7 @@ export class Player extends Component {
     private minJumpVelocity = 0;
     private maxJumpVelocity = 0;
     private canCutCurrentJump = false;
+    private blockJumpPressUntilRelease = false;
 
     start() {
         this.applyRuntimeTuningOverride();
@@ -134,6 +133,7 @@ export class Player extends Component {
         void event;
 
         if (this.isGameOver) return;
+        if (this.blockJumpPressUntilRelease) return;
         if (!GameManager.gameStarted) return;
         if (GameManager.isGamePaused) return;
         if (!this.canJump) return;
@@ -143,6 +143,8 @@ export class Player extends Component {
     }
 
     onJumpRelease() {
+        this.blockJumpPressUntilRelease = false;
+
         const canCutJump = this.canCutCurrentJump && this.isJumpHeld && this.jumpHoldTimer > 0;
         this.isJumpHeld = false;
 
@@ -158,6 +160,10 @@ export class Player extends Component {
         if (this.isJumping || this.isInDamage) return;
 
         this.startJump(false);
+    }
+
+    public blockJumpUntilInputRelease() {
+        this.blockJumpPressUntilRelease = true;
     }
 
     private startJump(allowEarlyReleaseCut: boolean) {
@@ -208,14 +214,7 @@ export class Player extends Component {
         return;
     }
 
-    // контакт с PauseTrigger
-    if (otherName === 'PauseTrigger') {
-        GameManager.isGamePaused = true;
-
-        if (this.jumpOverlay) {
-            this.jumpOverlay.active = true;
-        }
-
+    if (TutorialController.getInstance()?.handlePlayerContact(otherName)) {
         return;
     }
 }
@@ -239,6 +238,12 @@ export class Player extends Component {
             this.isInvulnerable = false;
         }, 1);
         return true;
+    }
+
+    public triggerGameOver() {
+        if (this.isGameOver) return;
+
+        this.gameOver();
     }
 
 private gameOver() {

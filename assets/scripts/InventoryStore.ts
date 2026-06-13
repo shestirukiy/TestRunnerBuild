@@ -30,6 +30,7 @@ export class InventoryStore {
         };
 
         inventoryEntries.push(nextEntry);
+        this.moveEntryAfterMatchingItem(nextEntry);
         return nextEntry;
     }
 
@@ -53,5 +54,37 @@ export class InventoryStore {
     public static clear() {
         inventoryEntries.length = 0;
         nextInventoryEntryId = 1;
+    }
+
+    private static moveEntryAfterMatchingItem(entry: InventoryEntry) {
+        if (entry.slotIndex === null || entry.slotIndex <= 0) return;
+
+        const entriesBySlot = inventoryEntries
+            .filter((entry) => entry.slotIndex !== null)
+            .sort((left, right) => {
+                const leftSlotIndex = left.slotIndex ?? 0;
+                const rightSlotIndex = right.slotIndex ?? 0;
+                return leftSlotIndex - rightSlotIndex;
+            });
+
+        const currentIndex = entriesBySlot.findIndex((slotEntry) => slotEntry.id === entry.id);
+        if (currentIndex <= 0) return;
+
+        let targetIndex: number | null = null;
+        for (let i = currentIndex - 1; i >= 0; i--) {
+            if (entriesBySlot[i].itemId === entry.itemId) {
+                targetIndex = i + 1;
+                break;
+            }
+        }
+
+        if (targetIndex === null || targetIndex >= currentIndex) return;
+
+        const [movedEntry] = entriesBySlot.splice(currentIndex, 1);
+        entriesBySlot.splice(targetIndex, 0, movedEntry);
+
+        for (let i = 0; i < entriesBySlot.length; i++) {
+            entriesBySlot[i].slotIndex = i;
+        }
     }
 }

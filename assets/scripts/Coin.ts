@@ -3,8 +3,10 @@ import { ScoreManager } from './ScoreManager';
 import { InventoryStore } from './InventoryStore';
 import { InventoryPanel } from './InventoryPanel';
 import { ItemDatabase, ItemRecord, ItemKindOption, ProductItemIdOption, PRODUCT_ITEM_ID_TO_VALUE } from './ItemDatabase';
+import { GameManager } from './GameManager';
 
 const { ccclass, property } = _decorator;
+const MONEY_ICON_UUID = '119e754c-14be-4944-8c40-4ad26a8b5d76@f9941';
 
 @ccclass('Coin')
 export class Coin extends Component {
@@ -74,6 +76,11 @@ export class Coin extends Component {
     }
 
     private syncFromDatabase() {
+        if (this.itemKind === ItemKindOption.Money) {
+            void this.updateSpriteFromIconUuid(MONEY_ICON_UUID);
+            return;
+        }
+
         const record = this.resolveItemRecord();
         if (!record) return;
 
@@ -106,12 +113,15 @@ export class Coin extends Component {
 
         const inventoryPanel = InventoryPanel.getInstance();
         if (inventoryPanel) {
-            const collected = inventoryPanel.collectItem(this.node, record);
+            const collected = inventoryPanel.collectItem(this.node, record, () => {
+                GameManager.getPlayer()?.triggerGameOver();
+            });
             if (collected) {
                 return;
             }
 
             console.warn(`[Coin] Inventory is full for item "${record.id}"`);
+            GameManager.getPlayer()?.triggerGameOver();
             this.node.destroy();
             return;
         }
@@ -121,27 +131,35 @@ export class Coin extends Component {
     }
 
     private async updateSpriteFromRecord(record: ItemRecord) {
+        await this.updateSpriteFromIconUuid(record.iconUuid);
+    }
+
+    private async updateSpriteFromIconUuid(iconUuid: string) {
         const sprite = this.sprite ?? this.getComponent(Sprite);
         if (!sprite) return;
 
-        const iconUuid = record.iconUuid.trim();
-        if (!iconUuid) return;
+        const normalizedIconUuid = iconUuid.trim();
+        if (!normalizedIconUuid) return;
 
-        if (this.activeIconUuid === iconUuid && sprite.spriteFrame) {
+        if (this.activeIconUuid === normalizedIconUuid && sprite.spriteFrame) {
             return;
         }
 
-        const spriteFrame = await this.loadSpriteFrame(iconUuid);
+        const spriteFrame = await this.loadSpriteFrame(normalizedIconUuid);
         if (!spriteFrame || !this.isValid) return;
 
-        const currentRecord = this.resolveItemRecord();
-        if (!currentRecord) return;
+        if (this.resolveCurrentIconUuid() !== normalizedIconUuid) return;
 
-        const currentIconUuid = currentRecord.iconUuid.trim();
-        if (currentIconUuid !== iconUuid) return;
-
-        this.activeIconUuid = iconUuid;
+        this.activeIconUuid = normalizedIconUuid;
         sprite.spriteFrame = spriteFrame;
+    }
+
+    private resolveCurrentIconUuid() {
+        if (this.itemKind === ItemKindOption.Money) {
+            return MONEY_ICON_UUID;
+        }
+
+        return this.resolveItemRecord()?.iconUuid.trim() ?? null;
     }
 
     private loadSpriteFrame(iconUuid: string): Promise<SpriteFrame | null> {
