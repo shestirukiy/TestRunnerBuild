@@ -1,4 +1,4 @@
-import { _decorator, Component, Node, Prefab, UITransform, find, instantiate } from 'cc';
+import { _decorator, Component, Node, Prefab, UITransform, Vec3, find, instantiate } from 'cc';
 import { TutorialController } from './TutorialController';
 
 const { ccclass, property } = _decorator;
@@ -22,10 +22,18 @@ export class WeightedChunk {
 @ccclass('LevelGenerator')
 export class LevelGenerator extends Component {
     @property({
-        displayName: 'Chunk Prefix',
-        tooltip: 'Только узлы с этим префиксом считаются чанками уровня',
+        type: Node,
+        displayName: 'Initial Chunk',
+        tooltip: 'Стартовый gameplay chunk, который уже стоит в сцене',
     })
-    private chunkNamePrefix = 'LevelChunk_';
+    private initialChunk: Node | null = null;
+
+    @property({
+        type: Node,
+        displayName: 'Gameplay Container',
+        tooltip: 'Куда складывать gameplay chunks: препятствия, лут, скупщики и другие элементы карты',
+    })
+    private gameplayContainer: Node | null = null;
 
     @property({
         displayName: 'Spawn Buffer',
@@ -61,6 +69,40 @@ export class LevelGenerator extends Component {
     private endlessChunks: WeightedChunk[] = [];
 
     @property({
+        displayName: 'Huckster Chunk Weight',
+        tooltip: 'Общий вес появления любого чанка со скупщиком среди endless chunks',
+    })
+    private hucksterChunkWeight = 1;
+
+    @property({
+        type: [WeightedChunk],
+        displayName: 'Huckster Chunks',
+        tooltip: 'Конкретные чанки скупщиков. Их веса влияют только на выбор типа скупщика, когда выпал huckster chunk',
+    })
+    private hucksterChunks: WeightedChunk[] = [];
+
+    @property({
+        type: [Prefab],
+        displayName: 'Background Chunks',
+        tooltip: 'Повторяющиеся фоновые чанки. Они идут отдельным слоем и не влияют на gameplay chunks',
+    })
+    private backgroundChunks: Prefab[] = [];
+
+    @property({
+        type: Node,
+        displayName: 'Initial Background Chunk',
+        tooltip: 'Опциональный стартовый фоновый chunk в сцене. Если не назначен, первый фон будет создан из Background Chunks',
+    })
+    private initialBackgroundChunk: Node | null = null;
+
+    @property({
+        type: Node,
+        displayName: 'Background Container',
+        tooltip: 'Куда складывать фоновые чанки. Если не назначено, используется родитель текущих level chunks',
+    })
+    private backgroundContainer: Node | null = null;
+
+    @property({
         type: Prefab,
         displayName: 'Fallback Chunk Prefab',
         tooltip: 'Запасной префаб, если список чанков пока не заполнен',
@@ -71,61 +113,43 @@ export class LevelGenerator extends Component {
     private cameraNode: Node | null = null;
     private spawnedChunkCount = 0;
     private nextCloneIndex = 1;
+    private spawnedBackgroundChunkCount = 0;
+    private nextBackgroundCloneIndex = 1;
+    private activeGameplayChunks: Node[] = [];
+    private activeBackgroundChunks: Node[] = [];
 
     onLoad() {
-        this.refreshTemplateChunk();
-        this.replaceInitialChunk();
+        this.initializeChunks();
     }
 
     update() {
-        this.refreshTemplateChunk();
+        this.ensureForwardBackgroundChunks();
         this.ensureForwardChunks();
         this.cleanupFarLeftChunks();
+        this.cleanupFarLeftBackgroundChunks();
     }
 
-    private refreshTemplateChunk() {
-        if (this.templateChunk && this.templateChunk.isValid) {
-            return;
+    private initializeChunks() {
+        if (this.initialChunk && this.initialChunk.isValid) {
+            const parent = this.resolveGameplayContainer(this.initialChunk);
+            if (parent) {
+                this.reparentKeepingWorldPosition(this.initialChunk, parent);
+            }
+
+            this.templateChunk = this.initialChunk;
+            this.registerGameplayChunk(this.initialChunk);
+            this.spawnedChunkCount = 1;
         }
 
-        const chunks = this.getChunksSorted();
-        if (chunks.length === 0) return;
+        if (this.initialBackgroundChunk && this.initialBackgroundChunk.isValid) {
+            const parent = this.resolveBackgroundContainer(this.initialChunk ?? this.templateChunk);
+            if (parent) {
+                this.reparentKeepingWorldPosition(this.initialBackgroundChunk, parent);
+            }
 
-        this.templateChunk = chunks[0];
-    }
-
-    private replaceInitialChunk() {
-        const currentChunks = this.getChunksSorted();
-        const firstChunk = currentChunks[0];
-        if (!firstChunk) return;
-
-        const replacementSource = this.getChunkSourceByIndex(0);
-        if (!replacementSource) {
-            this.templateChunk = firstChunk;
-            return;
+            this.registerBackgroundChunk(this.initialBackgroundChunk);
+            this.spawnedBackgroundChunkCount = 1;
         }
-
-        const replacement = this.instantiateChunkSource(replacementSource);
-        if (!replacement) {
-            this.templateChunk = firstChunk;
-            return;
-        }
-
-        const parent = firstChunk.parent;
-        if (!parent) {
-            replacement.destroy();
-            this.templateChunk = firstChunk;
-            return;
-        }
-
-        replacement.name = this.makeSpawnedChunkName(replacement.name, 0);
-        parent.addChild(replacement);
-        replacement.setSiblingIndex(firstChunk.getSiblingIndex());
-        replacement.setPosition(firstChunk.position);
-
-        firstChunk.destroy();
-        this.templateChunk = replacement;
-        this.spawnedChunkCount = 1;
     }
 
     private ensureForwardChunks() {
@@ -137,6 +161,30 @@ export class LevelGenerator extends Component {
 
         while (this.getRightEdge(lastChunk) <= cameraRightEdge + this.spawnAheadDistance) {
             const nextChunk = this.spawnNextChunk(lastChunk);
+            if (nextChunk === lastChunk) {
+                break;
+            }
+
+            lastChunk = nextChunk;
+        }
+    }
+
+    private ensureForwardBackgroundChunks() {
+        if (this.backgroundChunks.length === 0) return;
+
+        let backgroundChunks = this.getBackgroundChunksSorted();
+        if (backgroundChunks.length === 0) {
+            const firstBackgroundChunk = this.spawnInitialBackgroundChunk();
+            if (!firstBackgroundChunk) return;
+
+            backgroundChunks = [firstBackgroundChunk];
+        }
+
+        const cameraRightEdge = this.getCameraRightEdge();
+        let lastChunk = backgroundChunks[backgroundChunks.length - 1];
+
+        while (this.getRightEdge(lastChunk) <= cameraRightEdge + this.spawnAheadDistance) {
+            const nextChunk = this.spawnNextBackgroundChunk(lastChunk);
             if (nextChunk === lastChunk) {
                 break;
             }
@@ -158,6 +206,25 @@ export class LevelGenerator extends Component {
                 chunk.destroy();
             }
         }
+
+        this.activeGameplayChunks = this.activeGameplayChunks.filter((chunk) => chunk && chunk.isValid);
+    }
+
+    private cleanupFarLeftBackgroundChunks() {
+        const chunks = this.getBackgroundChunksSorted();
+        if (chunks.length <= 1) return;
+
+        const cameraLeftEdge = this.getCameraLeftEdge();
+
+        for (const chunk of chunks) {
+            if (!chunk || !chunk.isValid) continue;
+
+            if (this.getRightEdge(chunk) < cameraLeftEdge - this.despawnBehindDistance) {
+                chunk.destroy();
+            }
+        }
+
+        this.activeBackgroundChunks = this.activeBackgroundChunks.filter((chunk) => chunk && chunk.isValid);
     }
 
     private spawnNextChunk(previousChunk: Node) {
@@ -169,8 +236,9 @@ export class LevelGenerator extends Component {
         const nextChunk = instantiate(source);
         nextChunk.name = this.makeSpawnedChunkName(nextChunk.name);
 
-        const parent = previousChunk.parent;
+        const parent = this.resolveGameplayContainer(previousChunk);
         if (!parent) {
+            nextChunk.destroy();
             return previousChunk;
         }
 
@@ -182,12 +250,74 @@ export class LevelGenerator extends Component {
         const nextX = previousRightEdge + nextWidth * 0.5;
         nextChunk.setPosition(nextX, previousChunk.position.y, previousChunk.position.z);
 
+        this.registerGameplayChunk(nextChunk);
         this.spawnedChunkCount++;
+        return nextChunk;
+    }
+
+    private spawnInitialBackgroundChunk() {
+        const source = this.getNextBackgroundChunkSource();
+        if (!source) return null;
+
+        const chunk = instantiate(source);
+        chunk.name = this.makeSpawnedBackgroundChunkName(chunk.name);
+
+        const referenceChunk = this.getChunksSorted()[0] ?? this.initialChunk ?? this.templateChunk;
+        const parent = this.resolveBackgroundContainer(referenceChunk);
+        if (!parent) {
+            chunk.destroy();
+            return null;
+        }
+
+        parent.addChild(chunk);
+        this.placeBackgroundBehindGameplay(chunk, referenceChunk);
+
+        if (referenceChunk) {
+            chunk.setPosition(referenceChunk.position.x, referenceChunk.position.y, referenceChunk.position.z);
+        }
+
+        this.registerBackgroundChunk(chunk);
+        this.spawnedBackgroundChunkCount++;
+        return chunk;
+    }
+
+    private spawnNextBackgroundChunk(previousChunk: Node) {
+        const source = this.getNextBackgroundChunkSource();
+        if (!source) {
+            return previousChunk;
+        }
+
+        const nextChunk = instantiate(source);
+        nextChunk.name = this.makeSpawnedBackgroundChunkName(nextChunk.name);
+
+        const parent = this.resolveBackgroundContainer(previousChunk);
+        if (!parent) {
+            nextChunk.destroy();
+            return previousChunk;
+        }
+
+        parent.addChild(nextChunk);
+        nextChunk.setSiblingIndex(previousChunk.getSiblingIndex() + 1);
+
+        const previousRightEdge = this.getRightEdge(previousChunk);
+        const nextWidth = this.getChunkWidth(nextChunk);
+        const nextX = previousRightEdge + nextWidth * 0.5;
+        nextChunk.setPosition(nextX, previousChunk.position.y, previousChunk.position.z);
+
+        this.registerBackgroundChunk(nextChunk);
+        this.spawnedBackgroundChunkCount++;
         return nextChunk;
     }
 
     private getNextChunkSource(): Prefab | Node | null {
         return this.getChunkSourceByIndex(this.spawnedChunkCount);
+    }
+
+    private getNextBackgroundChunkSource(): Prefab | null {
+        if (this.backgroundChunks.length === 0) return null;
+
+        const source = this.backgroundChunks[this.spawnedBackgroundChunkCount % this.backgroundChunks.length];
+        return source ?? null;
     }
 
     private getChunkSourceByIndex(index: number): Prefab | Node | null {
@@ -215,22 +345,18 @@ export class LevelGenerator extends Component {
         return this.templateChunk;
     }
 
-    private instantiateChunkSource(source: Prefab | Node) {
-        if (source instanceof Node) {
-            return instantiate(source);
-        }
-
-        return instantiate(source);
-    }
-
     private pickEndlessChunkPrefab() {
         const validEntries = this.endlessChunks.filter((entry) => entry && entry.prefab && entry.weight > 0);
-        if (validEntries.length === 0) {
+        const validHucksterEntries = this.hucksterChunks.filter((entry) => entry && entry.prefab && entry.weight > 0);
+        const hasHucksterGroup = validHucksterEntries.length > 0 && this.hucksterChunkWeight > 0;
+
+        if (validEntries.length === 0 && !hasHucksterGroup) {
             return null;
         }
 
         const totalWeight = validEntries.reduce((sum, entry) => sum + entry.weight, 0);
-        let roll = Math.random() * totalWeight;
+        const hucksterWeight = hasHucksterGroup ? this.hucksterChunkWeight : 0;
+        let roll = Math.random() * (totalWeight + hucksterWeight);
 
         for (const entry of validEntries) {
             roll -= entry.weight;
@@ -239,37 +365,86 @@ export class LevelGenerator extends Component {
             }
         }
 
-        return validEntries[validEntries.length - 1].prefab;
+        if (hasHucksterGroup) {
+            return this.pickWeightedPrefab(validHucksterEntries);
+        }
+
+        return validEntries[validEntries.length - 1]?.prefab ?? null;
+    }
+
+    private pickWeightedPrefab(entries: WeightedChunk[]) {
+        const totalWeight = entries.reduce((sum, entry) => sum + entry.weight, 0);
+        let roll = Math.random() * totalWeight;
+
+        for (const entry of entries) {
+            roll -= entry.weight;
+            if (roll <= 0) {
+                return entry.prefab;
+            }
+        }
+
+        return entries[entries.length - 1]?.prefab ?? null;
     }
 
     private makeSpawnedChunkName(baseName: string, suffixIndex?: number) {
-        const normalized = baseName.startsWith(this.chunkNamePrefix)
-            ? baseName
-            : `${this.chunkNamePrefix}${baseName}`;
-
         const suffix = suffixIndex ?? this.nextCloneIndex++;
-        return `${normalized}_${suffix}`;
+        return `${baseName}_${suffix}`;
+    }
+
+    private makeSpawnedBackgroundChunkName(baseName: string) {
+        return `${baseName}_${this.nextBackgroundCloneIndex++}`;
     }
 
     private getChunksSorted() {
-        const canvas = find('Canvas');
-        if (!canvas) return [];
+        return this.getActiveChunksSorted(this.activeGameplayChunks);
+    }
 
-        const chunks: Node[] = [];
-        const visit = (node: Node) => {
-            if (node.name.startsWith(this.chunkNamePrefix)) {
-                chunks.push(node);
-                return;
-            }
+    private getBackgroundChunksSorted() {
+        return this.getActiveChunksSorted(this.activeBackgroundChunks);
+    }
 
-            for (const child of node.children) {
-                visit(child);
-            }
-        };
+    private getActiveChunksSorted(chunks: Node[]) {
+        return chunks
+            .filter((chunk) => chunk && chunk.isValid)
+            .sort((a, b) => a.position.x - b.position.x);
+    }
 
-        visit(canvas);
-        chunks.sort((a, b) => a.position.x - b.position.x);
-        return chunks;
+    private registerGameplayChunk(chunk: Node) {
+        if (!this.activeGameplayChunks.includes(chunk)) {
+            this.activeGameplayChunks.push(chunk);
+        }
+    }
+
+    private registerBackgroundChunk(chunk: Node) {
+        if (!this.activeBackgroundChunks.includes(chunk)) {
+            this.activeBackgroundChunks.push(chunk);
+        }
+    }
+
+    private resolveGameplayContainer(referenceChunk: Node | null) {
+        return this.gameplayContainer
+            ?? referenceChunk?.parent
+            ?? find('Canvas');
+    }
+
+    private resolveBackgroundContainer(referenceChunk: Node | null) {
+        return this.backgroundContainer
+            ?? referenceChunk?.parent
+            ?? find('Canvas');
+    }
+
+    private reparentKeepingWorldPosition(node: Node, parent: Node) {
+        if (node.parent === parent) return;
+
+        const worldPosition = node.getWorldPosition(new Vec3());
+        node.setParent(parent);
+        node.setWorldPosition(worldPosition);
+    }
+
+    private placeBackgroundBehindGameplay(backgroundChunk: Node, referenceChunk: Node | null) {
+        if (!referenceChunk || backgroundChunk.parent !== referenceChunk.parent) return;
+
+        backgroundChunk.setSiblingIndex(Math.max(0, referenceChunk.getSiblingIndex()));
     }
 
     private getChunkWidth(chunk: Node) {

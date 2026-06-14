@@ -1,13 +1,17 @@
-import { _decorator, Component, Node, Vec3, Prefab, instantiate, find, CCFloat, CCInteger, Sprite, SpriteFrame, assetManager, Collider2D, tween, UITransform } from 'cc';
-import { ItemRecord } from './ItemDatabase';
+import { _decorator, Component, Node, Vec3, Prefab, instantiate, find, CCFloat, CCInteger, Sprite, SpriteFrame, assetManager, Collider2D, tween, UITransform, Material } from 'cc';
+import { ItemDatabase } from './ItemDatabase';
+import type { ItemRecord } from './ItemDatabase';
 import { InventoryEntry, InventoryStore } from './InventoryStore';
+import { IconOutlineCopies } from './IconOutlineCopies';
 const { ccclass, property } = _decorator;
+const DEFAULT_OUTLINE_MATERIAL_UUID = '108887be-5d99-4da4-bee8-7b8de1d1193d';
 
 type InventoryCellState = {
     index: number;
     node: Node;
     basePosition: Vec3;
     sprite: Sprite | null;
+    outline: IconOutlineCopies | null;
     baseSpriteFrame: SpriteFrame | null;
     occupied: boolean;
     reserved: boolean;
@@ -90,8 +94,16 @@ export class InventoryPanel extends Component {
     })
     overflowDropDistance = 700;
 
+    @property({
+        type: Material,
+        displayName: 'Inventory Outline Material',
+        tooltip: 'Материал обводки иконок в инвентаре'
+    })
+    inventoryOutlineMaterial: Material | null = null;
+
     private spawnedCells: Node[] = [];
     private cellStates: InventoryCellState[] = [];
+    private defaultOutlineMaterialLoading = false;
 
     onLoad() {
         if (InventoryPanel.instance && InventoryPanel.instance !== this) {
@@ -110,6 +122,7 @@ export class InventoryPanel extends Component {
 
     start() {
         this.buildCells();
+        this.ensureInventoryOutlineMaterial();
         this.syncFromStore();
     }
 
@@ -240,11 +253,13 @@ export class InventoryPanel extends Component {
             this.spawnedCells.push(cell);
 
             const sprite = cell.getComponent(Sprite);
+            const outline = this.ensureCellOutline(cell);
             this.cellStates.push({
                 index: i,
                 node: cell,
                 basePosition: position.clone(),
                 sprite,
+                outline,
                 baseSpriteFrame: sprite?.spriteFrame ?? null,
                 occupied: false,
                 reserved: false,
@@ -468,6 +483,7 @@ export class InventoryPanel extends Component {
             state.reserved = false;
             state.entryId = null;
             state.entry = null;
+            this.setSlotOutlineEnabled(state, false);
         }
 
         const entries = InventoryStore.getAll();
@@ -575,16 +591,20 @@ export class InventoryPanel extends Component {
         slot.entryId = entry.id;
         slot.entry = entry;
 
+        this.applyOutlineToSlot(slot, entry);
+
         if (!slot.sprite) return;
 
         const iconUuid = entry.iconUuid.trim();
         if (slot.baseSpriteFrame && !iconUuid) {
             slot.sprite.spriteFrame = slot.baseSpriteFrame;
+            this.setSlotOutlineEnabled(slot, false);
             return;
         }
 
         if (cachedSpriteFrame) {
             slot.sprite.spriteFrame = cachedSpriteFrame;
+            this.setSlotOutlineEnabled(slot, true);
         }
 
         void this.loadSpriteFrame(iconUuid).then((spriteFrame) => {
@@ -594,6 +614,8 @@ export class InventoryPanel extends Component {
             if (slot.sprite) {
                 slot.sprite.spriteFrame = spriteFrame;
             }
+
+            this.setSlotOutlineEnabled(slot, true);
         });
     }
 
@@ -606,6 +628,64 @@ export class InventoryPanel extends Component {
         if (slot.sprite && slot.baseSpriteFrame) {
             slot.sprite.spriteFrame = slot.baseSpriteFrame;
         }
+
+        this.setSlotOutlineEnabled(slot, false);
+    }
+
+    private ensureCellOutline(cell: Node) {
+        const outline = cell.getComponent(IconOutlineCopies) ?? cell.addComponent(IconOutlineCopies);
+        outline.enabledOutline = false;
+
+        if (this.inventoryOutlineMaterial) {
+            outline.outlineMaterial = this.inventoryOutlineMaterial;
+        }
+
+        return outline;
+    }
+
+    private applyOutlineToSlot(slot: InventoryCellState, entry: InventoryEntry) {
+        const outline = slot.outline ?? this.ensureCellOutline(slot.node);
+        slot.outline = outline;
+        this.ensureInventoryOutlineMaterial();
+        outline.outlineMaterial = this.inventoryOutlineMaterial ?? outline.outlineMaterial;
+        outline.outlineColor = ItemDatabase.getOutlineColorByValue(entry.value);
+        this.setSlotOutlineEnabled(slot, false);
+    }
+
+    private setSlotOutlineEnabled(slot: InventoryCellState, enabled: boolean) {
+        const outline = slot.outline;
+        if (!outline) return;
+
+        outline.enabledOutline = enabled;
+        this.refreshSlotOutline(slot);
+    }
+
+    private refreshSlotOutline(slot: InventoryCellState) {
+        const outline = slot.outline;
+        if (!outline) return;
+
+        outline.refreshOutline();
+        this.scheduleOnce(() => outline.refreshOutline(), 0);
+    }
+
+    private ensureInventoryOutlineMaterial() {
+        if (this.inventoryOutlineMaterial || this.defaultOutlineMaterialLoading) return;
+
+        this.defaultOutlineMaterialLoading = true;
+        assetManager.loadAny({ uuid: DEFAULT_OUTLINE_MATERIAL_UUID, type: Material }, (error, material) => {
+            this.defaultOutlineMaterialLoading = false;
+            if (error || !material || !this.isValid) return;
+
+            this.inventoryOutlineMaterial = material;
+            for (const state of this.cellStates) {
+                if (!state.outline) continue;
+
+                state.outline.outlineMaterial = material;
+                if (state.occupied) {
+                    this.refreshSlotOutline(state);
+                }
+            }
+        });
     }
 
     private loadSpriteFrame(iconUuid: string): Promise<SpriteFrame | null> {

@@ -1,4 +1,6 @@
-﻿export const ITEM_KINDS = ['item', 'money', 'bonus'] as const;
+﻿import { Color } from 'cc';
+
+export const ITEM_KINDS = ['item', 'money', 'bonus'] as const;
 
 export type ItemKind = (typeof ITEM_KINDS)[number];
 
@@ -10,16 +12,16 @@ export const ITEM_VALUES = ['cheap', 'normal', 'expensive', 'rare', 'luxury', 'd
 
 export type ItemValue = (typeof ITEM_VALUES)[number];
 
-export enum ItemKindOption {
+export enum CollectibleKindOption {
     Item,
     Money,
     Bonus,
 }
 
-export const ITEM_KIND_TO_VALUE: Record<ItemKindOption, ItemKind> = {
-    [ItemKindOption.Item]: 'item',
-    [ItemKindOption.Money]: 'money',
-    [ItemKindOption.Bonus]: 'bonus',
+export const ITEM_KIND_TO_VALUE: Record<CollectibleKindOption, ItemKind> = {
+    [CollectibleKindOption.Item]: 'item',
+    [CollectibleKindOption.Money]: 'money',
+    [CollectibleKindOption.Bonus]: 'bonus',
 };
 
 export enum ItemCategoryOption {
@@ -58,13 +60,13 @@ export const ITEM_VALUE_TO_VALUE: Record<ItemValueOption, ItemValue> = {
     [ItemValueOption.Dangerous]: 'dangerous',
 };
 
-export const ITEM_VALUE_TO_OUTLINE_COLOR: Record<ItemValue, string> = {
-    cheap: '#FFFFFF',
-    normal: '#40FF6A',
-    expensive: '#3BA7FF',
-    rare: '#B45CFF',
-    luxury: '#FFD23C',
-    dangerous: '#FF3434',
+const DEFAULT_ITEM_VALUE_TO_OUTLINE_COLOR: Record<ItemValue, Color> = {
+    cheap: Color.WHITE.clone(),
+    normal: new Color(64, 255, 106, 255),
+    expensive: new Color(59, 167, 255, 255),
+    rare: new Color(180, 92, 255, 255),
+    luxury: new Color(255, 210, 60, 255),
+    dangerous: new Color(255, 52, 52, 255),
 };
 
 export enum ProductItemIdOption {
@@ -206,7 +208,7 @@ export type ItemRecord = {
     iconUuid: string;
 };
 
-const ITEM_RECORDS: ItemRecord[] = [
+const DEFAULT_ITEM_RECORDS: ItemRecord[] = [
     { id: '18+Cassette', displayName: '18+Cassette', kind: 'item', category: 'media', value: 'cheap', price: 15, iconUuid: '5ee66c8c-bd3d-4216-863e-3503e6289fe7@f9941' },
     { id: 'AudioCassette', displayName: 'AudioCassette', kind: 'item', category: 'media', value: 'cheap', price: 20, iconUuid: 'd7dd3f55-d19c-4e86-937a-7cddc6860009@f9941' },
     { id: 'BlackWaistBag', displayName: 'Black Waist Bag', kind: 'item', category: 'clothing', value: 'normal', price: 80, iconUuid: 'cdfbdb50-366f-44ce-80ba-b56ec21bfec9@f9941' },
@@ -249,34 +251,150 @@ const ITEM_RECORDS: ItemRecord[] = [
     { id: 'Layer37', displayName: 'Layer 37', kind: 'item', category: 'tech', value: 'normal', price: 100, iconUuid: 'b3645882-ea58-4276-9095-a76db4cd17ba@f9941' },
 ];
 
+const ICON_UUID_BY_ID = DEFAULT_ITEM_RECORDS.reduce<Record<string, string>>((iconsById, item) => {
+    iconsById[item.id] = item.iconUuid;
+    return iconsById;
+}, {});
+
 export class ItemDatabase {
+    private static records: ItemRecord[] = DEFAULT_ITEM_RECORDS;
+    private static outlineColorResolver: ((value: ItemValue) => Color) | null = null;
+
+    public static registerRecords(records: ItemRecord[]) {
+        if (records.length === 0) {
+            console.warn('[ItemDatabase] Ignored empty item database records.');
+            return;
+        }
+
+        ItemDatabase.records = records;
+    }
+
+    public static registerRecordsFromCsv(csvText: string) {
+        ItemDatabase.registerRecords(parseItemRecordsFromCsv(csvText));
+    }
+
+    public static registerOutlineColorResolver(resolver: ((value: ItemValue) => Color) | null) {
+        ItemDatabase.outlineColorResolver = resolver;
+    }
+
     public static getAll(): readonly ItemRecord[] {
-        return ITEM_RECORDS;
+        return ItemDatabase.records;
     }
 
     public static getById(id: string): ItemRecord | null {
         const normalizedId = id.trim();
         if (!normalizedId) return null;
 
-        return ITEM_RECORDS.find((item) => item.id === normalizedId) ?? null;
+        return ItemDatabase.records.find((item) => item.id === normalizedId) ?? null;
     }
 
     public static getByKind(kind: ItemKind): ItemRecord[] {
-        return ITEM_RECORDS.filter((item) => item.kind === kind);
+        return ItemDatabase.records.filter((item) => item.kind === kind);
     }
 
     public static getByCategory(category: ItemCategory): ItemRecord[] {
-        return ITEM_RECORDS.filter((item) => item.category === category);
+        return ItemDatabase.records.filter((item) => item.category === category);
     }
 
     public static getOutlineColorByValue(value: ItemValue) {
-        return ITEM_VALUE_TO_OUTLINE_COLOR[value];
+        return ItemDatabase.outlineColorResolver?.(value)
+            ?? DEFAULT_ITEM_VALUE_TO_OUTLINE_COLOR[value].clone();
     }
 
     public static getItemIds(): string[] {
-        return ITEM_RECORDS
+        return ItemDatabase.records
             .filter((item) => item.kind === 'item')
             .map((item) => item.id);
     }
+}
+
+function parseItemRecordsFromCsv(csvText: string): ItemRecord[] {
+    const [headerLine, ...lines] = csvText
+        .replace(/^\uFEFF/, '')
+        .split(/\r?\n/)
+        .filter((line) => line.trim().length > 0);
+
+    if (!headerLine) return [];
+
+    const headers = parseCsvLine(headerLine).map((header) => header.trim());
+    const headerIndex = new Map(headers.map((header, index) => [header, index]));
+
+    return lines
+        .map((line, lineIndex) => parseItemRecordCsvLine(line, headerIndex, lineIndex + 2))
+        .filter((record): record is ItemRecord => record !== null);
+}
+
+function parseItemRecordCsvLine(line: string, headerIndex: Map<string, number>, lineNumber: number): ItemRecord | null {
+    const fields = parseCsvLine(line);
+    const id = readCsvField(fields, headerIndex, 'id');
+    const displayName = readCsvField(fields, headerIndex, 'displayName') || id;
+    const kind = normalizeItemKind(readCsvField(fields, headerIndex, 'kind'));
+    const category = readCsvField(fields, headerIndex, 'category').toLowerCase() as ItemCategory;
+    const value = readCsvField(fields, headerIndex, 'value').toLowerCase() as ItemValue;
+    const price = Number(readCsvField(fields, headerIndex, 'price'));
+    const iconUuid = ICON_UUID_BY_ID[id];
+
+    if (!id || !kind || !isItemCategory(category) || !isItemValue(value) || !Number.isFinite(price) || !iconUuid) {
+        console.warn(`[ItemDatabase] Skipped invalid CSV row ${lineNumber}: ${line}`);
+        return null;
+    }
+
+    return { id, displayName, kind, category, value, price, iconUuid };
+}
+
+function parseCsvLine(line: string): string[] {
+    const fields: string[] = [];
+    let current = '';
+    let inQuotes = false;
+
+    for (let index = 0; index < line.length; index++) {
+        const char = line[index];
+        const nextChar = line[index + 1];
+
+        if (char === '"' && inQuotes && nextChar === '"') {
+            current += '"';
+            index++;
+            continue;
+        }
+
+        if (char === '"') {
+            inQuotes = !inQuotes;
+            continue;
+        }
+
+        if (char === ',' && !inQuotes) {
+            fields.push(current.trim());
+            current = '';
+            continue;
+        }
+
+        current += char;
+    }
+
+    fields.push(current.trim());
+    return fields;
+}
+
+function readCsvField(fields: string[], headerIndex: Map<string, number>, fieldName: string) {
+    const index = headerIndex.get(fieldName);
+    return index === undefined ? '' : fields[index]?.trim() ?? '';
+}
+
+function normalizeItemKind(kind: string): ItemKind | null {
+    const normalizedKind = kind.toLowerCase();
+    if (normalizedKind === 'product') return 'item';
+    return isItemKind(normalizedKind) ? normalizedKind : null;
+}
+
+function isItemKind(kind: string): kind is ItemKind {
+    return (ITEM_KINDS as readonly string[]).includes(kind);
+}
+
+function isItemCategory(category: string): category is ItemCategory {
+    return (ITEM_CATEGORIES as readonly string[]).includes(category);
+}
+
+function isItemValue(value: string): value is ItemValue {
+    return (ITEM_VALUES as readonly string[]).includes(value);
 }
 

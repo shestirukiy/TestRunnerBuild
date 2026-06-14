@@ -1,15 +1,21 @@
-import { ItemRecord } from './ItemDatabase';
+import type { ItemCategory, ItemRecord, ItemValue } from './ItemDatabase';
 
 export type InventoryEntry = {
     id: string;
     itemId: string;
     displayName: string;
-    category: string;
-    value: string;
+    category: ItemCategory;
+    value: ItemValue;
     price: number;
     iconUuid: string;
     count: number;
     slotIndex: number | null;
+};
+
+export type InventorySaleResult = {
+    entries: InventoryEntry[];
+    totalPrice: number;
+    totalCount: number;
 };
 
 const inventoryEntries: InventoryEntry[] = [];
@@ -51,9 +57,43 @@ export class InventoryStore {
         return entry ? { ...entry } : null;
     }
 
+    public static sellByCategory(category: ItemCategory): InventorySaleResult {
+        const soldEntries = inventoryEntries.filter((entry) => entry.category === category);
+        if (soldEntries.length === 0) {
+            return { entries: [], totalPrice: 0, totalCount: 0 };
+        }
+
+        for (const soldEntry of soldEntries) {
+            const index = inventoryEntries.findIndex((entry) => entry.id === soldEntry.id);
+            if (index >= 0) {
+                inventoryEntries.splice(index, 1);
+            }
+        }
+
+        this.compactSlots();
+
+        return {
+            entries: soldEntries.map((entry) => ({ ...entry })),
+            totalPrice: soldEntries.reduce((sum, entry) => sum + entry.price * entry.count, 0),
+            totalCount: soldEntries.reduce((sum, entry) => sum + entry.count, 0),
+        };
+    }
+
     public static clear() {
         inventoryEntries.length = 0;
         nextInventoryEntryId = 1;
+    }
+
+    private static compactSlots() {
+        inventoryEntries
+            .sort((left, right) => {
+                const leftSlotIndex = left.slotIndex ?? Number.MAX_SAFE_INTEGER;
+                const rightSlotIndex = right.slotIndex ?? Number.MAX_SAFE_INTEGER;
+                return leftSlotIndex - rightSlotIndex;
+            })
+            .forEach((entry, index) => {
+                entry.slotIndex = index;
+            });
     }
 
     private static moveEntryAfterMatchingItem(entry: InventoryEntry) {

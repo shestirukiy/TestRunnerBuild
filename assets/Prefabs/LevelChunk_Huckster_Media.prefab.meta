@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "0dbb7a9c-b939-47f6-8d4d-cb04c4389bb6",
+  "uuid": "366e728c-63e8-4b17-9936-ae2df06ffac3",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "LevelChunk_Huckster"
+    "syncNodeName": "LevelChunk_Huckster_Media"
   }
 }

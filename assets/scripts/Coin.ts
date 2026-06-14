@@ -1,8 +1,8 @@
-import { _decorator, Color, Component, Collider2D, Contact2DType, Enum, IPhysics2DContact, Sprite, SpriteFrame, assetManager } from 'cc';
+import { _decorator, Component, Collider2D, Contact2DType, Enum, IPhysics2DContact, Sprite, SpriteFrame, assetManager } from 'cc';
 import { ScoreManager } from './ScoreManager';
 import { InventoryStore } from './InventoryStore';
 import { InventoryPanel } from './InventoryPanel';
-import { ItemDatabase, ItemRecord, ItemKindOption, ProductItemIdOption, PRODUCT_ITEM_ID_TO_VALUE } from './ItemDatabase';
+import { ItemDatabase, ItemRecord, CollectibleKindOption, ProductItemIdOption, PRODUCT_ITEM_ID_TO_VALUE } from './ItemDatabase';
 import { GameManager } from './GameManager';
 import { IconOutlineCopies } from './IconOutlineCopies';
 
@@ -12,18 +12,18 @@ const MONEY_ICON_UUID = '119e754c-14be-4944-8c40-4ad26a8b5d76@f9941';
 @ccclass('Coin')
 export class Coin extends Component {
     @property({
-        type: Enum(ItemKindOption),
-        displayName: 'Item Kind',
-        tooltip: 'Тип предмета: item, money или bonus',
+        type: Enum(CollectibleKindOption),
+        displayName: 'Collectible Kind',
+        tooltip: 'Тип подбираемого объекта: item, money или bonus',
     })
-    public itemKind = ItemKindOption.Item;
+    public collectibleKind = CollectibleKindOption.Item;
 
     @property({
         type: Enum(ProductItemIdOption),
         displayName: 'Item Id',
         tooltip: 'Выберите item из списка',
         visible: function (this: Coin) {
-            return this.itemKind === ItemKindOption.Item;
+            return this.collectibleKind === CollectibleKindOption.Item;
         },
     })
     public itemId = ProductItemIdOption.AudioCassette;
@@ -77,8 +77,18 @@ export class Coin extends Component {
     }
 
     private syncFromDatabase() {
-        if (this.itemKind === ItemKindOption.Money) {
-            void this.updateSpriteFromIconUuid(MONEY_ICON_UUID);
+        if (this.collectibleKind !== CollectibleKindOption.Item) {
+            this.setOutlineEnabled(false);
+
+            if (this.collectibleKind === CollectibleKindOption.Money) {
+                void this.updateSpriteFromIconUuid(MONEY_ICON_UUID);
+                return;
+            }
+
+            const nonItemRecord = this.resolveItemRecord();
+            if (nonItemRecord) {
+                void this.updateSpriteFromRecord(nonItemRecord);
+            }
             return;
         }
 
@@ -104,7 +114,7 @@ export class Coin extends Component {
             return;
         }
 
-        if (this.itemKind === ItemKindOption.Money) {
+        if (this.collectibleKind === CollectibleKindOption.Money) {
             if (ScoreManager.instance) {
                 ScoreManager.instance.collectCoin(this.node, record.price);
             } else {
@@ -168,13 +178,12 @@ export class Coin extends Component {
         const outline = this.getComponent(IconOutlineCopies);
         if (!outline) return;
 
-        const color = new Color();
-        Color.fromHEX(color, ItemDatabase.getOutlineColorByValue(record.value));
-        outline.outlineColor = color;
+        this.setOutlineEnabled(true);
+        outline.outlineColor = ItemDatabase.getOutlineColorByValue(record.value);
     }
 
     private resolveCurrentIconUuid() {
-        if (this.itemKind === ItemKindOption.Money) {
+        if (this.collectibleKind === CollectibleKindOption.Money) {
             return MONEY_ICON_UUID;
         }
 
@@ -208,5 +217,14 @@ export class Coin extends Component {
         }
 
         return null;
+    }
+
+    private setOutlineEnabled(enabled: boolean) {
+        const outline = this.getComponent(IconOutlineCopies);
+        if (!outline) return;
+
+        outline.enabledOutline = enabled;
+        outline.refreshOutline();
+        this.scheduleOnce(() => outline.refreshOutline(), 0);
     }
 }

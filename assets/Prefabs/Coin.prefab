@@ -186,7 +186,7 @@
     "__prefab": {
       "__id__": 9
     },
-    "itemKind": 0,
+    "collectibleKind": 0,
     "itemId": 1,
     "_id": ""
   },
