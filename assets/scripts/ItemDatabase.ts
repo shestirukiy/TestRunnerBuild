@@ -58,6 +58,15 @@ export const ITEM_VALUE_TO_VALUE: Record<ItemValueOption, ItemValue> = {
     [ItemValueOption.Dangerous]: 'dangerous',
 };
 
+export const ITEM_VALUE_TO_OUTLINE_COLOR: Record<ItemValue, string> = {
+    cheap: '#FFFFFF',
+    normal: '#40FF6A',
+    expensive: '#3BA7FF',
+    rare: '#B45CFF',
+    luxury: '#FFD23C',
+    dangerous: '#FF3434',
+};
+
 export enum ProductItemIdOption {
     Item18Cassette,
     AudioCassette,
@@ -258,6 +267,10 @@ export class ItemDatabase {
 
     public static getByCategory(category: ItemCategory): ItemRecord[] {
         return ITEM_RECORDS.filter((item) => item.category === category);
+    }
+
+    public static getOutlineColorByValue(value: ItemValue) {
+        return ITEM_VALUE_TO_OUTLINE_COLOR[value];
     }
 
     public static getItemIds(): string[] {

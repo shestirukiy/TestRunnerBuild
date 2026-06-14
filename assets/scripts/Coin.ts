@@ -1,9 +1,10 @@
-import { _decorator, Component, Collider2D, Contact2DType, Enum, IPhysics2DContact, Sprite, SpriteFrame, assetManager } from 'cc';
+import { _decorator, Color, Component, Collider2D, Contact2DType, Enum, IPhysics2DContact, Sprite, SpriteFrame, assetManager } from 'cc';
 import { ScoreManager } from './ScoreManager';
 import { InventoryStore } from './InventoryStore';
 import { InventoryPanel } from './InventoryPanel';
 import { ItemDatabase, ItemRecord, ItemKindOption, ProductItemIdOption, PRODUCT_ITEM_ID_TO_VALUE } from './ItemDatabase';
 import { GameManager } from './GameManager';
+import { IconOutlineCopies } from './IconOutlineCopies';
 
 const { ccclass, property } = _decorator;
 const MONEY_ICON_UUID = '119e754c-14be-4944-8c40-4ad26a8b5d76@f9941';
@@ -85,6 +86,7 @@ export class Coin extends Component {
         if (!record) return;
 
         this.itemId = this.findItemIdOptionByValue(record.id) ?? this.itemId;
+        this.applyOutlineColor(record);
         void this.updateSpriteFromRecord(record);
     }
 
@@ -142,6 +144,7 @@ export class Coin extends Component {
         if (!normalizedIconUuid) return;
 
         if (this.activeIconUuid === normalizedIconUuid && sprite.spriteFrame) {
+            this.refreshOutline();
             return;
         }
 
@@ -152,6 +155,22 @@ export class Coin extends Component {
 
         this.activeIconUuid = normalizedIconUuid;
         sprite.spriteFrame = spriteFrame;
+        this.refreshOutline();
+    }
+
+    private refreshOutline() {
+        const outline = this.getComponent(IconOutlineCopies);
+        outline?.refreshOutline();
+        this.scheduleOnce(() => outline?.refreshOutline(), 0);
+    }
+
+    private applyOutlineColor(record: ItemRecord) {
+        const outline = this.getComponent(IconOutlineCopies);
+        if (!outline) return;
+
+        const color = new Color();
+        Color.fromHEX(color, ItemDatabase.getOutlineColorByValue(record.value));
+        outline.outlineColor = color;
     }
 
     private resolveCurrentIconUuid() {

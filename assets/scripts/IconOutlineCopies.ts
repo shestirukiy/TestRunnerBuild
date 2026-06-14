@@ -1,4 +1,4 @@
-import { _decorator, Color, Component, Material, Node, Sprite, UITransform, Vec2, Vec3 } from 'cc';
+import { _decorator, Color, Component, Material, Node, Sorting2D, Sprite, UITransform, Vec2, Vec3 } from 'cc';
 
 const { ccclass, property, requireComponent } = _decorator;
 
@@ -40,6 +40,8 @@ export class IconOutlineCopies extends Component {
     private sourceTransform: UITransform | null = null;
     private outlineRoot: Node | null = null;
     private outlineSprites: Sprite[] = [];
+    private runtimeOutlineMaterial: Material | null = null;
+    private runtimeOutlineSource: Material | null = null;
 
     onLoad() {
         this.resolveSource();
@@ -67,6 +69,9 @@ export class IconOutlineCopies extends Component {
         this.outlineSprites.length = 0;
         this.sourceSprite = null;
         this.sourceTransform = null;
+        this.runtimeOutlineMaterial?.destroy();
+        this.runtimeOutlineMaterial = null;
+        this.runtimeOutlineSource = null;
     }
 
     public refreshOutline() {
@@ -107,6 +112,8 @@ export class IconOutlineCopies extends Component {
         }
 
         outlineRoot.active = true;
+        outlineRoot.layer = this.node.layer;
+        this.syncSorting(outlineRoot);
         outlineRoot.setSiblingIndex(Math.max(0, this.node.getSiblingIndex() - 1));
         outlineRoot.setPosition(this.node.position.x, this.node.position.y, this.node.position.z);
         outlineRoot.setRotationFromEuler(this.node.eulerAngles.x, this.node.eulerAngles.y, this.node.eulerAngles.z);
@@ -114,9 +121,11 @@ export class IconOutlineCopies extends Component {
 
         const sourceSizeMode = this.sourceSprite.sizeMode;
         const sourceType = this.sourceSprite.type;
-        const outlineRadius = this.outlineWidth;
-        const diagonalRadius = outlineRadius * DIAGONAL_FACTOR;
-        const material = this.outlineMaterial;
+        const outlineRadiusX = this.getScaleCompensatedOutlineWidth('x');
+        const outlineRadiusY = this.getScaleCompensatedOutlineWidth('y');
+        const diagonalRadiusX = outlineRadiusX * DIAGONAL_FACTOR;
+        const diagonalRadiusY = outlineRadiusY * DIAGONAL_FACTOR;
+        const material = this.ensureRuntimeOutlineMaterial();
         if (!material) {
             this.setOutlineVisible(false);
             return;
@@ -129,6 +138,7 @@ export class IconOutlineCopies extends Component {
             const transform = sprite.getComponent(UITransform);
 
             sprite.node.active = true;
+            sprite.node.layer = this.node.layer;
             sprite.spriteFrame = spriteFrame;
             sprite.type = sourceType;
             sprite.sizeMode = sourceSizeMode;
@@ -140,10 +150,42 @@ export class IconOutlineCopies extends Component {
                 transform.anchorPoint = new Vec2(anchorPoint.x, anchorPoint.y);
             }
 
-            const stepX = offset.x !== 0 ? (offset.y !== 0 ? diagonalRadius : outlineRadius) * offset.x : 0;
-            const stepY = offset.y !== 0 ? (offset.x !== 0 ? diagonalRadius : outlineRadius) * offset.y : 0;
+            const stepX = offset.x !== 0 ? (offset.y !== 0 ? diagonalRadiusX : outlineRadiusX) * offset.x : 0;
+            const stepY = offset.y !== 0 ? (offset.x !== 0 ? diagonalRadiusY : outlineRadiusY) * offset.y : 0;
             sprite.node.setPosition(new Vec3(stepX, stepY, 0));
         }
+    }
+
+    private getScaleCompensatedOutlineWidth(axis: 'x' | 'y') {
+        const scale = Math.abs(axis === 'x' ? this.node.scale.x : this.node.scale.y);
+        if (scale <= 0.0001) {
+            return this.outlineWidth;
+        }
+
+        return this.outlineWidth / scale;
+    }
+
+    private ensureRuntimeOutlineMaterial(): Material | null {
+        if (!this.outlineMaterial) {
+            return null;
+        }
+
+        if (this.runtimeOutlineMaterial && this.runtimeOutlineSource === this.outlineMaterial) {
+            return this.runtimeOutlineMaterial;
+        }
+
+        this.runtimeOutlineMaterial?.destroy();
+        this.runtimeOutlineMaterial = new Material();
+        this.runtimeOutlineSource = this.outlineMaterial;
+
+        const runtimeMaterial = this.runtimeOutlineMaterial as any;
+        if (typeof runtimeMaterial.copy === 'function') {
+            runtimeMaterial.copy(this.outlineMaterial);
+        } else {
+            this.runtimeOutlineMaterial.initialize({ effectName: 'outline-solid' });
+        }
+
+        return this.runtimeOutlineMaterial;
     }
 
     private setOutlineVisible(visible: boolean) {
@@ -154,12 +196,8 @@ export class IconOutlineCopies extends Component {
 
     private ensureOutlineRoot(parent: Node): Node | null {
         if (!this.outlineRoot || !this.outlineRoot.isValid) {
-            this.outlineRoot = parent.getChildByName('IconOutlineCopies');
-
-            if (!this.outlineRoot) {
-                this.outlineRoot = new Node('IconOutlineCopies');
-                this.outlineRoot.setParent(parent);
-            }
+            this.outlineRoot = new Node(`IconOutlineCopies_${this.node.uuid}`);
+            this.outlineRoot.setParent(parent);
         } else if (this.outlineRoot.parent !== parent) {
             this.outlineRoot.setParent(parent);
         }
@@ -169,6 +207,17 @@ export class IconOutlineCopies extends Component {
         }
 
         return this.outlineRoot;
+    }
+
+    private syncSorting(outlineRoot: Node) {
+        const sourceSorting = this.getComponent(Sorting2D);
+        if (!sourceSorting) return;
+
+        const outlineSorting = outlineRoot.getComponent(Sorting2D) ?? outlineRoot.addComponent(Sorting2D);
+        const sourceSortingAny = sourceSorting as any;
+        const outlineSortingAny = outlineSorting as any;
+        outlineSortingAny.sortingLayer = sourceSortingAny.sortingLayer ?? sourceSortingAny._sortingLayer;
+        outlineSortingAny.sortingOrder = sourceSortingAny.sortingOrder ?? sourceSortingAny._sortingOrder;
     }
 
     private ensureOutlineSprites(): Sprite[] {
