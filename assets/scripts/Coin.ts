@@ -1,7 +1,7 @@
 import { _decorator, Component, Collider2D, Contact2DType, Enum, IPhysics2DContact, Sprite, SpriteFrame, assetManager } from 'cc';
 import { ScoreManager } from './ScoreManager';
 import { InventoryStore } from './InventoryStore';
-import { InventoryPanel } from './InventoryPanel';
+import { InventoryPanel } from './inventory/InventoryPanel';
 import { ItemDatabase, ItemRecord, CollectibleKindOption, ProductItemIdOption, PRODUCT_ITEM_ID_TO_VALUE } from './ItemDatabase';
 import { GameManager } from './GameManager';
 import { IconOutlineCopies } from './IconOutlineCopies';
@@ -28,7 +28,17 @@ export class Coin extends Component {
     })
     public itemId = ProductItemIdOption.AudioCassette;
 
+    @property({
+        displayName: 'Заменить на случайный',
+        tooltip: 'При появлении заменить item на случайный из базы с учётом весов ценности',
+        visible: function (this: Coin) {
+            return this.collectibleKind === CollectibleKindOption.Item;
+        },
+    })
+    public replaceWithRandom = false;
+
     private collected = false;
+    private randomItemApplied = false;
     private sprite: Sprite | null = null;
     private activeIconUuid: string | null = null;
 
@@ -42,11 +52,14 @@ export class Coin extends Component {
     }
 
     start() {
+        this.applyRandomItemIfNeeded();
         this.syncFromDatabase();
     }
 
     onValidate() {
-        this.syncFromDatabase();
+        if (!this.replaceWithRandom) {
+            this.syncFromDatabase();
+        }
     }
 
     onContact(selfCollider: Collider2D, otherCollider: Collider2D, contact: IPhysics2DContact | null) {
@@ -74,6 +87,19 @@ export class Coin extends Component {
         }
 
         this.syncFromDatabase();
+    }
+
+    private applyRandomItemIfNeeded() {
+        if (this.randomItemApplied) return;
+        if (this.collectibleKind !== CollectibleKindOption.Item) return;
+        if (!this.replaceWithRandom) return;
+
+        this.randomItemApplied = true;
+        const currentItemId = this.getSelectedItemId();
+        const randomRecord = ItemDatabase.pickRandomItem(currentItemId ?? undefined);
+        if (!randomRecord) return;
+
+        this.itemId = this.findItemIdOptionByValue(randomRecord.id) ?? this.itemId;
     }
 
     private syncFromDatabase() {
@@ -126,14 +152,14 @@ export class Coin extends Component {
         const inventoryPanel = InventoryPanel.getInstance();
         if (inventoryPanel) {
             const collected = inventoryPanel.collectItem(this.node, record, () => {
-                GameManager.getPlayer()?.triggerGameOver();
+                GameManager.getPlayer()?.triggerSpeedPenaltyDamage();
             });
             if (collected) {
                 return;
             }
 
             console.warn(`[Coin] Inventory is full for item "${record.id}"`);
-            GameManager.getPlayer()?.triggerGameOver();
+            GameManager.getPlayer()?.triggerSpeedPenaltyDamage();
             this.node.destroy();
             return;
         }

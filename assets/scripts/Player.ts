@@ -3,7 +3,6 @@ import { GameManager } from './GameManager';
 import { GameOverUI } from './GameOverUI';
 import { ScoreManager } from './ScoreManager';
 import { WinUI } from './WinUI';
-import { LivesPanel } from './LivesPanel';
 import { TutorialController } from './TutorialController';
 const { ccclass, property } = _decorator;
 
@@ -28,9 +27,6 @@ export class Player extends Component {
 
     @property(Node)
     gameOverPanel: Node | null = null;      // нода панели Game Over
-
-    @property(LivesPanel)
-    livesPanel: LivesPanel | null = null;   // UI-панель жизней
 
     @property({
         type: CCFloat,
@@ -58,11 +54,25 @@ export class Player extends Component {
     Money: number = 150;                     // стартовое значение денег/очков игрока
 
     @property({
-        type: CCInteger,
-        displayName: 'Lives',
-        tooltip: '������������ ���������� ������ ������ � ������ ������'
+        type: CCFloat,
+        displayName: 'Damage Slow Multiplier',
+        tooltip: 'Во сколько раз снижается скорость игрока при уроне'
     })
-    lives = 3;                              // стартовое количество жизней игрока
+    damageSlowMultiplier = 0.45;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Damage Slow Duration',
+        tooltip: 'Сколько секунд длится временное замедление после урона'
+    })
+    damageSlowDuration = 1.1;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Damage Invulnerability Duration',
+        tooltip: 'Защита от повторного срабатывания урона сразу после замедления'
+    })
+    damageInvulnerabilityDuration = 0.35;
 
     // внутренние состояния
     private isJumping = false;
@@ -70,10 +80,8 @@ export class Player extends Component {
     private groundY = 0;
     private isInDamage = false;
     private isInvulnerable = false;
-    private damageHandlerAttached = false; // защита от повторного слушателя
     private isGameOver: boolean = false;
     public canJump: boolean = false;
-    private currentLives = 0;
     private isJumpHeld = false;
     private jumpHoldTimer = 0;
     private readonly gravity = 2000;
@@ -81,11 +89,13 @@ export class Player extends Component {
     private maxJumpVelocity = 0;
     private canCutCurrentJump = false;
     private blockJumpPressUntilRelease = false;
+    private normalSpeedX = 0;
+    private speedPenaltyVersion = 0;
+    private damageAnimationVersion = 0;
 
     start() {
         this.applyRuntimeTuningOverride();
-        this.currentLives = Math.max(0, Math.floor(this.lives));
-        this.livesPanel?.initialize(this.currentLives);
+        this.normalSpeedX = this.speedX;
         this.groundY = this.node.position.y;
         this.minJumpVelocity = Math.sqrt(2 * this.gravity * this.minJumpHeight);
         this.maxJumpVelocity = Math.sqrt(2 * this.gravity * this.jumpHeight);
@@ -115,17 +125,15 @@ export class Player extends Component {
         this.minJumpHeight = runtimeTuning.minJumpHeight;
         this.jumpHoldTime = runtimeTuning.jumpHoldTime;
         this.Money = runtimeTuning.Money;
-        this.lives = runtimeTuning.lives;
     }
 
     private captureRuntimeTuning() {
         GameManager.playerRuntimeTuning = {
-            speedX: this.speedX,
+            speedX: this.normalSpeedX || this.speedX,
             jumpHeight: this.jumpHeight,
             minJumpHeight: this.minJumpHeight,
             jumpHoldTime: this.jumpHoldTime,
             Money: this.Money,
-            lives: this.lives,
         };
     }
 
@@ -181,31 +189,16 @@ export class Player extends Component {
     onBeginContact(selfCollider: Collider2D, otherCollider: Collider2D, contact: IPhysics2DContact | null) {
     const otherName = otherCollider.node.name;
 
-    // контакт с врагом → DAMAGE
-    if (otherName === 'PoliceEnemy' && !this.isInDamage) {
-        const didTakeDamage = this.takeDamage();
-        if (!didTakeDamage) {
-            return;
-        }
+    // контакт с копом → game over
+    if (this.isNodeOrParentNamed(otherCollider.node, 'PoliceEnemy')) {
+        this.triggerGameOver();
+        return;
+    }
 
-        this.isInDamage = true;
-
-        if (this.anim) {
-            this.anim.play('GopDamageAnim');
-
-            if (!this.damageHandlerAttached) {
-                const finishedHandler = () => {
-                    if (!this.isGameOver && this.anim) {
-                        this.anim.play('GopRunAnim');
-                    }
-                    this.isInDamage = false;
-                    this.anim!.off(Animation.EventType.FINISHED, finishedHandler);
-                    this.damageHandlerAttached = false;
-                };
-                this.anim.on(Animation.EventType.FINISHED, finishedHandler);
-                this.damageHandlerAttached = true;
-            }
-        }
+    // контакт с ямой → урон-замедление, без мгновенного проигрыша
+    if (this.isNodeOrParentNamed(otherCollider.node, 'ObstaclePit')) {
+        this.triggerSpeedPenaltyDamage();
+        return;
     }
 
     // контакт с финишем
@@ -219,41 +212,78 @@ export class Player extends Component {
     }
 }
 
-    private takeDamage(): boolean {
-        if (this.isInvulnerable || this.isGameOver) return false;
-        if (this.currentLives <= 0) return false;
-
-        this.currentLives--;
-        this.livesPanel?.consumeLife();
-
-        // если жизни кончились → game over
-        if (this.currentLives <= 0) {
-            this.gameOver();
-            return false;
-        }
-
-        // короткая неуязвимость
-        this.isInvulnerable = true;
-        this.scheduleOnce(() => {
-            this.isInvulnerable = false;
-        }, 1);
-        return true;
-    }
-
     public triggerGameOver() {
         if (this.isGameOver) return;
 
         this.gameOver();
     }
 
+    public triggerSpeedPenaltyDamage(): boolean {
+        if (this.isInvulnerable || this.isGameOver) return false;
+
+        const version = ++this.speedPenaltyVersion;
+        const safeMultiplier = Math.max(0, Math.min(1, this.damageSlowMultiplier));
+        this.speedX = this.normalSpeedX * safeMultiplier;
+        this.isInDamage = true;
+        this.isInvulnerable = true;
+        this.playDamageAnimation();
+
+        this.scheduleOnce(() => {
+            if (this.speedPenaltyVersion !== version) return;
+
+            this.speedX = this.normalSpeedX;
+            this.isInDamage = false;
+            if (!this.isGameOver && !this.isJumping && this.anim) {
+                this.anim.play('GopRunAnim');
+            }
+        }, Math.max(0, this.damageSlowDuration));
+
+        this.scheduleOnce(() => {
+            if (this.speedPenaltyVersion !== version) return;
+
+            this.isInvulnerable = false;
+        }, Math.max(0, this.damageInvulnerabilityDuration));
+
+        return true;
+    }
+
+    public getNormalSpeedX() {
+        return this.normalSpeedX || this.speedX;
+    }
+
+    private playDamageAnimation() {
+        if (!this.anim) return;
+
+        const version = ++this.damageAnimationVersion;
+        this.anim.play('GopDamageAnim');
+        this.anim.once(Animation.EventType.FINISHED, () => {
+            if (this.damageAnimationVersion !== version) return;
+            if (this.isGameOver || this.isJumping || !this.anim) return;
+
+            this.anim.play('GopRunAnim');
+        });
+    }
+
+    private isNodeOrParentNamed(node: Node | null, name: string) {
+        let current = node;
+        while (current) {
+            if (current.name === name) return true;
+            current = current.parent;
+        }
+
+        return false;
+    }
+
 private gameOver() {
     this.isGameOver = true;
+    this.speedPenaltyVersion++;
+    this.damageAnimationVersion++;
+    this.speedX = this.normalSpeedX || this.speedX;
     GameManager.gameStarted = false;
     this.isJumping = false;
     this.isJumpHeld = false;
     this.canCutCurrentJump = false;
     this.jumpVelocity = 0;
-    this.livesPanel?.clearHearts();
 
         //  ОТПИСКА ОТ КОЛЛИЗИЙ
     const collider = this.getComponent(Collider2D);
@@ -284,7 +314,6 @@ private winScreen() {
     this.isJumpHeld = false;
     this.canCutCurrentJump = false;
     this.jumpVelocity = 0;
-    this.livesPanel?.clearHearts();
 
     // показать WinPanel
     if (this.winPanel) {

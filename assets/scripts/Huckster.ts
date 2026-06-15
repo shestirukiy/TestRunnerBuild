@@ -1,5 +1,5 @@
-import { _decorator, Collider2D, Component, Contact2DType, Enum, IPhysics2DContact, Node } from 'cc';
-import { InventoryPanel } from './InventoryPanel';
+import { _decorator, Collider2D, Component, Contact2DType, Enum, IPhysics2DContact, Node, Vec3 } from 'cc';
+import { InventoryPanel } from './inventory/InventoryPanel';
 import { InventoryStore } from './InventoryStore';
 import { ItemCategoryOption, ITEM_CATEGORY_TO_VALUE } from './ItemDatabase';
 import { ScoreManager } from './ScoreManager';
@@ -59,16 +59,18 @@ export class Huckster extends Component {
 
         this.selling = true;
         const category = ITEM_CATEGORY_TO_VALUE[this.acceptedCategory];
-        const sale = InventoryStore.sellByCategory(category);
-        if (sale.totalCount <= 0) {
+        const saleResult = InventoryStore.sellByCategoryWithChange(category);
+        const change = saleResult.change;
+        if (change.totalCount <= 0) {
             this.selling = false;
             return;
         }
 
-        ScoreManager.instance?.addScore(sale.totalPrice);
-        InventoryPanel.getInstance()?.syncFromStore();
-        this.scheduleOnce(() => {
+        ScoreManager.instance?.addScore(change.totalPrice);
+        const panel = InventoryPanel.getInstance();
+        const sellTarget = this.node.getWorldPosition(new Vec3());
+        panel?.playSale(change, sellTarget, () => {
             this.selling = false;
-        }, 0.25);
+        });
     }
 }

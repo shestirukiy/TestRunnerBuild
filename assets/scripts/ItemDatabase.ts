@@ -256,9 +256,19 @@ const ICON_UUID_BY_ID = DEFAULT_ITEM_RECORDS.reduce<Record<string, string>>((ico
     return iconsById;
 }, {});
 
+const DEFAULT_ITEM_VALUE_DROP_WEIGHT: Record<ItemValue, number> = {
+    cheap: 40,
+    normal: 30,
+    expensive: 15,
+    rare: 10,
+    luxury: 3,
+    dangerous: 2,
+};
+
 export class ItemDatabase {
     private static records: ItemRecord[] = DEFAULT_ITEM_RECORDS;
     private static outlineColorResolver: ((value: ItemValue) => Color) | null = null;
+    private static valueWeightResolver: ((value: ItemValue) => number) | null = null;
 
     public static registerRecords(records: ItemRecord[]) {
         if (records.length === 0) {
@@ -275,6 +285,10 @@ export class ItemDatabase {
 
     public static registerOutlineColorResolver(resolver: ((value: ItemValue) => Color) | null) {
         ItemDatabase.outlineColorResolver = resolver;
+    }
+
+    public static registerValueWeightResolver(resolver: ((value: ItemValue) => number) | null) {
+        ItemDatabase.valueWeightResolver = resolver;
     }
 
     public static getAll(): readonly ItemRecord[] {
@@ -299,6 +313,51 @@ export class ItemDatabase {
     public static getOutlineColorByValue(value: ItemValue) {
         return ItemDatabase.outlineColorResolver?.(value)
             ?? DEFAULT_ITEM_VALUE_TO_OUTLINE_COLOR[value].clone();
+    }
+
+    public static getDropWeightByValue(value: ItemValue) {
+        const resolvedWeight = ItemDatabase.valueWeightResolver?.(value);
+        if (resolvedWeight !== undefined && Number.isFinite(resolvedWeight)) {
+            return Math.max(0, resolvedWeight);
+        }
+
+        return DEFAULT_ITEM_VALUE_DROP_WEIGHT[value];
+    }
+
+    public static pickRandomItem(excludeId?: string): ItemRecord | null {
+        const items = ItemDatabase.records.filter((item) => {
+            if (item.kind !== 'item') return false;
+            if (excludeId && item.id === excludeId) return false;
+            return true;
+        });
+
+        if (items.length === 0) return null;
+
+        const weightedValues = ITEM_VALUES
+            .map((value) => ({
+                value,
+                weight: ItemDatabase.getDropWeightByValue(value),
+                items: items.filter((item) => item.value === value),
+            }))
+            .filter((entry) => entry.weight > 0 && entry.items.length > 0);
+
+        if (weightedValues.length === 0) {
+            return items[Math.floor(Math.random() * items.length)] ?? null;
+        }
+
+        const totalWeight = weightedValues.reduce((sum, entry) => sum + entry.weight, 0);
+        let roll = Math.random() * totalWeight;
+
+        for (const entry of weightedValues) {
+            roll -= entry.weight;
+            if (roll > 0) continue;
+
+            const pool = entry.items;
+            return pool[Math.floor(Math.random() * pool.length)] ?? null;
+        }
+
+        const fallbackPool = weightedValues[weightedValues.length - 1]?.items ?? items;
+        return fallbackPool[Math.floor(Math.random() * fallbackPool.length)] ?? null;
     }
 
     public static getItemIds(): string[] {

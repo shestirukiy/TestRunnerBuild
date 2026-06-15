@@ -1,0 +1,264 @@
+import {
+    assetManager,
+    Material,
+    Node,
+    Size,
+    Sprite,
+    SpriteFrame,
+    Tween,
+    UITransform,
+    Vec3,
+} from 'cc';
+import { ItemDatabase } from '../ItemDatabase';
+import { IconOutlineCopies } from '../IconOutlineCopies';
+import type { InventoryEntry } from './InventoryTypes';
+import type { InventoryLayout } from './InventoryLayout';
+
+const DEFAULT_OUTLINE_MATERIAL_UUID = '108887be-5d99-4da4-bee8-7b8de1d1193d';
+
+type IconVisual = {
+    entryId: string;
+    node: Node;
+    sprite: Sprite;
+    outline: IconOutlineCopies;
+    slotIndex: number;
+};
+
+export type InventoryIconViewConfig = {
+    iconContainer: Node;
+    containerTransform: UITransform | null;
+    layout: InventoryLayout;
+    slotContentSize: Size;
+    outlineMaterial: Material | null;
+    onRequestOutlineMaterial?: () => Material | null;
+};
+
+export class InventoryIconView {
+    private readonly icons = new Map<string, IconVisual>();
+    private config: InventoryIconViewConfig;
+    private defaultOutlineMaterialLoading = false;
+    private cachedOutlineMaterial: Material | null = null;
+
+    constructor(config: InventoryIconViewConfig) {
+        this.config = config;
+        this.cachedOutlineMaterial = config.outlineMaterial;
+    }
+
+    public updateConfig(config: Partial<InventoryIconViewConfig>) {
+        Object.assign(this.config, config);
+        if (config.outlineMaterial) {
+            this.cachedOutlineMaterial = config.outlineMaterial;
+        }
+    }
+
+    public hasIcon(entryId: string) {
+        return this.icons.has(entryId);
+    }
+
+    public getIconNode(entryId: string) {
+        return this.icons.get(entryId)?.node ?? null;
+    }
+
+    public getSlotIndex(entryId: string) {
+        return this.icons.get(entryId)?.slotIndex ?? null;
+    }
+
+    public stopAllTweens() {
+        for (const visual of this.icons.values()) {
+            Tween.stopAllByTarget(visual.node);
+            visual.node.angle = 0;
+            if (visual.slotIndex >= 0) {
+                this.placeIconAtSlot(visual, visual.slotIndex, false);
+            }
+        }
+    }
+
+    public snapIconToSlot(entryId: string, slotIndex: number) {
+        const visual = this.icons.get(entryId);
+        if (!visual) return;
+        this.placeIconAtSlot(visual, slotIndex, false);
+    }
+
+    public syncInstant(entries: readonly InventoryEntry[]) {
+        const activeIds = new Set(entries.map((entry) => entry.id));
+
+        for (const entryId of [...this.icons.keys()]) {
+            if (!activeIds.has(entryId)) {
+                this.removeIcon(entryId);
+            }
+        }
+
+        for (const entry of entries) {
+            if (entry.slotIndex === null || entry.slotIndex < 0) {
+                continue;
+            }
+
+            void this.ensureIcon(entry).then((visual) => {
+                if (!visual) return;
+                this.placeIconAtSlot(visual, entry.slotIndex!, false);
+            });
+        }
+    }
+
+    public async ensureIcon(entry: InventoryEntry, cachedSpriteFrame: SpriteFrame | null = null) {
+        if (entry.slotIndex === null || entry.slotIndex < 0) {
+            return null;
+        }
+
+        let visual = this.icons.get(entry.id);
+        if (!visual) {
+            visual = this.createIconVisual(entry.id);
+            this.icons.set(entry.id, visual);
+        }
+
+        visual.slotIndex = entry.slotIndex;
+        this.applyOutline(visual, entry);
+        await this.applySprite(visual, entry, cachedSpriteFrame);
+        this.placeIconAtSlot(visual, entry.slotIndex, false);
+        return visual;
+    }
+
+    public removeIcon(entryId: string) {
+        const visual = this.icons.get(entryId);
+        if (!visual) return;
+
+        Tween.stopAllByTarget(visual.node);
+        visual.node.destroy();
+        this.icons.delete(entryId);
+    }
+
+    public placeIconAtSlot(visual: IconVisual, slotIndex: number, useWorldSpace: boolean) {
+        visual.slotIndex = slotIndex;
+
+        if (useWorldSpace) {
+            visual.node.setWorldPosition(this.getSlotWorldPosition(slotIndex));
+            return;
+        }
+
+        visual.node.setPosition(this.config.layout.getSlotLocalPosition(slotIndex));
+    }
+
+    public getSlotWorldPosition(slotIndex: number) {
+        return this.config.layout.getSlotWorldPosition(slotIndex, this.config.containerTransform);
+    }
+
+    public getSlotLocalPosition(slotIndex: number) {
+        return this.config.layout.getSlotLocalPosition(slotIndex);
+    }
+
+    public captureSpriteFrame(entryId: string) {
+        return this.icons.get(entryId)?.sprite.spriteFrame ?? null;
+    }
+
+    private createIconVisual(entryId: string): IconVisual {
+        const iconNode = new Node(`Icon_${entryId}`);
+        iconNode.setParent(this.config.iconContainer);
+        iconNode.setPosition(Vec3.ZERO);
+
+        const transform = iconNode.addComponent(UITransform);
+        transform.setContentSize(this.config.slotContentSize.clone());
+        transform.anchorPoint.set(0.5, 0.5);
+
+        const sprite = iconNode.addComponent(Sprite);
+        const outline = iconNode.addComponent(IconOutlineCopies);
+        outline.enabledOutline = false;
+        outline.outlineMaterial = this.cachedOutlineMaterial ?? this.config.outlineMaterial;
+
+        return {
+            entryId,
+            node: iconNode,
+            sprite,
+            outline,
+            slotIndex: -1,
+        };
+    }
+
+    private async applySprite(
+        visual: IconVisual,
+        entry: InventoryEntry,
+        cachedSpriteFrame: SpriteFrame | null,
+    ) {
+        const iconUuid = entry.iconUuid.trim();
+        if (!iconUuid) {
+            visual.node.active = false;
+            visual.sprite.spriteFrame = null;
+            return;
+        }
+
+        const spriteFrame = cachedSpriteFrame ?? await this.loadSpriteFrame(iconUuid);
+        if (!spriteFrame || !visual.node.isValid) {
+            return;
+        }
+
+        visual.node.active = true;
+        visual.sprite.trim = false;
+        visual.sprite.type = Sprite.Type.SIMPLE;
+        visual.sprite.sizeMode = Sprite.SizeMode.RAW;
+        visual.sprite.spriteFrame = spriteFrame;
+
+        const rawSize = spriteFrame.originalSize;
+        const fitScale = Math.min(
+            this.config.slotContentSize.width / Math.max(rawSize.width, 1),
+            this.config.slotContentSize.height / Math.max(rawSize.height, 1),
+        );
+        visual.node.setScale(fitScale, fitScale, 1);
+        visual.sprite.markForUpdateRenderData();
+        this.refreshOutline(visual);
+    }
+
+    private applyOutline(visual: IconVisual, entry: InventoryEntry) {
+        this.ensureOutlineMaterial();
+        visual.outline.outlineMaterial = this.cachedOutlineMaterial ?? visual.outline.outlineMaterial;
+        visual.outline.outlineColor = ItemDatabase.getOutlineColorByValue(entry.value);
+        visual.outline.enabledOutline = visual.node.active;
+        this.refreshOutline(visual);
+    }
+
+    private refreshOutline(visual: IconVisual) {
+        visual.outline.refreshOutline();
+    }
+
+    private ensureOutlineMaterial() {
+        if (this.cachedOutlineMaterial || this.defaultOutlineMaterialLoading) {
+            return;
+        }
+
+        const provided = this.config.onRequestOutlineMaterial?.();
+        if (provided) {
+            this.cachedOutlineMaterial = provided;
+            return;
+        }
+
+        this.defaultOutlineMaterialLoading = true;
+        assetManager.loadAny({ uuid: DEFAULT_OUTLINE_MATERIAL_UUID, type: Material }, (error, material) => {
+            this.defaultOutlineMaterialLoading = false;
+            if (error || !material) {
+                return;
+            }
+
+            this.cachedOutlineMaterial = material;
+            for (const visual of this.icons.values()) {
+                visual.outline.outlineMaterial = material;
+                this.refreshOutline(visual);
+            }
+        });
+    }
+
+    private loadSpriteFrame(iconUuid: string): Promise<SpriteFrame | null> {
+        const normalizedUuid = iconUuid.trim();
+        if (!normalizedUuid) {
+            return Promise.resolve(null);
+        }
+
+        return new Promise((resolve) => {
+            assetManager.loadAny({ uuid: normalizedUuid, type: SpriteFrame }, (error, spriteFrame) => {
+                if (error || !spriteFrame) {
+                    resolve(null);
+                    return;
+                }
+
+                resolve(spriteFrame);
+            });
+        });
+    }
+}

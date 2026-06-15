@@ -1,4 +1,4 @@
-import { _decorator, Color, Component, Material, Node, Sorting2D, Sprite, UITransform, Vec2, Vec3 } from 'cc';
+import { _decorator, Color, Component, Material, Node, Size, Sorting2D, Sprite, UITransform, Vec2, Vec3 } from 'cc';
 
 const { ccclass, property, requireComponent } = _decorator;
 
@@ -119,8 +119,8 @@ export class IconOutlineCopies extends Component {
         outlineRoot.setRotationFromEuler(this.node.eulerAngles.x, this.node.eulerAngles.y, this.node.eulerAngles.z);
         outlineRoot.setScale(this.node.scale.x, this.node.scale.y, this.node.scale.z);
 
-        const sourceSizeMode = this.sourceSprite.sizeMode;
         const sourceType = this.sourceSprite.type;
+        const sourceTrim = this.sourceSprite.trim;
         const outlineRadiusX = this.getScaleCompensatedOutlineWidth('x');
         const outlineRadiusY = this.getScaleCompensatedOutlineWidth('y');
         const diagonalRadiusX = outlineRadiusX * DIAGONAL_FACTOR;
@@ -139,21 +139,48 @@ export class IconOutlineCopies extends Component {
 
             sprite.node.active = true;
             sprite.node.layer = this.node.layer;
-            sprite.spriteFrame = spriteFrame;
-            sprite.type = sourceType;
-            sprite.sizeMode = sourceSizeMode;
+            this.applyOutlineSpriteSettings(sprite, transform, {
+                spriteFrame,
+                sourceType,
+                sourceTrim,
+                anchorPoint,
+                contentSize,
+            });
             sprite.color = new Color(255, 255, 255, 255);
             sprite.customMaterial = material;
-
-            if (transform) {
-                transform.contentSize = contentSize.clone();
-                transform.anchorPoint = new Vec2(anchorPoint.x, anchorPoint.y);
-            }
 
             const stepX = offset.x !== 0 ? (offset.y !== 0 ? diagonalRadiusX : outlineRadiusX) * offset.x : 0;
             const stepY = offset.y !== 0 ? (offset.x !== 0 ? diagonalRadiusY : outlineRadiusY) * offset.y : 0;
             sprite.node.setPosition(new Vec3(stepX, stepY, 0));
         }
+    }
+
+    private applyOutlineSpriteSettings(
+        sprite: Sprite,
+        transform: UITransform | null,
+        settings: {
+            spriteFrame: NonNullable<Sprite['spriteFrame']>;
+            sourceType: Sprite.Type;
+            sourceTrim: boolean;
+            anchorPoint: Vec2;
+            contentSize: Size;
+        },
+    ) {
+        // Копии всегда в CUSTOM: повторяем итоговый размер и trim исходника,
+        // иначе RAW/TRIMMED пересчитывают размер по-своему и расходятся с оригиналом.
+        sprite.trim = settings.sourceTrim;
+        sprite.type = settings.sourceType;
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        sprite.spriteFrame = settings.spriteFrame;
+
+        if (!transform) {
+            sprite.markForUpdateRenderData();
+            return;
+        }
+
+        transform.anchorPoint = new Vec2(settings.anchorPoint.x, settings.anchorPoint.y);
+        transform.setContentSize(settings.contentSize);
+        sprite.markForUpdateRenderData();
     }
 
     private getScaleCompensatedOutlineWidth(axis: 'x' | 'y') {

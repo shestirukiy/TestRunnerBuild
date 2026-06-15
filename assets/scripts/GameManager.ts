@@ -10,7 +10,6 @@ export type PlayerRuntimeTuning = {
     minJumpHeight: number;
     jumpHoldTime: number;
     Money: number;
-    lives: number;
 };
 
 @ccclass('GameManager')
