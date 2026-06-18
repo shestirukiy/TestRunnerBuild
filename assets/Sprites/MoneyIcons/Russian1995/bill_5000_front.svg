@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" width="480" height="240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#247648"/>
+      <stop offset="100%" stop-color="#3e9460"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="464" height="224" rx="18" fill="url(#bg)" stroke="#23232d" stroke-width="5"/>
+  <rect x="18" y="18" width="444" height="204" rx="14" fill="#429662" stroke="#145030" stroke-width="3" opacity="0.85"/>
+  <text x="32" y="72" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#103420">5000</text>
+  <text x="32" y="98" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#103420"> #</text>
+  <text x="448" y="208" text-anchor="end" font-family="Arial, sans-serif" font-size="14" fill="#103420">1995</text>
+  <circle cx="418" cy="56" r="28" fill="#dcf0e0" stroke="#23232d" stroke-width="3"/>
+  <!-- Millennium of Russia monument -->
+  <g transform="translate(250 130)">
+    <ellipse cx="0" cy="14" rx="34" ry="22" fill="#ebf7ed" stroke="#23232d" stroke-width="3"/>
+    <polygon points="0,-48 -8,-18 8,-18" fill="#145030" stroke="#23232d" stroke-width="2"/>
+    <rect x="-44" y="-62" width="88" height="14" rx="3" fill="#e6ebe8" stroke="#23232d" stroke-width="2"/>
+    <line x1="-30" y1="-62" x2="-30" y2="-48" stroke="#23232d" stroke-width="1"/>
+    <line x1="-15" y1="-62" x2="-15" y2="-48" stroke="#23232d" stroke-width="1"/>
+    <line x1="0" y1="-62" x2="0" y2="-48" stroke="#23232d" stroke-width="1"/>
+    <line x1="15" y1="-62" x2="15" y2="-48" stroke="#23232d" stroke-width="1"/>
+    <line x1="30" y1="-62" x2="30" y2="-48" stroke="#23232d" stroke-width="1"/>
+    <rect x="48" y="-20" width="28" height="34" rx="2" fill="#e6ebe8" stroke="#23232d" stroke-width="2"/>
+    <polygon points="62,-28 74,-20 50,-20" fill="#145030" stroke="#23232d" stroke-width="2"/>
+  </g>
+</svg>

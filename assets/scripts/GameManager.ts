@@ -1,4 +1,5 @@
 import { _decorator, Component, Node, Vec3, find } from 'cc';
+import { GameTime } from './GameTime';
 import { Player } from './Player';
 import { InventoryStore } from './InventoryStore';
 
@@ -21,12 +22,14 @@ export class GameManager extends Component {
     private playerNode: Node | null = null;
     private levelChunkTargets: Node[] = [];
     private readonly levelChunkNamePrefix = 'LevelChunk_';
+    private lastSyncedAnimationScale = 1;
 
     start() {
         this.refreshChunkTargets();
     }
 
     update(deltaTime: number) {
+        this.syncAnimationTimeScale();
         if (!GameManager.gameStarted || GameManager.isGamePaused) return;
 
         this.refreshChunkTargets();
@@ -37,7 +40,7 @@ export class GameManager extends Component {
         const scrollSpeed = player.speedX;
         if (scrollSpeed === 0) return;
 
-        const offset = -scrollSpeed * deltaTime;
+        const offset = -scrollSpeed * GameTime.delta(deltaTime);
         for (const target of this.levelChunkTargets) {
             if (!target || !target.isValid) continue;
             if (target === this.node) continue;
@@ -45,6 +48,16 @@ export class GameManager extends Component {
             const pos = target.position;
             target.setPosition(new Vec3(pos.x + offset, pos.y, pos.z));
         }
+    }
+
+    private syncAnimationTimeScale() {
+        const timeScale = GameTime.scale;
+        if (timeScale === 1 && this.lastSyncedAnimationScale === 1) {
+            return;
+        }
+
+        GameTime.syncAnimationsUnder(find('Canvas'));
+        this.lastSyncedAnimationScale = timeScale;
     }
 
     private getPlayerComponent() {
@@ -80,6 +93,7 @@ export class GameManager extends Component {
     public static resetGameState() {
         GameManager.gameStarted = false;
         GameManager.isGamePaused = true;
+        GameTime.reset();
         InventoryStore.clear();
     }
 }

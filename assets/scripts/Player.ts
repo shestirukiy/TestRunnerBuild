@@ -1,9 +1,11 @@
 import { _decorator, Component, Node, Vec3, input, Input, EventMouse, EventTouch, Animation, Collider2D, Contact2DType, IPhysics2DContact, CCFloat, CCInteger } from 'cc';
 import { GameManager } from './GameManager';
+import { GameTime } from './GameTime';
 import { GameOverUI } from './GameOverUI';
 import { ScoreManager } from './ScoreManager';
 import { WinUI } from './WinUI';
 import { TutorialController } from './TutorialController';
+import { SellBonusOverlay } from './SellBonusOverlay';
 const { ccclass, property } = _decorator;
 
 @ccclass('Player')
@@ -142,6 +144,7 @@ export class Player extends Component {
 
         if (this.isGameOver) return;
         if (this.blockJumpPressUntilRelease) return;
+        if (SellBonusOverlay.isActive) return;
         if (!GameManager.gameStarted) return;
         if (GameManager.isGamePaused) return;
         if (!this.canJump) return;
@@ -333,6 +336,8 @@ private winScreen() {
 
 update(deltaTime: number) {
     if (!GameManager.gameStarted || this.isGameOver || GameManager.isGamePaused) return;
+
+    deltaTime = GameTime.delta(deltaTime);
 
     const pos = this.node.position;
 

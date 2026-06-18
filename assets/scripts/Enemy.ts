@@ -1,5 +1,6 @@
 import { _decorator, Component, CCFloat, Vec3 } from 'cc';
 import { GameManager } from './GameManager';
+import { GameTime } from './GameTime';
 
 const { ccclass, property } = _decorator;
 
@@ -16,6 +17,6 @@ export class Enemy extends Component {
         if (!GameManager.gameStarted || GameManager.isGamePaused) return;
 
         const pos = this.node.position;
-        this.node.setPosition(new Vec3(pos.x - this.speedX * deltaTime, pos.y, pos.z));
+        this.node.setPosition(new Vec3(pos.x - this.speedX * GameTime.delta(deltaTime), pos.y, pos.z));
     }
 }

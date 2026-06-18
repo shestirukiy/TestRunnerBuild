@@ -1,4 +1,4 @@
-import { _decorator, Component, Collider2D, Contact2DType, Enum, IPhysics2DContact, Sprite, SpriteFrame, assetManager } from 'cc';
+import { _decorator, CCInteger, Component, Collider2D, Contact2DType, Enum, IPhysics2DContact, Node, Sprite, SpriteFrame, assetManager } from 'cc';
 import { ScoreManager } from './ScoreManager';
 import { InventoryStore } from './InventoryStore';
 import { InventoryPanel } from './inventory/InventoryPanel';
@@ -37,6 +37,16 @@ export class Coin extends Component {
     })
     public replaceWithRandom = false;
 
+    @property({
+        type: CCInteger,
+        displayName: 'Custom Money Amount',
+        tooltip: 'Сумма для money-предмета. Если 0, берётся price из базы по Item Id.',
+        visible: function (this: Coin) {
+            return this.collectibleKind === CollectibleKindOption.Money;
+        },
+    })
+    public customMoneyAmount = 0;
+
     private collected = false;
     private randomItemApplied = false;
     private sprite: Sprite | null = null;
@@ -67,10 +77,22 @@ export class Coin extends Component {
         void contact;
 
         if (this.collected) return;
-        if (otherCollider.node.name !== 'Player') return;
+        if (!this.isPlayerCollider(otherCollider)) return;
 
         this.collected = true;
         this.collectProduct();
+    }
+
+    private isPlayerCollider(otherCollider: Collider2D) {
+        let node: Node | null = otherCollider.node;
+        while (node) {
+            if (node.name === 'Player') {
+                return true;
+            }
+            node = node.parent;
+        }
+
+        return false;
     }
 
     onDestroy() {
@@ -78,6 +100,29 @@ export class Coin extends Component {
         if (collider) {
             collider.off(Contact2DType.BEGIN_CONTACT, this.onContact, this);
         }
+    }
+
+    public configureMoneyDrop(amount: number) {
+        this.collectibleKind = CollectibleKindOption.Money;
+        this.customMoneyAmount = Math.max(0, Math.floor(amount));
+        this.collected = false;
+        this.syncFromDatabase();
+    }
+
+    public getMoneyAmount() {
+        if (this.customMoneyAmount > 0) {
+            return this.customMoneyAmount;
+        }
+
+        return this.resolveItemRecord()?.price ?? 0;
+    }
+
+    private getMoneyPickupNode() {
+        if (this.node.parent?.name === 'Money') {
+            return this.node.parent;
+        }
+
+        return this.node;
     }
 
     public applyItemFromDatabase(itemId: string) {
@@ -134,18 +179,24 @@ export class Coin extends Component {
     }
 
     private collectProduct() {
-        const record = this.resolveItemRecord();
-        if (!record) {
-            this.node.destroy();
+        if (this.collectibleKind === CollectibleKindOption.Money) {
+            const amount = this.getMoneyAmount();
+            if (amount <= 0) {
+                this.node.destroy();
+                return;
+            }
+
+            if (ScoreManager.instance) {
+                ScoreManager.instance.collectCoin(this.getMoneyPickupNode(), amount);
+            } else {
+                this.getMoneyPickupNode().destroy();
+            }
             return;
         }
 
-        if (this.collectibleKind === CollectibleKindOption.Money) {
-            if (ScoreManager.instance) {
-                ScoreManager.instance.collectCoin(this.node, record.price);
-            } else {
-                this.node.destroy();
-            }
+        const record = this.resolveItemRecord();
+        if (!record) {
+            this.node.destroy();
             return;
         }
 

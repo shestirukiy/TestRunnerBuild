@@ -3,13 +3,16 @@ import {
     buildSlotSnapshot,
     cloneEntry,
     computeInventoryChange,
-    type CollectItemInput,
-    type InventoryChange,
-    type InventoryEntry,
-    type InventorySaleChange,
-    type InventorySaleResult,
-    type OverflowChange,
-    type SlotSnapshot,
+} from './InventoryTypes';
+import type {
+    CategorySalePlan,
+    CollectItemInput,
+    InventoryChange,
+    InventoryEntry,
+    InventorySaleChange,
+    InventorySaleResult,
+    OverflowChange,
+    SlotSnapshot,
 } from './InventoryTypes';
 import { SaleRules } from './SaleRules';
 
@@ -99,16 +102,34 @@ export class InventoryStore {
         };
     }
 
+    public static planCategorySale(category: ItemCategory): CategorySalePlan {
+        const soldEntries = inventoryEntries
+            .filter((entry) => entry.category === category)
+            .map((entry) => cloneEntry(entry));
+
+        const overlayGroups = SaleRules.planOverlayGroups(soldEntries);
+        const overlayEntryIds = new Set(overlayGroups.flatMap((group) => group.entryIds));
+        const regularEntryIds = soldEntries
+            .filter((entry) => !overlayEntryIds.has(entry.id))
+            .map((entry) => entry.id);
+        const basePrice = SaleRules.calcBasePrice(soldEntries);
+
+        return {
+            category,
+            soldEntries,
+            overlayGroups,
+            regularEntryIds,
+            basePrice,
+        };
+    }
+
     public static sellByCategory(category: ItemCategory): InventorySaleChange {
         return InventoryStore.sellByCategoryWithChange(category).change;
     }
 
     public static sellByCategoryWithChange(category: ItemCategory): InventorySaleResult {
-        const soldEntries = inventoryEntries
-            .filter((entry) => entry.category === category)
-            .map((entry) => cloneEntry(entry));
-
-        if (soldEntries.length === 0) {
+        const plan = InventoryStore.planCategorySale(category);
+        if (plan.soldEntries.length === 0) {
             return {
                 change: {
                     category,
@@ -123,11 +144,9 @@ export class InventoryStore {
             };
         }
 
-        const bonuses = SaleRules.evaluateBonuses(soldEntries);
-        const { basePrice, bonusPrice, totalPrice } = SaleRules.calculatePrices(soldEntries, bonuses);
-        const removedEntryIds = soldEntries.map((entry) => entry.id);
+        const removedEntryIds = plan.soldEntries.map((entry) => entry.id);
 
-        for (const soldEntry of soldEntries) {
+        for (const soldEntry of plan.soldEntries) {
             const index = inventoryEntries.findIndex((entry) => entry.id === soldEntry.id);
             if (index >= 0) {
                 inventoryEntries.splice(index, 1);
@@ -139,13 +158,13 @@ export class InventoryStore {
         return {
             change: {
                 category,
-                soldEntries,
+                soldEntries: plan.soldEntries,
                 removedEntryIds,
-                bonuses,
-                basePrice,
-                bonusPrice,
-                totalPrice,
-                totalCount: soldEntries.reduce((sum, entry) => sum + entry.count, 0),
+                bonuses: [],
+                basePrice: plan.basePrice,
+                bonusPrice: 0,
+                totalPrice: plan.basePrice,
+                totalCount: plan.soldEntries.reduce((sum, entry) => sum + entry.count, 0),
             },
         };
     }

@@ -1,5 +1,6 @@
 import { _decorator, CCFloat, Component, Enum, find, Node, Vec3 } from 'cc';
 import { GameManager } from './GameManager';
+import { GameTime } from './GameTime';
 import { Player } from './Player';
 
 const { ccclass, property } = _decorator;
@@ -55,7 +56,7 @@ export class PoliceChaser extends Component {
         const totalSpeed = baseFollowSpeed + catchUpSpeed;
         if (totalSpeed <= 0) return;
 
-        this.moveTowardsPlayer(player, totalSpeed * deltaTime);
+        this.moveTowardsPlayer(player, totalSpeed * GameTime.delta(deltaTime));
     }
 
     private getPlayer() {

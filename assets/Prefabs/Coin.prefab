@@ -85,8 +85,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 128,
-      "height": 128
+      "width": 395.5,
+      "height": 395.5
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -127,7 +127,7 @@
     },
     "_type": 0,
     "_fillType": 0,
-    "_sizeMode": 2,
+    "_sizeMode": 0,
     "_fillCenter": {
       "__type__": "cc.Vec2",
       "x": 0,
@@ -189,6 +189,7 @@
     "collectibleKind": 0,
     "itemId": 1,
     "replaceWithRandom": false,
+    "customMoneyAmount": 0,
     "_id": ""
   },
   {

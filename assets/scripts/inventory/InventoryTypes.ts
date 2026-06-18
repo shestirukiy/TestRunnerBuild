@@ -42,6 +42,23 @@ export type SaleBonus = {
     bonusAmount: number;
 };
 
+export type OverlaySellGroup = {
+    itemId: string;
+    entries: InventoryEntry[];
+    entryIds: string[];
+    groupSize: number;
+    groupBase: number;
+    bonusAmount: number;
+};
+
+export type CategorySalePlan = {
+    category: ItemCategory;
+    soldEntries: InventoryEntry[];
+    overlayGroups: OverlaySellGroup[];
+    regularEntryIds: string[];
+    basePrice: number;
+};
+
 export type InventorySaleChange = {
     category: ItemCategory;
     soldEntries: InventoryEntry[];

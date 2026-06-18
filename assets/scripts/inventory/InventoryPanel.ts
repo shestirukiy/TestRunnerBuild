@@ -178,6 +178,14 @@ export class InventoryPanel extends Component implements InventoryAnimatorHost {
         this.animator?.playSale(change, targetWorldPosition, onComplete);
     }
 
+    public getIconNode(entryId: string) {
+        return this.iconView?.getIconNode(entryId) ?? null;
+    }
+
+    public removeIconByEntryId(entryId: string) {
+        this.iconView?.removeIcon(entryId);
+    }
+
     public getSettings() {
         return this.animatorSettings;
     }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" width="480" height="240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3a849c"/>
+      <stop offset="100%" stop-color="#58a8bc"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="464" height="224" rx="18" fill="url(#bg)" stroke="#23232d" stroke-width="5"/>
+  <rect x="18" y="18" width="444" height="204" rx="14" fill="#58a0b4" stroke="#1c5870" stroke-width="3" opacity="0.85"/>
+  <text x="32" y="72" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#123040">1000</text>
+  <text x="32" y="98" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#123040"> #</text>
+  <text x="448" y="208" text-anchor="end" font-family="Arial, sans-serif" font-size="14" fill="#123040">1995</text>
+  <circle cx="418" cy="56" r="28" fill="#d8eef2" stroke="#23232d" stroke-width="3"/>
+  <!-- Two Brothers rocks -->
+  <g transform="translate(250 130)">
+    <rect x="-60" y="18" width="120" height="12" rx="4" fill="#1c5870" stroke="#23232d" stroke-width="2"/>
+    <polygon points="-34,20 -16,-22 2,20" fill="#eef6f8" stroke="#23232d" stroke-width="3"/>
+    <polygon points="18,20 36,-14 54,20" fill="#eef6f8" stroke="#23232d" stroke-width="3"/>
+    <path d="M-80 30 Q0 8 80 30" fill="none" stroke="#1c5870" stroke-width="4" opacity="0.6"/>
+  </g>
+</svg>
