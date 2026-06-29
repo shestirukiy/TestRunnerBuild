@@ -9,12 +9,18 @@ import {
     IPhysics2DContact,
     Label,
     Node,
+    Prefab,
     SpriteFrame,
+    Vec3,
 } from 'cc';
 import { GameManager, JUMP_UPGRADE_MAX } from './GameManager';
 import { ByeOverlay } from './ByeOverlay';
+import { LevelGenerator } from './LevelGenerator';
+import { PoliceChaser } from './PoliceChaser';
 
 const { ccclass, property } = _decorator;
+
+const WATERMELON_GROUP = { name: 'Арбуз', id: 'watermelon', displayOrder: 1 };
 
 export enum SellerProductOption {
     Watermelons,
@@ -22,7 +28,7 @@ export enum SellerProductOption {
     Bags,
 }
 
-export type SellerOfferKind = 'jump' | 'inventory';
+export type SellerOfferKind = 'jump' | 'inventory' | 'watermelon';
 
 export const SELLER_PRODUCT_LABELS: Record<SellerProductOption, string> = {
     [SellerProductOption.Watermelons]: 'Арбузы',
@@ -35,6 +41,10 @@ export function resolveSellerOffer(product: SellerProductOption): SellerOfferKin
         return 'inventory';
     }
 
+    if (product === SellerProductOption.Watermelons) {
+        return 'watermelon';
+    }
+
     return 'jump';
 }
 
@@ -43,7 +53,7 @@ export class Seller extends Component {
     @property({
         type: Enum(SellerProductOption),
         displayName: 'Accepted Category',
-        tooltip: 'Тип товара продавца: арбузы и семечки — прыжок, сумки — инвентарь',
+        tooltip: 'Тип товара продавца: арбузы — препятствие на дороге, семечки — прыжок, сумки — инвентарь',
     })
     acceptedCategory = SellerProductOption.Watermelons;
 
@@ -110,6 +120,36 @@ export class Seller extends Component {
     })
     productIconFlyArcHeight = 150;
 
+    @property({
+        type: CCFloat,
+        displayName: 'Product Icon Width',
+        tooltip: 'Ширина летящей иконки товара в пикселях UI',
+    })
+    productIconWidth = 148;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Product Icon Height',
+        tooltip: 'Высота летящей иконки товара в пикселях UI',
+    })
+    productIconHeight = 166;
+
+    @property({
+        type: Prefab,
+        group: WATERMELON_GROUP,
+        displayName: 'Obstacle Prefab',
+        tooltip: 'Префаб ObstacleWatermelon, который остаётся на дороге после покупки',
+    })
+    watermelonObstaclePrefab: Prefab | null = null;
+
+    @property({
+        type: CCFloat,
+        group: WATERMELON_GROUP,
+        displayName: 'Obstacle Lifetime',
+        tooltip: 'Сколько секунд арбуз остаётся на дороге, после чего исчезает',
+    })
+    watermelonLifetime = 18;
+
     private triggerCollider: Collider2D | null = null;
     private interacting = false;
     private buyFeedbackDisplayedTotal = 0;
@@ -175,6 +215,35 @@ export class Seller extends Component {
         return Math.max(0, this.productIconFlyArcHeight);
     }
 
+    public getProductIconSize() {
+        return {
+            width: Math.max(1, this.productIconWidth),
+            height: Math.max(1, this.productIconHeight),
+        };
+    }
+
+    public spawnPurchasedWatermelonObstacle(spawnWorldPosition: Vec3) {
+        if (this.getOfferKind() !== 'watermelon') {
+            return;
+        }
+
+        if (!this.watermelonObstaclePrefab) {
+            console.warn('[Seller] Watermelon Obstacle Prefab is not assigned.');
+            return;
+        }
+
+        const obstacle = LevelGenerator.getInstance()?.spawnInGameplayChunk(
+            this.watermelonObstaclePrefab,
+            spawnWorldPosition,
+            'ObstacleWatermelon',
+        );
+        if (!obstacle) {
+            return;
+        }
+
+        this.bindWatermelonObstacle(obstacle);
+    }
+
     public beginBuyFeedbackSession() {
         this.buyFeedbackSessionActive = true;
         this.buyFeedbackDisplayedTotal = 0;
@@ -202,6 +271,12 @@ export class Seller extends Component {
         }
 
         const offer = this.getOfferKind();
+        if (offer === 'watermelon') {
+            const price = manager.getWatermelonPrice();
+            this.buyAmountLabel.string = manager.canBuyWatermelon() ? `${price}₽` : '';
+            return;
+        }
+
         const hasNextUpgrade = offer === 'jump'
             ? GameManager.getJumpUpgradeLevel() < JUMP_UPGRADE_MAX
             : GameManager.getInventoryUpgradeLevel() < manager.maxInventoryUpgradeLevel;
@@ -378,5 +453,29 @@ export class Seller extends Component {
         }
 
         this.hideBuyFeedback();
+    }
+
+    private bindWatermelonObstacle(obstacle: Node) {
+        const collider = obstacle.getComponent(Collider2D);
+        if (!collider) {
+            return;
+        }
+
+        const onContact = (_selfCollider: Collider2D, otherCollider: Collider2D) => {
+            PoliceChaser.applyWatermelonPenaltyTo(otherCollider.node);
+        };
+
+        collider.on(Contact2DType.BEGIN_CONTACT, onContact, this);
+
+        if (this.watermelonLifetime <= 0) {
+            return;
+        }
+
+        this.scheduleOnce(() => {
+            collider.off(Contact2DType.BEGIN_CONTACT, onContact, this);
+            if (obstacle.isValid) {
+                obstacle.destroy();
+            }
+        }, this.watermelonLifetime);
     }
 }

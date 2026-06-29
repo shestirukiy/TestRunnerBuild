@@ -241,6 +241,9 @@ export class SellBonusOverlay extends Component {
 
         const panel = InventoryPanel.getInstance();
         let overlayCloneSets: Array<{ group: OverlaySellGroup; icons: Node[] }> = [];
+        let committedPayout = 0;
+        const payoutGranted = { value: false };
+        let payoutVisualStarted = false;
 
         try {
             overlayCloneSets = await Promise.all(plan.overlayGroups.map(async (group) => ({
@@ -256,6 +259,17 @@ export class SellBonusOverlay extends Component {
             const change = saleResult.change;
             const sourceNode = huckster.getPayoutSourceNode();
             const overlayEntryIds = new Set(plan.overlayGroups.flatMap((group) => group.entryIds));
+            committedPayout = change.basePrice;
+            this.grantSalePayout(committedPayout, payoutGranted);
+
+            const playPayoutVisualOnce = () => {
+                if (payoutVisualStarted || committedPayout <= 0) {
+                    return;
+                }
+
+                payoutVisualStarted = true;
+                void this.playSalePayoutVisualAsync(sourceNode, committedPayout);
+            };
 
             const regularChange = this.buildPartialSaleChange(change, plan.regularEntryIds);
             const hasRegularSale = regularChange.removedEntryIds.length > 0;
@@ -291,6 +305,8 @@ export class SellBonusOverlay extends Component {
                 if (!this.isSaleSessionActive(sessionId)) {
                     return;
                 }
+
+                playPayoutVisualOnce();
 
                 if (!hasBonusSale) {
                     this.purgeSoldInventoryIcons(panel, change.removedEntryIds);
@@ -332,9 +348,7 @@ export class SellBonusOverlay extends Component {
 
             await panel?.syncFromStoreAsync();
 
-            if (change.basePrice > 0) {
-                await this.playSalePayoutAsync(sourceNode, change.basePrice, huckster);
-            }
+            playPayoutVisualOnce();
 
             if (!this.isSaleSessionActive(sessionId)) {
                 return;
@@ -351,12 +365,28 @@ export class SellBonusOverlay extends Component {
             this.cancelTimeScaleTween();
             GameTime.reset();
         } finally {
+            this.grantSalePayout(committedPayout, payoutGranted);
             this.restoreSlowMoForSession(sessionId);
 
             if (sessionId === this.saleSessionId) {
                 this.endSaleSession(huckster);
             }
         }
+    }
+
+    private grantSalePayout(amount: number, granted: { value: boolean }) {
+        if (granted.value || amount <= 0) {
+            return;
+        }
+
+        const scoreManager = ScoreManager.instance;
+        if (!scoreManager) {
+            console.warn('[SellBonusOverlay] ScoreManager not found, sale payout skipped.');
+            return;
+        }
+
+        scoreManager.addScore(amount);
+        granted.value = true;
     }
 
     private isSaleSessionActive(sessionId: number) {
@@ -907,7 +937,17 @@ export class SellBonusOverlay extends Component {
         };
     }
 
+    private playSalePayoutVisualAsync(sourceNode: Node, amount: number) {
+        const scoreManager = ScoreManager.instance;
+        if (!scoreManager) {
+            return Promise.resolve();
+        }
+
+        return scoreManager.playSalePayoutVisualFromAsync(sourceNode, amount);
+    }
+
     private playSalePayoutAsync(sourceNode: Node, amount: number, huckster: Huckster) {
+        void huckster;
         const scoreManager = ScoreManager.instance;
         if (!scoreManager) {
             return Promise.resolve();

@@ -23,7 +23,8 @@ import { SELLER_PRODUCT_LABELS, type Seller, type SellerOfferKind } from './Sell
 const { ccclass, property } = _decorator;
 
 const OVERLAY_UI_GROUP = { name: 'Overlay UI', id: 'overlayUi', displayOrder: 0 };
-const BUY_SLOW_MO_GROUP = { name: 'Слоумо', id: 'buySlowMo', displayOrder: 1 };
+const SELLER_PRESENTATION_GROUP = { name: 'Seller Presentation', id: 'sellerPresentation', displayOrder: 1 };
+const BUY_SLOW_MO_GROUP = { name: 'Слоумо', id: 'buySlowMo', displayOrder: 2 };
 
 @ccclass('ByeOverlay')
 export class ByeOverlay extends Component {
@@ -65,6 +66,54 @@ export class ByeOverlay extends Component {
 
     @property({ type: Node, group: OVERLAY_UI_GROUP, displayName: 'Tap Blocker' })
     tapBlocker: Node | null = null;
+
+    @property({
+        type: Node,
+        group: SELLER_PRESENTATION_GROUP,
+        displayName: 'Watermelon Seller Character',
+        tooltip: 'Персонаж продавца арбузов в оверлее',
+    })
+    watermelonSellerCharacter: Node | null = null;
+
+    @property({
+        type: Node,
+        group: SELLER_PRESENTATION_GROUP,
+        displayName: 'Seed Seller Character',
+        tooltip: 'Персонаж продавца семечек в оверлее',
+    })
+    seedSellerCharacter: Node | null = null;
+
+    @property({
+        type: Node,
+        group: SELLER_PRESENTATION_GROUP,
+        displayName: 'Bag Seller Character',
+        tooltip: 'Персонаж продавца сумок в оверлее',
+    })
+    bagSellerCharacter: Node | null = null;
+
+    @property({
+        type: Node,
+        group: SELLER_PRESENTATION_GROUP,
+        displayName: 'Watermelon Product Icon',
+        tooltip: 'Иконка товара для продавца арбузов',
+    })
+    watermelonProductIcon: Node | null = null;
+
+    @property({
+        type: Node,
+        group: SELLER_PRESENTATION_GROUP,
+        displayName: 'Seed Product Icon',
+        tooltip: 'Иконка товара для продавца семечек',
+    })
+    seedProductIcon: Node | null = null;
+
+    @property({
+        type: Node,
+        group: SELLER_PRESENTATION_GROUP,
+        displayName: 'Bag Product Icon',
+        tooltip: 'Иконка товара для продавца сумок',
+    })
+    bagProductIcon: Node | null = null;
 
     @property({
         type: CCFloat,
@@ -115,6 +164,7 @@ export class ByeOverlay extends Component {
         this.activeSeller?.endBuyFeedbackSession();
         this.activeSeller = null;
         this.purchasing = false;
+        this.resetSellerPresentation();
         this.node.active = false;
         ByeOverlay.isActive = false;
     }
@@ -123,6 +173,7 @@ export class ByeOverlay extends Component {
         ByeOverlay.instance = this;
         this.node.active = false;
         this.resolveReferences();
+        this.resetSellerPresentation();
         this.bindBuyButton();
     }
 
@@ -167,6 +218,7 @@ export class ByeOverlay extends Component {
         GameManager.getPlayer()?.clearSpeedPenaltyState();
         this.resolveReferences();
         this.syncOverlayPresentation();
+        this.applySellerPresentation(seller.getOfferKind());
         this.showOverlayUi();
         this.node.setPosition(0, 0, 0);
         this.node.active = true;
@@ -191,6 +243,8 @@ export class ByeOverlay extends Component {
                 return;
             }
 
+            this.resetSellerPresentation();
+
             try {
                 await this.easeTimeScaleUnscaled(1, this.slowMoEaseOut);
             } catch (error) {
@@ -203,6 +257,7 @@ export class ByeOverlay extends Component {
             this.closeResolve = null;
             this.activeSeller?.endBuyFeedbackSession();
             this.activeSeller = null;
+            this.resetSellerPresentation();
             this.node.active = false;
             ByeOverlay.isActive = false;
         }
@@ -235,9 +290,11 @@ export class ByeOverlay extends Component {
         this.hideOverlayUi();
 
         try {
-            const purchased = offer === 'jump'
-                ? manager.tryBuyJumpUpgrade()
-                : manager.tryBuyInventoryUpgrade();
+            const purchased = offer === 'watermelon'
+                ? manager.tryBuyWatermelon()
+                : offer === 'jump'
+                    ? manager.tryBuyJumpUpgrade()
+                    : manager.tryBuyInventoryUpgrade();
 
             if (!purchased) {
                 this.showOverlayUi();
@@ -249,6 +306,14 @@ export class ByeOverlay extends Component {
 
             if (!this.isBuySessionActive(sessionId)) {
                 return;
+            }
+
+            if (offer === 'watermelon') {
+                const player = GameManager.getPlayer();
+                const spawnPosition = player?.isValid
+                    ? player.node.getWorldPosition(new Vec3())
+                    : seller.node.getWorldPosition(new Vec3());
+                seller.spawnPurchasedWatermelonObstacle(spawnPosition);
             }
 
             this.finishClose();
@@ -312,14 +377,21 @@ export class ByeOverlay extends Component {
     private async flyProductIconToPlayer(seller: Seller, sessionId: number) {
         const spriteFrame = seller.getProductIcon();
         const player = GameManager.getPlayer();
-        const sourceNode = seller.getPayoutSourceNode();
+        const overlayIconNode = this.getProductIconNode(seller.getOfferKind());
+        const sourceNode = overlayIconNode?.isValid
+            ? overlayIconNode
+            : seller.getPayoutSourceNode();
 
         if (!spriteFrame || !player?.isValid || !sourceNode?.isValid) {
             return;
         }
 
+        if (overlayIconNode?.isValid) {
+            overlayIconNode.active = false;
+        }
+
         const layer = this.resolveIconFlyLayer();
-        const iconNode = this.createProductIconNode(spriteFrame, layer, sourceNode);
+        const iconNode = this.createProductIconNode(spriteFrame, layer, sourceNode, seller);
         this.flyingProductIcon = iconNode;
 
         const legDuration = seller.getProductIconFlyDuration();
@@ -383,23 +455,16 @@ export class ByeOverlay extends Component {
         return pos;
     }
 
-    private createProductIconNode(spriteFrame: SpriteFrame, layer: Node, sourceNode: Node) {
+    private createProductIconNode(spriteFrame: SpriteFrame, layer: Node, sourceNode: Node, seller: Seller) {
         const iconNode = new Node('PurchaseProductIcon');
         iconNode.setParent(layer);
 
         const sprite = iconNode.addComponent(Sprite);
         sprite.spriteFrame = spriteFrame;
 
-        const sourceTransform = sourceNode.getComponent(UITransform)
-            ?? sourceNode.getComponentInChildren(UITransform);
         const iconTransform = iconNode.getComponent(UITransform) ?? iconNode.addComponent(UITransform);
-
-        if (sourceTransform) {
-            const size = sourceTransform.contentSize;
-            iconTransform.setContentSize(size.width * 0.35, size.height * 0.35);
-        } else {
-            iconTransform.setContentSize(64, 64);
-        }
+        const iconSize = seller.getProductIconSize();
+        iconTransform.setContentSize(iconSize.width, iconSize.height);
 
         iconNode.setWorldPosition(sourceNode.getWorldPosition(new Vec3()));
         iconNode.layer = layer.layer;
@@ -419,6 +484,8 @@ export class ByeOverlay extends Component {
     }
 
     private hideOverlayUi() {
+        this.resetSellerPresentation();
+
         for (const child of this.node.children) {
             child.active = false;
         }
@@ -427,6 +494,10 @@ export class ByeOverlay extends Component {
     private showOverlayUi() {
         for (const child of this.node.children) {
             child.active = true;
+        }
+
+        if (this.activeSeller?.isValid) {
+            this.applySellerPresentation(this.activeSeller.getOfferKind());
         }
     }
 
@@ -448,6 +519,8 @@ export class ByeOverlay extends Component {
             return;
         }
 
+        this.resetSellerPresentation();
+
         const resolve = this.closeResolve;
         this.closeResolve = null;
         resolve();
@@ -460,7 +533,9 @@ export class ByeOverlay extends Component {
         const price = manager ? this.getOfferPrice(manager, offer) : 0;
         const level = offer === 'jump'
             ? GameManager.getJumpUpgradeLevel()
-            : GameManager.getInventoryUpgradeLevel();
+            : offer === 'inventory'
+                ? GameManager.getInventoryUpgradeLevel()
+                : GameManager.getWatermelonPurchaseLevel();
 
         if (this.titleLabel) {
             this.titleLabel.string = productLabel;
@@ -471,8 +546,12 @@ export class ByeOverlay extends Component {
         }
 
         if (this.statusLabel) {
-            const offerTitle = offer === 'jump' ? 'Прыжок' : 'Инвентарь';
-            this.statusLabel.string = `${offerTitle}: ур. ${level} → ${level + 1}`;
+            if (offer === 'watermelon') {
+                this.statusLabel.string = `Арбуз: ${level} → ${level + 1}`;
+            } else {
+                const offerTitle = offer === 'jump' ? 'Прыжок' : 'Инвентарь';
+                this.statusLabel.string = `${offerTitle}: ур. ${level} → ${level + 1}`;
+            }
         }
 
         this.setBuyButtonEnabled(!this.purchasing);
@@ -483,6 +562,10 @@ export class ByeOverlay extends Component {
     }
 
     private getOfferPrice(manager: GameManager, offer: SellerOfferKind) {
+        if (offer === 'watermelon') {
+            return manager.getWatermelonPrice();
+        }
+
         return offer === 'jump'
             ? manager.getNextJumpUpgradePrice()
             : manager.getNextInventoryUpgradePrice();
@@ -532,7 +615,99 @@ export class ByeOverlay extends Component {
             this.tapBlocker = this.node.getChildByName('TapBlocker') ?? this.node;
         }
 
+        if (!this.watermelonSellerCharacter) {
+            this.watermelonSellerCharacter = this.node.getChildByName('WatermelonSellerChar');
+        }
+
+        if (!this.seedSellerCharacter) {
+            this.seedSellerCharacter = this.node.getChildByName('SeedSellerChar');
+        }
+
+        if (!this.bagSellerCharacter) {
+            this.bagSellerCharacter = this.node.getChildByName('BagSellerChar');
+        }
+
+        if (!this.watermelonProductIcon) {
+            this.watermelonProductIcon = this.node.getChildByName('WatermelonProductIcon');
+        }
+
+        if (!this.seedProductIcon) {
+            this.seedProductIcon = this.node.getChildByName('SeedProductIcon');
+        }
+
+        if (!this.bagProductIcon) {
+            this.bagProductIcon = this.node.getChildByName('BagProductIcon');
+        }
+
         this.bindBuyButton();
+    }
+
+    private getSellerPresentationEntries() {
+        return [
+            {
+                offer: 'watermelon' as SellerOfferKind,
+                character: this.watermelonSellerCharacter,
+                icon: this.watermelonProductIcon,
+            },
+            {
+                offer: 'jump' as SellerOfferKind,
+                character: this.seedSellerCharacter,
+                icon: this.seedProductIcon,
+            },
+            {
+                offer: 'inventory' as SellerOfferKind,
+                character: this.bagSellerCharacter,
+                icon: this.bagProductIcon,
+            },
+        ];
+    }
+
+    private getSellerPresentationNodes() {
+        const nodes: Node[] = [];
+
+        for (const entry of this.getSellerPresentationEntries()) {
+            if (entry.character?.isValid) {
+                nodes.push(entry.character);
+            }
+
+            if (entry.icon?.isValid) {
+                nodes.push(entry.icon);
+            }
+        }
+
+        return nodes;
+    }
+
+    private getProductIconNode(offer: SellerOfferKind) {
+        if (offer === 'watermelon') {
+            return this.watermelonProductIcon;
+        }
+
+        if (offer === 'jump') {
+            return this.seedProductIcon;
+        }
+
+        return this.bagProductIcon;
+    }
+
+    private resetSellerPresentation() {
+        for (const node of this.getSellerPresentationNodes()) {
+            node.active = false;
+        }
+    }
+
+    private applySellerPresentation(offer: SellerOfferKind) {
+        for (const entry of this.getSellerPresentationEntries()) {
+            const isActive = entry.offer === offer;
+
+            if (entry.character?.isValid) {
+                entry.character.active = isActive;
+            }
+
+            if (entry.icon?.isValid) {
+                entry.icon.active = isActive;
+            }
+        }
     }
 
     private syncOverlayPresentation() {

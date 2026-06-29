@@ -1,4 +1,5 @@
-import { _decorator, CCFloat, Component, Enum, find, Node, Vec3 } from 'cc';
+import { _decorator, CCFloat, Component, find, Node, tween, Tween, Vec3 } from 'cc';
+import { Enemy } from './Enemy';
 import { GameManager } from './GameManager';
 import { GameTime } from './GameTime';
 import { Player } from './Player';
@@ -7,9 +8,10 @@ import { SellBonusOverlay } from './SellBonusOverlay';
 
 const { ccclass, property } = _decorator;
 
-export enum PoliceChaserMovementMode {
-    CatchUpOnly,
-    FollowPlayerSpeed,
+enum WatermelonPenaltyPhase {
+    None,
+    Repelling,
+    Resetting,
 }
 
 @ccclass('PoliceChaser')
@@ -22,18 +24,11 @@ export class PoliceChaser extends Component {
     playerNode: Node | null = null;
 
     @property({
-        type: Enum(PoliceChaserMovementMode),
-        displayName: 'Movement Mode',
-        tooltip: 'Catch Up Only: коп приближается только при замедлении игрока. Follow Player Speed: коп всегда бежит со скоростью игрока.',
-    })
-    movementMode = PoliceChaserMovementMode.FollowPlayerSpeed;
-
-    @property({
         type: CCFloat,
-        displayName: 'Catch Up Multiplier',
-        tooltip: '1 = коп приближается ровно на разницу между нормальной и текущей скоростью игрока.',
+        displayName: 'Speed Advantage',
+        tooltip: 'Скорость бега копа на дороге = нормальная скорость игрока × это значение. К миру применяется разница с текущим скроллом игрока, поэтому при полной скорости нагоняет лишь на (advantage − 1).',
     })
-    catchUpMultiplier = 1;
+    speedAdvantage = 1.1;
 
     @property({
         type: CCFloat,
@@ -42,7 +37,84 @@ export class PoliceChaser extends Component {
     })
     minDistanceToPlayer = 120;
 
+    @property({
+        type: CCFloat,
+        displayName: 'Chase Reset Distance',
+        tooltip: 'Дистанция до игрока после арбуза (как в начале игры). 0 = запомнить автоматически при старте.',
+    })
+    chaseResetDistance = 0;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Off Screen Margin',
+        tooltip: 'Насколько левее игрока коп считается «за экраном» перед твином на стартовую дистанцию.',
+    })
+    offScreenMargin = 800;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Reset Tween Duration',
+        tooltip: 'Сколько секунд коп возвращается на стартовую дистанцию после ухода за экран.',
+    })
+    resetTweenDuration = 0.4;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Max Repel Duration',
+        tooltip: 'Страховка: если коп не ушёл за экран за это время, всё равно запустить возврат.',
+    })
+    maxRepelDuration = 4;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Watermelon Slow Multiplier',
+        tooltip: 'Во сколько раз снижается скорость, пока коп отбрасывается за экран.',
+    })
+    watermelonSlowMultiplier = 0.45;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Watermelon Invulnerability',
+        tooltip: 'Пауза после полного цикла арбуза, перед повторным срабатыванием.',
+    })
+    watermelonInvulnerabilityDuration = 0.35;
+
     private player: Player | null = null;
+    private movementSpeedMultiplier = 1;
+    private penaltyPhase = WatermelonPenaltyPhase.None;
+    private repelVersion = 0;
+    private invulnerabilityVersion = 0;
+    private isWatermelonInvulnerable = false;
+    private resetTween: Tween<Node> | null = null;
+    private hasCapturedChaseResetDistance = false;
+
+    public static applyWatermelonPenaltyTo(contactNode: Node | null) {
+        let current: Node | null = contactNode;
+        while (current) {
+            const chaser = current.getComponent(PoliceChaser);
+            if (chaser) {
+                chaser.triggerWatermelonPenalty();
+                return;
+            }
+
+            if (current.name === 'PoliceEnemy') {
+                current.getComponent(Enemy)?.triggerWatermelonPenalty();
+                return;
+            }
+
+            current = current.parent;
+        }
+    }
+
+    start() {
+        this.scheduleOnce(() => {
+            this.ensureChaseResetDistance();
+        }, 0);
+    }
+
+    onDestroy() {
+        this.stopResetTween();
+    }
 
     update(deltaTime: number) {
         if (!GameManager.gameStarted || GameManager.isGamePaused) return;
@@ -51,15 +123,136 @@ export class PoliceChaser extends Component {
         const player = this.getPlayer();
         if (!player) return;
 
-        const normalPlayerSpeed = player.getNormalSpeedX();
-        const baseFollowSpeed = this.movementMode === PoliceChaserMovementMode.FollowPlayerSpeed
-            ? player.speedX
-            : 0;
-        const catchUpSpeed = Math.max(0, normalPlayerSpeed - player.speedX) * Math.max(0, this.catchUpMultiplier);
-        const totalSpeed = baseFollowSpeed + catchUpSpeed;
-        if (totalSpeed <= 0) return;
+        if (this.penaltyPhase === WatermelonPenaltyPhase.Resetting) {
+            return;
+        }
 
-        this.moveTowardsPlayer(player, totalSpeed * GameTime.delta(deltaTime));
+        const normalSpeed = player.getNormalSpeedX();
+        const copRunSpeed = normalSpeed * this.speedAdvantage * this.movementSpeedMultiplier;
+        const netApproachSpeed = copRunSpeed - player.speedX;
+        if (netApproachSpeed !== 0) {
+            this.applyHorizontalDelta(player, netApproachSpeed * GameTime.delta(deltaTime));
+        }
+
+        if (this.penaltyPhase === WatermelonPenaltyPhase.Repelling && this.isOffScreen(player)) {
+            this.beginResetTween(player);
+        }
+    }
+
+    public triggerWatermelonPenalty() {
+        if (this.isWatermelonInvulnerable || this.penaltyPhase !== WatermelonPenaltyPhase.None) {
+            return false;
+        }
+
+        const player = this.getPlayer();
+        if (!player) {
+            return false;
+        }
+
+        if (!this.ensureChaseResetDistance()) {
+            return false;
+        }
+
+        this.isWatermelonInvulnerable = true;
+        this.stopResetTween();
+        this.movementSpeedMultiplier = Math.max(0, Math.min(1, this.watermelonSlowMultiplier));
+
+        if (this.isOffScreen(player) || this.getChaseDistance(player) >= this.chaseResetDistance) {
+            this.beginResetTween(player);
+        } else {
+            this.beginRepelling();
+        }
+
+        return true;
+    }
+
+    private beginRepelling() {
+        this.penaltyPhase = WatermelonPenaltyPhase.Repelling;
+        const version = ++this.repelVersion;
+
+        this.scheduleOnce(() => {
+            if (this.penaltyPhase !== WatermelonPenaltyPhase.Repelling || this.repelVersion !== version) {
+                return;
+            }
+
+            const player = this.getPlayer();
+            if (!player) {
+                this.finishWatermelonPenalty();
+                return;
+            }
+
+            this.beginResetTween(player);
+        }, Math.max(0, this.maxRepelDuration));
+    }
+
+    private beginResetTween(player: Player) {
+        this.repelVersion++;
+        this.penaltyPhase = WatermelonPenaltyPhase.Resetting;
+        this.movementSpeedMultiplier = 1;
+        this.stopResetTween();
+
+        const currentWorldPosition = this.node.getWorldPosition(new Vec3());
+        const targetWorldPosition = new Vec3(
+            player.node.getWorldPosition(new Vec3()).x - this.chaseResetDistance,
+            currentWorldPosition.y,
+            currentWorldPosition.z,
+        );
+
+        this.resetTween = tween(this.node)
+            .to(Math.max(0.05, this.resetTweenDuration), { worldPosition: targetWorldPosition }, { easing: 'quadOut' })
+            .call(() => {
+                this.resetTween = null;
+                this.finishWatermelonPenalty();
+            })
+            .start();
+    }
+
+    private finishWatermelonPenalty() {
+        this.penaltyPhase = WatermelonPenaltyPhase.None;
+        this.movementSpeedMultiplier = 1;
+        this.stopResetTween();
+
+        const invulnerabilityVersion = ++this.invulnerabilityVersion;
+        this.scheduleOnce(() => {
+            if (this.invulnerabilityVersion !== invulnerabilityVersion) {
+                return;
+            }
+
+            this.isWatermelonInvulnerable = false;
+        }, Math.max(0, this.watermelonInvulnerabilityDuration));
+    }
+
+    private ensureChaseResetDistance() {
+        if (this.hasCapturedChaseResetDistance && this.chaseResetDistance > 0) {
+            return true;
+        }
+
+        if (this.chaseResetDistance > 0) {
+            this.hasCapturedChaseResetDistance = true;
+            return true;
+        }
+
+        const player = this.getPlayer();
+        if (!player) {
+            return false;
+        }
+
+        const distance = this.getChaseDistance(player);
+        if (distance <= 0) {
+            return false;
+        }
+
+        this.chaseResetDistance = distance;
+        this.hasCapturedChaseResetDistance = true;
+        return true;
+    }
+
+    private getChaseDistance(player: Player) {
+        return player.node.getWorldPosition(new Vec3()).x - this.node.getWorldPosition(new Vec3()).x;
+    }
+
+    private isOffScreen(player: Player) {
+        return this.node.getWorldPosition(new Vec3()).x < player.node.getWorldPosition(new Vec3()).x - Math.max(0, this.offScreenMargin);
     }
 
     private getPlayer() {
@@ -75,14 +268,26 @@ export class PoliceChaser extends Component {
         return this.player;
     }
 
-    private moveTowardsPlayer(player: Player, distance: number) {
+    private applyHorizontalDelta(player: Player, deltaX: number) {
+        if (Math.abs(deltaX) < 1e-6) return;
+
         const currentWorldPosition = this.node.getWorldPosition(new Vec3());
         const playerWorldPosition = player.node.getWorldPosition(new Vec3());
         const maxAllowedX = playerWorldPosition.x - Math.max(0, this.minDistanceToPlayer);
-        const nextX = Math.min(currentWorldPosition.x + distance, maxAllowedX);
+        let nextX = currentWorldPosition.x + deltaX;
 
-        if (nextX <= currentWorldPosition.x) return;
+        if (deltaX > 0) {
+            nextX = Math.min(nextX, maxAllowedX);
+            if (nextX <= currentWorldPosition.x) return;
+        }
 
         this.node.setWorldPosition(new Vec3(nextX, currentWorldPosition.y, currentWorldPosition.z));
+    }
+
+    private stopResetTween() {
+        if (this.resetTween) {
+            this.resetTween.stop();
+            this.resetTween = null;
+        }
     }
 }

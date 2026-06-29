@@ -160,6 +160,23 @@ export class LevelGenerator extends Component {
             ?? null;
     }
 
+    public spawnInGameplayChunk(prefab: Prefab, worldPosition: Vec3, nodeName?: string) {
+        const chunk = this.findGameplayChunkAtWorldX(worldPosition.x);
+        if (!chunk) {
+            console.warn('[LevelGenerator] No gameplay chunk found for obstacle spawn.');
+            return null;
+        }
+
+        const instance = instantiate(prefab);
+        if (nodeName) {
+            instance.name = nodeName;
+        }
+
+        instance.setParent(chunk);
+        instance.setWorldPosition(worldPosition);
+        return instance;
+    }
+
     public getGameplayScrollTargets() {
         const container = this.resolveGameplayContainer(this.templateChunk);
         if (!container?.isValid) {
@@ -531,6 +548,34 @@ export class LevelGenerator extends Component {
         if (!referenceChunk || backgroundChunk.parent !== referenceChunk.parent) return;
 
         backgroundChunk.setSiblingIndex(Math.max(0, referenceChunk.getSiblingIndex()));
+    }
+
+    private findGameplayChunkAtWorldX(worldX: number) {
+        const chunks = this.getChunksSorted();
+        if (chunks.length === 0) {
+            return null;
+        }
+
+        for (const chunk of chunks) {
+            const halfWidth = this.getChunkWidth(chunk) * 0.5;
+            const centerX = chunk.worldPosition.x;
+            if (worldX >= centerX - halfWidth && worldX <= centerX + halfWidth) {
+                return chunk;
+            }
+        }
+
+        let bestChunk = chunks[0];
+        let bestDistance = Math.abs(bestChunk.worldPosition.x - worldX);
+        for (let index = 1; index < chunks.length; index += 1) {
+            const chunk = chunks[index];
+            const distance = Math.abs(chunk.worldPosition.x - worldX);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                bestChunk = chunk;
+            }
+        }
+
+        return bestChunk;
     }
 
     private getChunkWidth(chunk: Node) {

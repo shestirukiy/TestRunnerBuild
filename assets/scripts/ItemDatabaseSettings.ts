@@ -11,37 +11,37 @@ export class ItemDatabaseSettings extends Component {
     @property({ type: TextAsset, displayName: 'Item Database CSV' })
     itemDatabaseCsv: TextAsset | null = null;
 
-    @property({ type: Color, displayName: 'Cheap Outline Color' })
+    @property({ displayName: 'Cheap Outline Color' })
     cheapOutlineColor = new Color(255, 255, 255, 255);
 
     @property({ type: CCInteger, displayName: 'Cheap Drop Weight', min: 0 })
     cheapDropWeight = 40;
 
-    @property({ type: Color, displayName: 'Normal Outline Color' })
+    @property({ displayName: 'Normal Outline Color' })
     normalOutlineColor = new Color(64, 255, 106, 255);
 
     @property({ type: CCInteger, displayName: 'Normal Drop Weight', min: 0 })
     normalDropWeight = 30;
 
-    @property({ type: Color, displayName: 'Expensive Outline Color' })
+    @property({ displayName: 'Expensive Outline Color' })
     expensiveOutlineColor = new Color(59, 167, 255, 255);
 
     @property({ type: CCInteger, displayName: 'Expensive Drop Weight', min: 0 })
     expensiveDropWeight = 15;
 
-    @property({ type: Color, displayName: 'Rare Outline Color' })
+    @property({ displayName: 'Rare Outline Color' })
     rareOutlineColor = new Color(180, 92, 255, 255);
 
     @property({ type: CCInteger, displayName: 'Rare Drop Weight', min: 0 })
     rareDropWeight = 10;
 
-    @property({ type: Color, displayName: 'Luxury Outline Color' })
+    @property({ displayName: 'Luxury Outline Color' })
     luxuryOutlineColor = new Color(255, 210, 60, 255);
 
     @property({ type: CCInteger, displayName: 'Luxury Drop Weight', min: 0 })
     luxuryDropWeight = 3;
 
-    @property({ type: Color, displayName: 'Dangerous Outline Color' })
+    @property({ displayName: 'Dangerous Outline Color' })
     dangerousOutlineColor = new Color(255, 52, 52, 255);
 
     @property({ type: CCInteger, displayName: 'Dangerous Drop Weight', min: 0 })

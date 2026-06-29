@@ -106,17 +106,27 @@ export class ScoreManager extends Component {
             return;
         }
 
-        const fly = this.resolveMoneyFly();
-        if (!fly || !sourceNode?.isValid) {
-            this.addScore(amount);
+        this.addScore(amount);
+        this.playSalePayoutVisualFrom(sourceNode, amount, onComplete);
+    }
+
+    public playSalePayoutVisualFrom(
+        sourceNode: Node,
+        amount: number,
+        onComplete?: () => void,
+    ) {
+        if (amount <= 0) {
             onComplete?.();
             return;
         }
 
-        void fly.flySalePayout(sourceNode, amount, () => {
-            this.addScore(amount);
+        const fly = this.resolveMoneyFly();
+        if (!fly || !sourceNode?.isValid) {
             onComplete?.();
-        });
+            return;
+        }
+
+        void fly.flySalePayout(sourceNode, amount, onComplete);
     }
 
     public playSalePayoutFromAsync(
@@ -125,6 +135,15 @@ export class ScoreManager extends Component {
     ) {
         return new Promise<void>((resolve) => {
             this.playSalePayoutFrom(sourceNode, amount, resolve);
+        });
+    }
+
+    public playSalePayoutVisualFromAsync(
+        sourceNode: Node,
+        amount: number,
+    ) {
+        return new Promise<void>((resolve) => {
+            this.playSalePayoutVisualFrom(sourceNode, amount, resolve);
         });
     }
 

@@ -27,6 +27,7 @@ export class GameManager extends Component {
 
     public static jumpUpgradeLevel = 0;
     public static inventoryUpgradeLevel = 0;
+    public static watermelonPurchaseLevel = 0;
 
     @property({
         type: CCInteger,
@@ -46,6 +47,15 @@ export class GameManager extends Component {
         min: 0,
     })
     inventoryUpgradeLevelStart = 0;
+
+    @property({
+        type: CCInteger,
+        group: 'Run Upgrades (Inspector Test)',
+        displayName: 'Watermelon Purchase Level',
+        tooltip: 'Сколько арбузов уже «куплено» на старте забега (для теста прогрессии цены)',
+        min: 0,
+    })
+    watermelonPurchaseLevelStart = 0;
 
     @property({
         type: CCInteger,
@@ -71,6 +81,14 @@ export class GameManager extends Component {
         tooltip: 'Цена каждой доп. ячейки по порядку',
     })
     inventoryUpgradePrices: number[] = [300, 600, 1200, 2400];
+
+    @property({
+        type: [CCInteger],
+        group: 'Run Upgrades (Inspector Test)',
+        displayName: 'Watermelon Prices',
+        tooltip: 'Цена каждой покупки арбуза по порядку. После последней — повторяется финальная цена',
+    })
+    watermelonPrices: number[] = [500, 1500, 4000, 8000];
 
     @property({
         type: CCInteger,
@@ -132,6 +150,7 @@ export class GameManager extends Component {
     public syncInspectorUpgradeLevels() {
         GameManager.jumpUpgradeLevel = this.clampJumpLevel(this.jumpUpgradeLevelStart);
         GameManager.inventoryUpgradeLevel = Math.max(0, Math.floor(this.inventoryUpgradeLevelStart));
+        GameManager.watermelonPurchaseLevel = Math.max(0, Math.floor(this.watermelonPurchaseLevelStart));
     }
 
     public applyRunUpgrades() {
@@ -157,6 +176,10 @@ export class GameManager extends Component {
         return GameManager.inventoryUpgradeLevel;
     }
 
+    public static getWatermelonPurchaseLevel() {
+        return GameManager.watermelonPurchaseLevel;
+    }
+
     public getNextJumpUpgradePrice(): number {
         return this.resolvePrice(this.jumpUpgradePrices, GameManager.jumpUpgradeLevel);
     }
@@ -175,7 +198,30 @@ export class GameManager extends Component {
             && ScoreManager.instance?.canAfford(this.getNextInventoryUpgradePrice()) === true;
     }
 
-    public canPurchaseOffer(offer: 'jump' | 'inventory'): boolean {
+    public getWatermelonPrice(): number {
+        return this.resolvePrice(this.watermelonPrices, GameManager.watermelonPurchaseLevel);
+    }
+
+    public canBuyWatermelon(): boolean {
+        return this.getWatermelonPrice() > 0
+            && ScoreManager.instance?.canAfford(this.getWatermelonPrice()) === true;
+    }
+
+    public tryBuyWatermelon(): boolean {
+        const price = this.getWatermelonPrice();
+        if (price <= 0 || !ScoreManager.instance?.spend(price)) {
+            return false;
+        }
+
+        GameManager.watermelonPurchaseLevel += 1;
+        return true;
+    }
+
+    public canPurchaseOffer(offer: 'jump' | 'inventory' | 'watermelon'): boolean {
+        if (offer === 'watermelon') {
+            return this.canBuyWatermelon();
+        }
+
         return offer === 'jump'
             ? this.canBuyJumpUpgrade()
             : this.canBuyInventoryUpgrade();
@@ -218,6 +264,9 @@ export class GameManager extends Component {
             : 0;
         GameManager.inventoryUpgradeLevel = manager
             ? Math.max(0, Math.floor(manager.inventoryUpgradeLevelStart))
+            : 0;
+        GameManager.watermelonPurchaseLevel = manager
+            ? Math.max(0, Math.floor(manager.watermelonPurchaseLevelStart))
             : 0;
     }
 

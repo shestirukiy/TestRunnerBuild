@@ -162,6 +162,11 @@ export class InventoryIconView {
     }
 
     private reconcileUntrackedContainerChildren() {
+        const iconContainer = this.config.iconContainer;
+        if (!iconContainer?.isValid) {
+            return;
+        }
+
         const trackedNodeIds = new Set<string>();
 
         for (const visual of this.icons.values()) {
@@ -170,7 +175,7 @@ export class InventoryIconView {
             }
         }
 
-        for (const child of this.config.iconContainer.children.slice()) {
+        for (const child of iconContainer.children.slice()) {
             if (trackedNodeIds.has(child.uuid)) {
                 continue;
             }
