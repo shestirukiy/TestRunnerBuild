@@ -1,0 +1,382 @@
+import {
+    _decorator,
+    Animation,
+    CCFloat,
+    Collider2D,
+    Component,
+    Contact2DType,
+    Enum,
+    IPhysics2DContact,
+    Label,
+    Node,
+    SpriteFrame,
+} from 'cc';
+import { GameManager, JUMP_UPGRADE_MAX } from './GameManager';
+import { ByeOverlay } from './ByeOverlay';
+
+const { ccclass, property } = _decorator;
+
+export enum SellerProductOption {
+    Watermelons,
+    Seeds,
+    Bags,
+}
+
+export type SellerOfferKind = 'jump' | 'inventory';
+
+export const SELLER_PRODUCT_LABELS: Record<SellerProductOption, string> = {
+    [SellerProductOption.Watermelons]: 'Арбузы',
+    [SellerProductOption.Seeds]: 'Семечки',
+    [SellerProductOption.Bags]: 'Сумки',
+};
+
+export function resolveSellerOffer(product: SellerProductOption): SellerOfferKind {
+    if (product === SellerProductOption.Bags) {
+        return 'inventory';
+    }
+
+    return 'jump';
+}
+
+@ccclass('Seller')
+export class Seller extends Component {
+    @property({
+        type: Enum(SellerProductOption),
+        displayName: 'Accepted Category',
+        tooltip: 'Тип товара продавца: арбузы и семечки — прыжок, сумки — инвентарь',
+    })
+    acceptedCategory = SellerProductOption.Watermelons;
+
+    @property({
+        type: Node,
+        displayName: 'Buy Trigger',
+        tooltip: 'Триггер покупки. Если не назначен, ищется дочерняя нода BuyTrigger.',
+    })
+    buyTrigger: Node | null = null;
+
+    @property({
+        type: Node,
+        displayName: 'Seller Pers',
+        tooltip: 'Персонаж продавца. Сюда летят деньги при покупке апгрейда.',
+    })
+    sellerPers: Node | null = null;
+
+    @property({
+        type: Label,
+        displayName: 'Buy Amount Label',
+        tooltip: 'Лейбл суммы покупки. Если не назначен, ищется дочерняя нода BuyAmountLabel.',
+    })
+    buyAmountLabel: Label | null = null;
+
+    @property({
+        type: Node,
+        displayName: 'Buy Feedback Node',
+        tooltip: 'Нода с лейблом и анимацией. Скрывается до покупки. Если не назначена — используется нода лейбла.',
+    })
+    buyFeedbackNode: Node | null = null;
+
+    @property({
+        type: Animation,
+        displayName: 'Buy Feedback Animation',
+        tooltip: 'Анимация при покупке. Если не назначена, ищется на Buy Feedback Node.',
+    })
+    buyFeedbackAnimation: Animation | null = null;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Buy Feedback Count Duration',
+        tooltip: 'Сколько секунд длится анимация бегущих цифр при списании суммы покупки',
+    })
+    buyFeedbackCountDuration = 0.45;
+
+    @property({
+        type: SpriteFrame,
+        displayName: 'Product Icon',
+        tooltip: 'Иконка товара: летит по дуге от продавца к игроку',
+    })
+    productIcon: SpriteFrame | null = null;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Product Icon Fly Duration',
+        tooltip: 'Сколько секунд иконка летит по дуге от продавца к игроку',
+    })
+    productIconFlyDuration = 0.35;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Product Icon Fly Arc Height',
+        tooltip: 'Высота параболы над прямой между продавцом и игроком (в пикселях мира)',
+    })
+    productIconFlyArcHeight = 150;
+
+    private triggerCollider: Collider2D | null = null;
+    private interacting = false;
+    private buyFeedbackDisplayedTotal = 0;
+    private buyFeedbackSessionActive = false;
+    private buyFeedbackCountFrameId = 0;
+
+    onLoad() {
+        if (!this.sellerPers) {
+            this.sellerPers = this.node.getChildByName('SellerPers')
+                ?? this.node.getChildByName('HucksterPers');
+        }
+
+        this.resolveBuyFeedbackReferences();
+        this.hideBuyFeedback();
+        this.refreshBuyAmountLabel();
+    }
+
+    onEnable() {
+        this.bindTrigger();
+        this.refreshBuyAmountLabel();
+    }
+
+    onDisable() {
+        this.unbindTrigger();
+    }
+
+    onDestroy() {
+        this.unbindTrigger();
+        this.cancelBuyFeedbackCountTween();
+        this.buyFeedbackAnimation?.off(Animation.EventType.FINISHED, this.onBuyFeedbackAnimationFinished, this);
+    }
+
+    public getProduct() {
+        return this.acceptedCategory;
+    }
+
+    public getOfferKind() {
+        return resolveSellerOffer(this.acceptedCategory);
+    }
+
+    public canActivateBuyOverlay() {
+        const manager = GameManager.getInstance();
+        if (!manager) {
+            return false;
+        }
+
+        return manager.canPurchaseOffer(this.getOfferKind());
+    }
+
+    public getPayoutSourceNode() {
+        return this.sellerPers ?? this.node;
+    }
+
+    public getProductIcon() {
+        return this.productIcon;
+    }
+
+    public getProductIconFlyDuration() {
+        return Math.max(0.05, this.productIconFlyDuration);
+    }
+
+    public getProductIconFlyArcHeight() {
+        return Math.max(0, this.productIconFlyArcHeight);
+    }
+
+    public beginBuyFeedbackSession() {
+        this.buyFeedbackSessionActive = true;
+        this.buyFeedbackDisplayedTotal = 0;
+        this.cancelBuyFeedbackCountTween();
+        this.hideBuyFeedback();
+    }
+
+    public endBuyFeedbackSession() {
+        this.buyFeedbackSessionActive = false;
+        this.cancelBuyFeedbackCountTween();
+        this.hideBuyFeedback();
+        this.buyFeedbackDisplayedTotal = 0;
+        this.refreshBuyAmountLabel();
+    }
+
+    public refreshBuyAmountLabel() {
+        this.resolveBuyFeedbackReferences();
+        if (!this.buyAmountLabel) {
+            return;
+        }
+
+        const manager = GameManager.getInstance();
+        if (!manager) {
+            return;
+        }
+
+        const offer = this.getOfferKind();
+        const hasNextUpgrade = offer === 'jump'
+            ? GameManager.getJumpUpgradeLevel() < JUMP_UPGRADE_MAX
+            : GameManager.getInventoryUpgradeLevel() < manager.maxInventoryUpgradeLevel;
+
+        if (!hasNextUpgrade) {
+            this.buyAmountLabel.string = '';
+            return;
+        }
+
+        const price = offer === 'jump'
+            ? manager.getNextJumpUpgradePrice()
+            : manager.getNextInventoryUpgradePrice();
+        this.buyAmountLabel.string = `${price}₽`;
+    }
+
+    public addBuyFeedback(amount: number) {
+        if (amount <= 0) {
+            return Promise.resolve();
+        }
+
+        this.resolveBuyFeedbackReferences();
+
+        const feedbackNode = this.buyFeedbackNode;
+        if (!feedbackNode?.isValid) {
+            return Promise.resolve();
+        }
+
+        feedbackNode.active = true;
+        this.playBuyFeedbackAnimation();
+
+        const from = this.buyFeedbackDisplayedTotal;
+        const to = from + amount;
+        this.buyFeedbackDisplayedTotal = to;
+
+        return this.animateBuyFeedbackCount(from, to);
+    }
+
+    private bindTrigger() {
+        this.unbindTrigger();
+
+        const triggerNode = this.buyTrigger
+            ?? this.node.getChildByName('BuyTrigger')
+            ?? this.node.getChildByName('SellTrigger');
+        this.triggerCollider = triggerNode?.getComponent(Collider2D) ?? null;
+        this.triggerCollider?.on(Contact2DType.BEGIN_CONTACT, this.onBuyTriggerContact, this);
+    }
+
+    private unbindTrigger() {
+        this.triggerCollider?.off(Contact2DType.BEGIN_CONTACT, this.onBuyTriggerContact, this);
+        this.triggerCollider = null;
+    }
+
+    private onBuyTriggerContact(selfCollider: Collider2D, otherCollider: Collider2D, contact: IPhysics2DContact | null) {
+        void selfCollider;
+        void contact;
+
+        if (this.interacting) return;
+        if (otherCollider.node.name !== 'Player') return;
+        if (!this.canActivateBuyOverlay()) return;
+
+        const overlay = ByeOverlay.getInstance();
+        if (!overlay) {
+            console.warn('[Seller] OverlayBye not found in scene.');
+            return;
+        }
+
+        this.interacting = true;
+        void overlay.open(this).catch((error) => {
+            console.error('[Seller] Overlay sequence failed:', error);
+        }).finally(() => {
+            this.interacting = false;
+            this.refreshBuyAmountLabel();
+        });
+    }
+
+    private playBuyFeedbackAnimation() {
+        const animation = this.buyFeedbackAnimation;
+        if (!animation) {
+            return;
+        }
+
+        animation.off(Animation.EventType.FINISHED, this.onBuyFeedbackAnimationFinished, this);
+        animation.stop();
+        animation.play();
+
+        if (!this.buyFeedbackSessionActive) {
+            animation.once(Animation.EventType.FINISHED, this.onBuyFeedbackAnimationFinished, this);
+        }
+    }
+
+    private updateBuyFeedbackLabel(amount: number) {
+        const label = this.resolveBuyFeedbackLabel();
+        if (label) {
+            label.string = `-${Math.max(0, Math.floor(amount))}₽`;
+        }
+    }
+
+    private resolveBuyFeedbackLabel() {
+        this.resolveBuyFeedbackReferences();
+
+        if (this.buyFeedbackNode?.isValid) {
+            return this.buyFeedbackNode.getComponent(Label)
+                ?? this.buyFeedbackNode.getComponentInChildren(Label);
+        }
+
+        return this.buyAmountLabel;
+    }
+
+    private animateBuyFeedbackCount(from: number, to: number) {
+        this.cancelBuyFeedbackCountTween();
+
+        const duration = Math.max(0.05, this.buyFeedbackCountDuration);
+        const startTimestamp = performance.now();
+
+        return new Promise<void>((resolve) => {
+            const step = () => {
+                const elapsed = (performance.now() - startTimestamp) / 1000;
+                const ratio = Math.min(1, elapsed / duration);
+                const easedRatio = 1 - Math.cos((ratio * Math.PI) / 2);
+                const value = from + (to - from) * easedRatio;
+                this.updateBuyFeedbackLabel(value);
+
+                if (ratio >= 1) {
+                    this.updateBuyFeedbackLabel(to);
+                    this.buyFeedbackCountFrameId = 0;
+                    resolve();
+                    return;
+                }
+
+                this.buyFeedbackCountFrameId = requestAnimationFrame(step);
+            };
+
+            this.buyFeedbackCountFrameId = requestAnimationFrame(step);
+        });
+    }
+
+    private cancelBuyFeedbackCountTween() {
+        if (this.buyFeedbackCountFrameId !== 0) {
+            cancelAnimationFrame(this.buyFeedbackCountFrameId);
+            this.buyFeedbackCountFrameId = 0;
+        }
+    }
+
+    private resolveBuyFeedbackReferences() {
+        if (!this.buyAmountLabel) {
+            const labelNode = this.node.getChildByName('BuyAmountLabel')
+                ?? this.node.getChildByName('SaleAmountLabel-001')
+                ?? this.node.getChildByName('SaleAmountLabel');
+            this.buyAmountLabel = labelNode?.getComponent(Label) ?? null;
+        }
+
+        if (!this.buyFeedbackNode) {
+            this.buyFeedbackNode = this.node.getChildByName('SaleAmountLabel')
+                ?? this.node.getChildByName('BuyFeedback')
+                ?? null;
+        }
+
+        if (!this.buyFeedbackAnimation && this.buyFeedbackNode?.isValid) {
+            this.buyFeedbackAnimation = this.buyFeedbackNode.getComponent(Animation)
+                ?? this.buyFeedbackNode.getComponentInChildren(Animation);
+        }
+    }
+
+    private hideBuyFeedback() {
+        this.resolveBuyFeedbackReferences();
+        if (this.buyFeedbackNode?.isValid) {
+            this.buyFeedbackNode.active = false;
+        }
+    }
+
+    private onBuyFeedbackAnimationFinished() {
+        if (this.buyFeedbackSessionActive) {
+            return;
+        }
+
+        this.hideBuyFeedback();
+    }
+}

@@ -99,11 +99,13 @@ export class TutorialController extends Component {
             GameManager.isGamePaused = false;
         }
 
+        GameManager.getInstance()?.beginRun();
+
         const player = this.getPlayer();
         if (player) {
             player.canJump = !this.enableJumpTutorial;
             player.blockJumpUntilInputRelease();
-            player.anim?.play('GopRunAnim');
+            player.playRunAnimation();
         }
     }
 

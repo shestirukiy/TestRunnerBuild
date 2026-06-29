@@ -1,4 +1,5 @@
 import type { ItemCategory, ItemRecord } from '../ItemDatabase';
+import { ItemDatabase } from '../ItemDatabase';
 import {
     buildSlotSnapshot,
     cloneEntry,
@@ -104,8 +105,11 @@ export class InventoryStore {
 
     public static planCategorySale(category: ItemCategory): CategorySalePlan {
         const soldEntries = inventoryEntries
-            .filter((entry) => entry.category === category)
-            .map((entry) => cloneEntry(entry));
+            .filter((entry) => InventoryStore.resolveEntryCategory(entry) === category)
+            .map((entry) => cloneEntry({
+                ...entry,
+                category: InventoryStore.resolveEntryCategory(entry),
+            }));
 
         const overlayGroups = SaleRules.planOverlayGroups(soldEntries);
         const overlayEntryIds = new Set(overlayGroups.flatMap((group) => group.entryIds));
@@ -140,10 +144,12 @@ export class InventoryStore {
                     bonusPrice: 0,
                     totalPrice: 0,
                     totalCount: 0,
+                    layoutMoves: [],
                 },
             };
         }
 
+        const before = InventoryStore.snapshotSlots();
         const removedEntryIds = plan.soldEntries.map((entry) => entry.id);
 
         for (const soldEntry of plan.soldEntries) {
@@ -154,6 +160,8 @@ export class InventoryStore {
         }
 
         InventoryStore.compactSlots();
+        const afterEntries = InventoryStore.getRawEntries();
+        const layoutMoves = computeInventoryChange(before, afterEntries, [], []).moves;
 
         return {
             change: {
@@ -165,6 +173,7 @@ export class InventoryStore {
                 bonusPrice: 0,
                 totalPrice: plan.basePrice,
                 totalCount: plan.soldEntries.reduce((sum, entry) => sum + entry.count, 0),
+                layoutMoves,
             },
         };
     }
@@ -198,6 +207,10 @@ export class InventoryStore {
     /** @deprecated Используй applyOverflow — store меняется сразу и возвращает change. */
     public static overflowReplaceAtSlot(droppedEntryId: string, item: ItemRecord) {
         return InventoryStore.applyOverflow(droppedEntryId, item)?.addedEntry ?? null;
+    }
+
+    private static resolveEntryCategory(entry: InventoryEntry): ItemCategory {
+        return ItemDatabase.getById(entry.itemId)?.category ?? entry.category;
     }
 
     private static getRawEntries() {

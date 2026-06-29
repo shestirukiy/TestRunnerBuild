@@ -21,6 +21,8 @@ export class WeightedChunk {
 
 @ccclass('LevelGenerator')
 export class LevelGenerator extends Component {
+    public static instance: LevelGenerator | null = null;
+
     @property({
         type: Node,
         displayName: 'Initial Chunk',
@@ -31,7 +33,7 @@ export class LevelGenerator extends Component {
     @property({
         type: Node,
         displayName: 'Gameplay Container',
-        tooltip: 'Куда складывать gameplay chunks: препятствия, лут, скупщики и другие элементы карты',
+        tooltip: 'Куда складывать gameplay chunks: препятствия, лут, скупщики, продавцы и другие элементы карты',
     })
     private gameplayContainer: Node | null = null;
 
@@ -82,6 +84,19 @@ export class LevelGenerator extends Component {
     private hucksterChunks: WeightedChunk[] = [];
 
     @property({
+        displayName: 'Seller Chunk Weight',
+        tooltip: 'Общий вес появления любого чанка с продавцом апгрейдов среди endless chunks',
+    })
+    private sellerChunkWeight = 1;
+
+    @property({
+        type: [WeightedChunk],
+        displayName: 'Seller Chunks',
+        tooltip: 'Конкретные чанки продавцов. Их веса влияют только на выбор типа продавца, когда выпал seller chunk',
+    })
+    private sellerChunks: WeightedChunk[] = [];
+
+    @property({
         type: [Prefab],
         displayName: 'Background Chunks',
         tooltip: 'Повторяющиеся фоновые чанки. Они идут отдельным слоем и не влияют на gameplay chunks',
@@ -109,6 +124,12 @@ export class LevelGenerator extends Component {
     })
     private fallbackChunkPrefab: Prefab | null = null;
 
+    @property({
+        displayName: 'Min Chunk Width',
+        tooltip: 'Минимальная ширина чанка для стыковки. Нужна, если у префаба нет нормального UITransform (например Seller внутри чанка).',
+    })
+    private minChunkWidth = 1800;
+
     private templateChunk: Node | null = null;
     private cameraNode: Node | null = null;
     private spawnedChunkCount = 0;
@@ -119,7 +140,42 @@ export class LevelGenerator extends Component {
     private activeBackgroundChunks: Node[] = [];
 
     onLoad() {
+        LevelGenerator.instance = this;
         this.initializeChunks();
+    }
+
+    onDestroy() {
+        if (LevelGenerator.instance === this) {
+            LevelGenerator.instance = null;
+        }
+    }
+
+    public static getInstance() {
+        if (LevelGenerator.instance?.isValid) {
+            return LevelGenerator.instance;
+        }
+
+        return find('Canvas/LevelSystem')?.getComponent(LevelGenerator)
+            ?? find('LevelSystem')?.getComponent(LevelGenerator)
+            ?? null;
+    }
+
+    public getGameplayScrollTargets() {
+        const container = this.resolveGameplayContainer(this.templateChunk);
+        if (!container?.isValid) {
+            return [];
+        }
+
+        return container.children.filter((child) => child?.isValid);
+    }
+
+    public getBackgroundScrollTargets() {
+        const container = this.resolveBackgroundContainer(this.templateChunk);
+        if (!container?.isValid) {
+            return [];
+        }
+
+        return container.children.filter((child) => child?.isValid);
     }
 
     update() {
@@ -156,16 +212,22 @@ export class LevelGenerator extends Component {
         const chunks = this.getChunksSorted();
         if (chunks.length === 0) return;
 
-        const cameraRightEdge = this.getCameraRightEdge();
+        const spawnHorizonWorldX = this.getSpawnHorizonWorldX();
         let lastChunk = chunks[chunks.length - 1];
+        let safety = 0;
 
-        while (this.getRightEdge(lastChunk) <= cameraRightEdge + this.spawnAheadDistance) {
+        while (this.getWorldRightEdge(lastChunk) < spawnHorizonWorldX) {
             const nextChunk = this.spawnNextChunk(lastChunk);
             if (nextChunk === lastChunk) {
                 break;
             }
 
             lastChunk = nextChunk;
+            safety += 1;
+            if (safety >= 32) {
+                console.warn('[LevelGenerator] Reached forward chunk spawn safety limit.');
+                break;
+            }
         }
     }
 
@@ -180,16 +242,22 @@ export class LevelGenerator extends Component {
             backgroundChunks = [firstBackgroundChunk];
         }
 
-        const cameraRightEdge = this.getCameraRightEdge();
+        const spawnHorizonWorldX = this.getSpawnHorizonWorldX();
         let lastChunk = backgroundChunks[backgroundChunks.length - 1];
+        let safety = 0;
 
-        while (this.getRightEdge(lastChunk) <= cameraRightEdge + this.spawnAheadDistance) {
+        while (this.getWorldRightEdge(lastChunk) < spawnHorizonWorldX) {
             const nextChunk = this.spawnNextBackgroundChunk(lastChunk);
             if (nextChunk === lastChunk) {
                 break;
             }
 
             lastChunk = nextChunk;
+            safety += 1;
+            if (safety >= 32) {
+                console.warn('[LevelGenerator] Reached forward background spawn safety limit.');
+                break;
+            }
         }
     }
 
@@ -197,12 +265,12 @@ export class LevelGenerator extends Component {
         const chunks = this.getChunksSorted();
         if (chunks.length <= 1) return;
 
-        const cameraLeftEdge = this.getCameraLeftEdge();
+        const despawnWorldX = this.getDespawnHorizonWorldX();
 
         for (const chunk of chunks) {
             if (!chunk || !chunk.isValid) continue;
 
-            if (this.getRightEdge(chunk) < cameraLeftEdge - this.despawnBehindDistance) {
+            if (this.getWorldRightEdge(chunk) < despawnWorldX) {
                 chunk.destroy();
             }
         }
@@ -214,12 +282,12 @@ export class LevelGenerator extends Component {
         const chunks = this.getBackgroundChunksSorted();
         if (chunks.length <= 1) return;
 
-        const cameraLeftEdge = this.getCameraLeftEdge();
+        const despawnWorldX = this.getDespawnHorizonWorldX();
 
         for (const chunk of chunks) {
             if (!chunk || !chunk.isValid) continue;
 
-            if (this.getRightEdge(chunk) < cameraLeftEdge - this.despawnBehindDistance) {
+            if (this.getWorldRightEdge(chunk) < despawnWorldX) {
                 chunk.destroy();
             }
         }
@@ -245,13 +313,15 @@ export class LevelGenerator extends Component {
         parent.addChild(nextChunk);
         nextChunk.setSiblingIndex(previousChunk.getSiblingIndex() + 1);
 
-        const previousRightEdge = this.getRightEdge(previousChunk);
-        const nextWidth = this.getChunkWidth(nextChunk);
-        const nextX = previousRightEdge + nextWidth * 0.5;
-        nextChunk.setPosition(nextX, previousChunk.position.y, previousChunk.position.z);
+        const previousWorldRight = this.getWorldRightEdge(previousChunk);
+        const nextWidth = Math.max(1, this.getChunkWidth(nextChunk));
+        const nextWorldPosition = previousChunk.getWorldPosition(new Vec3());
+        nextWorldPosition.x = previousWorldRight + nextWidth * 0.5;
+        nextChunk.setWorldPosition(nextWorldPosition);
 
         this.registerGameplayChunk(nextChunk);
         this.spawnedChunkCount++;
+        this.warnIfChunkLooksUnscrollable(nextChunk);
         return nextChunk;
     }
 
@@ -299,10 +369,11 @@ export class LevelGenerator extends Component {
         parent.addChild(nextChunk);
         nextChunk.setSiblingIndex(previousChunk.getSiblingIndex() + 1);
 
-        const previousRightEdge = this.getRightEdge(previousChunk);
-        const nextWidth = this.getChunkWidth(nextChunk);
-        const nextX = previousRightEdge + nextWidth * 0.5;
-        nextChunk.setPosition(nextX, previousChunk.position.y, previousChunk.position.z);
+        const previousWorldRight = this.getWorldRightEdge(previousChunk);
+        const nextWidth = Math.max(1, this.getChunkWidth(nextChunk));
+        const nextWorldPosition = previousChunk.getWorldPosition(new Vec3());
+        nextWorldPosition.x = previousWorldRight + nextWidth * 0.5;
+        nextChunk.setWorldPosition(nextWorldPosition);
 
         this.registerBackgroundChunk(nextChunk);
         this.spawnedBackgroundChunkCount++;
@@ -322,14 +393,16 @@ export class LevelGenerator extends Component {
 
     private getChunkSourceByIndex(index: number): Prefab | Node | null {
         const hasTutorial = TutorialController.isJumpTutorialEnabledForRun();
+        // index 0 is the initial chunk already in the scene; spawned chunks start at 1.
+        const spawnIndex = index - 1;
 
-        if (hasTutorial && index < this.tutorialChunks.length) {
-            return this.tutorialChunks[index];
+        if (hasTutorial && spawnIndex < this.tutorialChunks.length) {
+            return this.tutorialChunks[spawnIndex];
         }
 
         const tutorialOffset = hasTutorial ? this.tutorialChunks.length : 0;
-        const mandatoryIndex = index - tutorialOffset;
-        if (mandatoryIndex < this.mandatoryChunks.length) {
+        const mandatoryIndex = spawnIndex - tutorialOffset;
+        if (mandatoryIndex >= 0 && mandatoryIndex < this.mandatoryChunks.length) {
             return this.mandatoryChunks[mandatoryIndex];
         }
 
@@ -346,17 +419,19 @@ export class LevelGenerator extends Component {
     }
 
     private pickEndlessChunkPrefab() {
-        const validEntries = this.endlessChunks.filter((entry) => entry && entry.prefab && entry.weight > 0);
-        const validHucksterEntries = this.hucksterChunks.filter((entry) => entry && entry.prefab && entry.weight > 0);
-        const hasHucksterGroup = validHucksterEntries.length > 0 && this.hucksterChunkWeight > 0;
+        const validEntries = this.getValidWeightedChunks(this.endlessChunks);
+        const validHucksterEntries = this.getValidWeightedChunks(this.hucksterChunks);
+        const validSellerEntries = this.getValidWeightedChunks(this.sellerChunks);
+        const hucksterWeight = validHucksterEntries.length > 0 ? Math.max(0, this.hucksterChunkWeight) : 0;
+        const sellerWeight = validSellerEntries.length > 0 ? Math.max(0, this.sellerChunkWeight) : 0;
+        const endlessWeight = validEntries.reduce((sum, entry) => sum + entry.weight, 0);
+        const totalWeight = endlessWeight + hucksterWeight + sellerWeight;
 
-        if (validEntries.length === 0 && !hasHucksterGroup) {
+        if (totalWeight <= 0) {
             return null;
         }
 
-        const totalWeight = validEntries.reduce((sum, entry) => sum + entry.weight, 0);
-        const hucksterWeight = hasHucksterGroup ? this.hucksterChunkWeight : 0;
-        let roll = Math.random() * (totalWeight + hucksterWeight);
+        let roll = Math.random() * totalWeight;
 
         for (const entry of validEntries) {
             roll -= entry.weight;
@@ -365,11 +440,22 @@ export class LevelGenerator extends Component {
             }
         }
 
-        if (hasHucksterGroup) {
-            return this.pickWeightedPrefab(validHucksterEntries);
+        if (hucksterWeight > 0) {
+            roll -= hucksterWeight;
+            if (roll <= 0) {
+                return this.pickWeightedPrefab(validHucksterEntries);
+            }
+        }
+
+        if (sellerWeight > 0) {
+            return this.pickWeightedPrefab(validSellerEntries);
         }
 
         return validEntries[validEntries.length - 1]?.prefab ?? null;
+    }
+
+    private getValidWeightedChunks(entries: readonly WeightedChunk[]) {
+        return entries.filter((entry) => entry && entry.prefab && entry.weight > 0);
     }
 
     private pickWeightedPrefab(entries: WeightedChunk[]) {
@@ -406,7 +492,7 @@ export class LevelGenerator extends Component {
     private getActiveChunksSorted(chunks: Node[]) {
         return chunks
             .filter((chunk) => chunk && chunk.isValid)
-            .sort((a, b) => a.position.x - b.position.x);
+            .sort((a, b) => this.getWorldRightEdge(a) - this.getWorldRightEdge(b));
     }
 
     private registerGameplayChunk(chunk: Node) {
@@ -449,7 +535,47 @@ export class LevelGenerator extends Component {
 
     private getChunkWidth(chunk: Node) {
         const uiTransform = chunk.getComponent(UITransform);
-        return uiTransform?.contentSize.width ?? 0;
+        let measured = uiTransform?.contentSize.width ?? 0;
+
+        if (measured <= 0) {
+            for (const transform of chunk.getComponentsInChildren(UITransform)) {
+                measured = Math.max(measured, transform.contentSize.width);
+            }
+        }
+
+        if (measured <= 0) {
+            measured = this.minChunkWidth;
+        }
+
+        return Math.max(this.minChunkWidth, measured);
+    }
+
+    private warnIfChunkLooksUnscrollable(chunk: Node) {
+        if (chunk.name.startsWith('LevelChunk_')) {
+            return;
+        }
+
+        console.warn(
+            `[LevelGenerator] Chunk "${chunk.name}" is not named LevelChunk_*. `
+            + 'Use a level-chunk prefab wrapper, not a raw Seller/Huckster prefab.',
+        );
+    }
+
+    private getCameraWorldX() {
+        const camera = this.getCameraNode();
+        return camera?.worldPosition.x ?? 0;
+    }
+
+    private getSpawnHorizonWorldX() {
+        return this.getCameraWorldX() + this.getCameraHalfWidth() + this.spawnAheadDistance;
+    }
+
+    private getDespawnHorizonWorldX() {
+        return this.getCameraWorldX() - this.getCameraHalfWidth() - this.despawnBehindDistance;
+    }
+
+    private getWorldRightEdge(chunk: Node) {
+        return chunk.worldPosition.x + this.getChunkWidth(chunk) * 0.5;
     }
 
     private getCameraNode() {
@@ -465,24 +591,6 @@ export class LevelGenerator extends Component {
         const canvas = find('Canvas');
         const canvasTransform = canvas?.getComponent(UITransform);
         return (canvasTransform?.contentSize.width ?? 1920) * 0.5;
-    }
-
-    private getCameraRightEdge() {
-        const camera = this.getCameraNode();
-        if (!camera) return this.getCameraHalfWidth();
-
-        return camera.position.x + this.getCameraHalfWidth();
-    }
-
-    private getCameraLeftEdge() {
-        const camera = this.getCameraNode();
-        if (!camera) return -this.getCameraHalfWidth();
-
-        return camera.position.x - this.getCameraHalfWidth();
-    }
-
-    private getRightEdge(chunk: Node) {
-        return chunk.position.x + this.getChunkWidth(chunk) * 0.5;
     }
 }
 

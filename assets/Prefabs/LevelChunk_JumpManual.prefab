@@ -34,14 +34,14 @@
     "_active": true,
     "_components": [
       {
-        "__id__": 38
+        "__id__": 41
       },
       {
-        "__id__": 40
+        "__id__": 43
       }
     ],
     "_prefab": {
-      "__id__": 42
+      "__id__": 45
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -81,7 +81,7 @@
       "__id__": 1
     },
     "_children": [],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 3
@@ -240,7 +240,7 @@
       "__id__": 1
     },
     "_children": [],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 11
@@ -641,8 +641,7 @@
     "fileId": "7bwhBBgAhEP5Etf8j1p/FQ",
     "instance": {
       "__id__": 32
-    },
-    "targetOverrides": null
+    }
   },
   {
     "__type__": "cc.PrefabInstance",
@@ -660,10 +659,10 @@
         "__id__": 35
       },
       {
-        "__id__": 36
+        "__id__": 37
       },
       {
-        "__id__": 37
+        "__id__": 39
       }
     ],
     "removedComponents": []
@@ -692,7 +691,7 @@
   {
     "__type__": "CCPropertyOverrideInfo",
     "targetInfo": {
-      "__id__": 34
+      "__id__": 36
     },
     "propertyPath": [
       "_name"
@@ -700,9 +699,15 @@
     "value": "ObstaclePit"
   },
   {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "7bwhBBgAhEP5Etf8j1p/FQ"
+    ]
+  },
+  {
     "__type__": "CCPropertyOverrideInfo",
     "targetInfo": {
-      "__id__": 34
+      "__id__": 38
     },
     "propertyPath": [
       "_lrot"
@@ -716,9 +721,15 @@
     }
   },
   {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "7bwhBBgAhEP5Etf8j1p/FQ"
+    ]
+  },
+  {
     "__type__": "CCPropertyOverrideInfo",
     "targetInfo": {
-      "__id__": 34
+      "__id__": 40
     },
     "propertyPath": [
       "_euler"
@@ -731,6 +742,12 @@
     }
   },
   {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "7bwhBBgAhEP5Etf8j1p/FQ"
+    ]
+  },
+  {
     "__type__": "cc.UITransform",
     "_name": "",
     "_objFlags": 0,
@@ -740,7 +757,7 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 39
+      "__id__": 42
     },
     "_contentSize": {
       "__type__": "cc.Size",
@@ -766,9 +783,9 @@
     "node": {
       "__id__": 1
     },
-    "_enabled": true,
+    "_enabled": false,
     "__prefab": {
-      "__id__": 41
+      "__id__": 44
     },
     "_customMaterial": null,
     "_srcBlendFactor": 2,

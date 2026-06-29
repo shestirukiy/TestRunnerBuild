@@ -1,5 +1,40 @@
-import { Collider2D, Node, RigidBody2D } from 'cc';
+import { Collider2D, Node, RigidBody2D, Sprite, SpriteFrame, UITransform, Vec3 } from 'cc';
 import { Coin } from './Coin';
+
+export function applySpritePreservingSize(
+    sprite: Sprite,
+    spriteFrame: SpriteFrame,
+    transform?: UITransform | null,
+) {
+    const uiTransform = transform ?? sprite.node.getComponent(UITransform);
+    const preservedSize = uiTransform?.contentSize.clone() ?? null;
+
+    sprite.spriteFrame = spriteFrame;
+    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+
+    if (uiTransform && preservedSize) {
+        uiTransform.setContentSize(preservedSize);
+    }
+}
+
+export function captureNodeWorldScale(node: Node) {
+    return node.worldScale.clone();
+}
+
+export function restoreNodeWorldScale(node: Node, worldScale: Vec3) {
+    const parent = node.parent;
+    if (!parent?.isValid) {
+        node.setScale(worldScale);
+        return;
+    }
+
+    const parentWorldScale = parent.worldScale;
+    node.setScale(
+        parentWorldScale.x !== 0 ? worldScale.x / parentWorldScale.x : worldScale.x,
+        parentWorldScale.y !== 0 ? worldScale.y / parentWorldScale.y : worldScale.y,
+        parentWorldScale.z !== 0 ? worldScale.z / parentWorldScale.z : worldScale.z,
+    );
+}
 
 export function prepareMoneyPrefabForSpawn(
     root: Node,

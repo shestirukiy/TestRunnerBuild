@@ -11,7 +11,7 @@ import {
 } from 'cc';
 import { ItemDatabase } from '../ItemDatabase';
 import { IconOutlineCopies } from '../IconOutlineCopies';
-import type { InventoryEntry } from './InventoryTypes';
+import type { InventoryCellDisplay, InventoryEntry } from './InventoryTypes';
 import type { InventoryLayout } from './InventoryLayout';
 
 const DEFAULT_OUTLINE_MATERIAL_UUID = '108887be-5d99-4da4-bee8-7b8de1d1193d';
@@ -22,6 +22,9 @@ type IconVisual = {
     sprite: Sprite;
     outline: IconOutlineCopies;
     slotIndex: number;
+    price: number;
+    count: number;
+    isMoving: boolean;
 };
 
 export type InventoryIconViewConfig = {
@@ -31,6 +34,7 @@ export type InventoryIconViewConfig = {
     slotContentSize: Size;
     outlineMaterial: Material | null;
     onRequestOutlineMaterial?: () => Material | null;
+    onInventoryChanged?: () => void;
 };
 
 export class InventoryIconView {
@@ -63,23 +67,83 @@ export class InventoryIconView {
         return this.icons.get(entryId)?.slotIndex ?? null;
     }
 
+    public setIconMoving(entryId: string, isMoving: boolean) {
+        const visual = this.icons.get(entryId);
+        if (!visual) {
+            return;
+        }
+
+        visual.isMoving = isMoving;
+        this.notifyChanged();
+    }
+
+    public getRestingValueAtSlot(slotIndex: number): InventoryCellDisplay | null {
+        for (const visual of this.icons.values()) {
+            if (visual.isMoving || visual.slotIndex !== slotIndex) {
+                continue;
+            }
+
+            return {
+                price: visual.price,
+                count: visual.count,
+            };
+        }
+
+        return null;
+    }
+
     public stopAllTweens() {
         for (const visual of this.icons.values()) {
             Tween.stopAllByTarget(visual.node);
             visual.node.angle = 0;
+            visual.isMoving = false;
             if (visual.slotIndex >= 0) {
                 this.placeIconAtSlot(visual, visual.slotIndex, false);
             }
         }
+
+        this.notifyChanged();
     }
 
     public snapIconToSlot(entryId: string, slotIndex: number) {
         const visual = this.icons.get(entryId);
         if (!visual) return;
+
+        visual.isMoving = false;
         this.placeIconAtSlot(visual, slotIndex, false);
+        this.notifyChanged();
+    }
+
+    public purgeOrphanIcons(activeEntries: readonly InventoryEntry[]) {
+        const activeIds = new Set(activeEntries.map((entry) => entry.id));
+
+        for (const entryId of [...this.icons.keys()]) {
+            if (!activeIds.has(entryId)) {
+                this.removeIcon(entryId);
+            }
+        }
+
+        this.reconcileUntrackedContainerChildren();
+    }
+
+    public detachIconForFlight(entryId: string) {
+        const visual = this.icons.get(entryId);
+        if (!visual) {
+            return null;
+        }
+
+        Tween.stopAllByTarget(visual.node);
+        visual.isMoving = true;
+        this.icons.delete(entryId);
+        this.notifyChanged();
+        return visual.node;
     }
 
     public syncInstant(entries: readonly InventoryEntry[]) {
+        void this.syncInstantAsync(entries);
+    }
+
+    public async syncInstantAsync(entries: readonly InventoryEntry[]) {
         const activeIds = new Set(entries.map((entry) => entry.id));
 
         for (const entryId of [...this.icons.keys()]) {
@@ -88,15 +152,35 @@ export class InventoryIconView {
             }
         }
 
-        for (const entry of entries) {
-            if (entry.slotIndex === null || entry.slotIndex < 0) {
+        const placementTasks = entries
+            .filter((entry) => entry.slotIndex !== null && entry.slotIndex >= 0)
+            .map((entry) => this.ensureIcon(entry));
+
+        await Promise.all(placementTasks);
+        this.reconcileUntrackedContainerChildren();
+        this.notifyChanged();
+    }
+
+    private reconcileUntrackedContainerChildren() {
+        const trackedNodeIds = new Set<string>();
+
+        for (const visual of this.icons.values()) {
+            if (visual.node?.isValid) {
+                trackedNodeIds.add(visual.node.uuid);
+            }
+        }
+
+        for (const child of this.config.iconContainer.children.slice()) {
+            if (trackedNodeIds.has(child.uuid)) {
                 continue;
             }
 
-            void this.ensureIcon(entry).then((visual) => {
-                if (!visual) return;
-                this.placeIconAtSlot(visual, entry.slotIndex!, false);
-            });
+            if (!child.name.startsWith('Icon_')) {
+                continue;
+            }
+
+            Tween.stopAllByTarget(child);
+            child.destroy();
         }
     }
 
@@ -112,9 +196,13 @@ export class InventoryIconView {
         }
 
         visual.slotIndex = entry.slotIndex;
+        visual.price = entry.price;
+        visual.count = entry.count;
+        visual.isMoving = false;
         this.applyOutline(visual, entry);
         await this.applySprite(visual, entry, cachedSpriteFrame);
         this.placeIconAtSlot(visual, entry.slotIndex, false);
+        this.notifyChanged();
         return visual;
     }
 
@@ -125,6 +213,7 @@ export class InventoryIconView {
         Tween.stopAllByTarget(visual.node);
         visual.node.destroy();
         this.icons.delete(entryId);
+        this.notifyChanged();
     }
 
     public placeIconAtSlot(visual: IconVisual, slotIndex: number, useWorldSpace: boolean) {
@@ -170,7 +259,14 @@ export class InventoryIconView {
             sprite,
             outline,
             slotIndex: -1,
+            price: 0,
+            count: 1,
+            isMoving: false,
         };
+    }
+
+    private notifyChanged() {
+        this.config.onInventoryChanged?.();
     }
 
     private async applySprite(

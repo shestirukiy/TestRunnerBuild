@@ -1,9 +1,12 @@
-import { _decorator, Component, Node, Vec3, find } from 'cc';
+import { _decorator, CCFloat, CCInteger, Component, Node, Vec3, find } from 'cc';
 import { GameTime } from './GameTime';
+import { InventoryPanel } from './inventory/InventoryPanel';
+import { InventoryStore } from './inventory/InventoryStore';
 import { Player } from './Player';
-import { InventoryStore } from './InventoryStore';
+import { LevelGenerator } from './LevelGenerator';
+import { ScoreManager } from './ScoreManager';
 
-const { ccclass } = _decorator;
+const { ccclass, property } = _decorator;
 
 export type PlayerRuntimeTuning = {
     speedX: number;
@@ -13,19 +16,95 @@ export type PlayerRuntimeTuning = {
     Money: number;
 };
 
+export const JUMP_UPGRADE_MAX = 4;
+
 @ccclass('GameManager')
 export class GameManager extends Component {
+    public static instance: GameManager | null = null;
     public static gameStarted: boolean = false;
     public static isGamePaused: boolean = true;
     public static playerRuntimeTuning: PlayerRuntimeTuning | null = null;
+
+    public static jumpUpgradeLevel = 0;
+    public static inventoryUpgradeLevel = 0;
+
+    @property({
+        type: CCInteger,
+        group: 'Run Upgrades (Inspector Test)',
+        displayName: 'Jump Upgrade Level',
+        tooltip: 'Уровень прыжка на старте забега (только это поле!): 0 — базовый, 1 — выше, 2 — двойной, 3 — парение, 4 — тройной. Не на Player.',
+        min: 0,
+        max: JUMP_UPGRADE_MAX,
+    })
+    jumpUpgradeLevelStart = 0;
+
+    @property({
+        type: CCInteger,
+        group: 'Run Upgrades (Inspector Test)',
+        displayName: 'Inventory Upgrade Level',
+        tooltip: 'Сколько доп. ячеек добавить к Cell Count на старте. Для теста не ограничивается Max Inventory Upgrades',
+        min: 0,
+    })
+    inventoryUpgradeLevelStart = 0;
+
+    @property({
+        type: CCInteger,
+        group: 'Run Upgrades (Inspector Test)',
+        displayName: 'Max Inventory Upgrades',
+        tooltip: 'Максимум доп. ячеек за один забег',
+        min: 0,
+    })
+    maxInventoryUpgradeLevel = 4;
+
+    @property({
+        type: [CCInteger],
+        group: 'Run Upgrades (Inspector Test)',
+        displayName: 'Jump Upgrade Prices',
+        tooltip: 'Цена покупки уровней 1, 2, 3 и 4',
+    })
+    jumpUpgradePrices: number[] = [500, 1500, 4000, 8000];
+
+    @property({
+        type: [CCInteger],
+        group: 'Run Upgrades (Inspector Test)',
+        displayName: 'Inventory Upgrade Prices',
+        tooltip: 'Цена каждой доп. ячейки по порядку',
+    })
+    inventoryUpgradePrices: number[] = [300, 600, 1200, 2400];
+
+    @property({
+        type: CCInteger,
+        group: 'Run Upgrades (Inspector Test)',
+        displayName: 'Starting Money',
+        tooltip: 'Сколько денег у игрока на старте забега',
+        min: 0,
+    })
+    startingMoney = 0;
 
     private playerNode: Node | null = null;
     private levelChunkTargets: Node[] = [];
     private readonly levelChunkNamePrefix = 'LevelChunk_';
     private lastSyncedAnimationScale = 1;
 
+    onLoad() {
+        if (GameManager.instance && GameManager.instance !== this) {
+            this.destroy();
+            return;
+        }
+
+        GameManager.instance = this;
+        this.syncInspectorUpgradeLevels();
+    }
+
+    onDestroy() {
+        if (GameManager.instance === this) {
+            GameManager.instance = null;
+        }
+    }
+
     start() {
         this.refreshChunkTargets();
+        this.applyRunUpgradesDeferred();
     }
 
     update(deltaTime: number) {
@@ -50,6 +129,140 @@ export class GameManager extends Component {
         }
     }
 
+    public syncInspectorUpgradeLevels() {
+        GameManager.jumpUpgradeLevel = this.clampJumpLevel(this.jumpUpgradeLevelStart);
+        GameManager.inventoryUpgradeLevel = Math.max(0, Math.floor(this.inventoryUpgradeLevelStart));
+    }
+
+    public applyRunUpgrades() {
+        const player = GameManager.getPlayer();
+        if (player) {
+            player.syncJumpUpgradeFromSource();
+        }
+
+        InventoryPanel.getInstance()?.applyInventoryUpgradeLevel(GameManager.inventoryUpgradeLevel);
+    }
+
+    private applyRunUpgradesDeferred() {
+        this.scheduleOnce(() => {
+            this.applyRunUpgrades();
+        }, 0);
+    }
+
+    public static getJumpUpgradeLevel() {
+        return GameManager.jumpUpgradeLevel;
+    }
+
+    public static getInventoryUpgradeLevel() {
+        return GameManager.inventoryUpgradeLevel;
+    }
+
+    public getNextJumpUpgradePrice(): number {
+        return this.resolvePrice(this.jumpUpgradePrices, GameManager.jumpUpgradeLevel);
+    }
+
+    public getNextInventoryUpgradePrice(): number {
+        return this.resolvePrice(this.inventoryUpgradePrices, GameManager.inventoryUpgradeLevel);
+    }
+
+    public canBuyJumpUpgrade(): boolean {
+        return GameManager.jumpUpgradeLevel < JUMP_UPGRADE_MAX
+            && ScoreManager.instance?.canAfford(this.getNextJumpUpgradePrice()) === true;
+    }
+
+    public canBuyInventoryUpgrade(): boolean {
+        return GameManager.inventoryUpgradeLevel < this.maxInventoryUpgradeLevel
+            && ScoreManager.instance?.canAfford(this.getNextInventoryUpgradePrice()) === true;
+    }
+
+    public canPurchaseOffer(offer: 'jump' | 'inventory'): boolean {
+        return offer === 'jump'
+            ? this.canBuyJumpUpgrade()
+            : this.canBuyInventoryUpgrade();
+    }
+
+    public tryBuyJumpUpgrade(): boolean {
+        if (GameManager.jumpUpgradeLevel >= JUMP_UPGRADE_MAX) {
+            return false;
+        }
+
+        const price = this.getNextJumpUpgradePrice();
+        if (!ScoreManager.instance?.spend(price)) {
+            return false;
+        }
+
+        GameManager.jumpUpgradeLevel += 1;
+        GameManager.getPlayer()?.syncJumpUpgradeFromSource();
+        return true;
+    }
+
+    public tryBuyInventoryUpgrade(): boolean {
+        if (GameManager.inventoryUpgradeLevel >= this.maxInventoryUpgradeLevel) {
+            return false;
+        }
+
+        const price = this.getNextInventoryUpgradePrice();
+        if (!ScoreManager.instance?.spend(price)) {
+            return false;
+        }
+
+        GameManager.inventoryUpgradeLevel += 1;
+        InventoryPanel.getInstance()?.applyInventoryUpgradeLevel(GameManager.inventoryUpgradeLevel, true);
+        return true;
+    }
+
+    public static resetRunProgression() {
+        const manager = GameManager.getInstance();
+        GameManager.jumpUpgradeLevel = manager
+            ? manager.clampJumpLevel(manager.jumpUpgradeLevelStart)
+            : 0;
+        GameManager.inventoryUpgradeLevel = manager
+            ? Math.max(0, Math.floor(manager.inventoryUpgradeLevelStart))
+            : 0;
+    }
+
+    public beginRun() {
+        this.syncInspectorUpgradeLevels();
+        this.applyRunUpgrades();
+        this.applyStartingMoney();
+    }
+
+    public applyStartingMoney() {
+        ScoreManager.instance?.setScore(this.startingMoney);
+    }
+
+    public static resetGameState() {
+        GameManager.gameStarted = false;
+        GameManager.isGamePaused = true;
+        GameTime.reset();
+        InventoryStore.clear();
+        GameManager.resetRunProgression();
+        GameManager.getInstance()?.applyStartingMoney();
+    }
+
+    public static getInstance(): GameManager | null {
+        if (GameManager.instance?.isValid) {
+            return GameManager.instance;
+        }
+
+        return find('Canvas/GameManager')?.getComponent(GameManager)
+            ?? find('GameManager')?.getComponent(GameManager)
+            ?? null;
+    }
+
+    private resolvePrice(prices: readonly number[], level: number) {
+        if (!prices.length) {
+            return 0;
+        }
+
+        const index = Math.max(0, Math.min(prices.length - 1, level));
+        return Math.max(0, Math.floor(prices[index] ?? 0));
+    }
+
+    private clampJumpLevel(level: number) {
+        return Math.max(0, Math.min(JUMP_UPGRADE_MAX, Math.floor(level)));
+    }
+
     private syncAnimationTimeScale() {
         const timeScale = GameTime.scale;
         if (timeScale === 1 && this.lastSyncedAnimationScale === 1) {
@@ -71,6 +284,19 @@ export class GameManager extends Component {
     }
 
     private refreshChunkTargets() {
+        const generator = LevelGenerator.getInstance();
+        if (generator) {
+            const targets = [
+                ...generator.getGameplayScrollTargets(),
+                ...generator.getBackgroundScrollTargets(),
+            ];
+
+            if (targets.length > 0) {
+                this.levelChunkTargets = targets;
+                return;
+            }
+        }
+
         const canvas = find('Canvas');
         if (!canvas) return;
 
@@ -88,12 +314,5 @@ export class GameManager extends Component {
 
         visit(canvas);
         this.levelChunkTargets = chunks;
-    }
-
-    public static resetGameState() {
-        GameManager.gameStarted = false;
-        GameManager.isGamePaused = true;
-        GameTime.reset();
-        InventoryStore.clear();
     }
 }

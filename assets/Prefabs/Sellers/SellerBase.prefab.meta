@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "b55e88fa-f90a-4be0-b11d-4b0e0f2310b5",
+  "uuid": "8fb564fd-bcfe-406a-bd59-18a7f779d14c",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "HucksterBase"
+    "syncNodeName": "SellerBase"
   }
 }

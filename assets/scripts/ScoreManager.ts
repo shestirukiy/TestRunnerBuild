@@ -1,6 +1,13 @@
-﻿import { _decorator, Component, Label, Node, Prefab, Vec3, Collider2D, RigidBody2D, instantiate, tween } from 'cc';
-import { Coin } from './Coin';
-import { activateSpawnedMoneyNode, prepareMoneyPrefabForSpawn } from './MoneySpawnUtils';
+﻿import {
+    _decorator,
+    Component,
+    Label,
+    Node,
+    Vec3,
+} from 'cc';
+import { activateSpawnedMoneyNode, captureNodeWorldScale, prepareMoneyPrefabForSpawn, restoreNodeWorldScale } from './MoneySpawnUtils';
+import { MoneyFlyToScoreboard } from './MoneyFlyToScoreboard';
+
 const { ccclass, property } = _decorator;
 
 @ccclass('ScoreManager')
@@ -9,6 +16,9 @@ export class ScoreManager extends Component {
 
     @property(Label)
     scoreLabel: Label | null = null;
+
+    @property({ type: MoneyFlyToScoreboard, displayName: 'Money Fly' })
+    moneyFly: MoneyFlyToScoreboard | null = null;
 
     private score: number = 0;
 
@@ -29,22 +39,66 @@ export class ScoreManager extends Component {
 
     addScore(amount: number) {
         this.score += amount;
+        this.refreshScoreLabel();
+    }
 
+    public getScore() {
+        return this.score;
+    }
+
+    public setScore(amount: number) {
+        this.score = Math.max(0, Math.floor(amount));
+        this.refreshScoreLabel();
+    }
+
+    public canAfford(amount: number) {
+        return amount <= 0 || this.score >= amount;
+    }
+
+    public spend(amount: number) {
+        const price = Math.max(0, Math.floor(amount));
+        if (price > 0 && this.score < price) {
+            return false;
+        }
+
+        this.score -= price;
+        this.refreshScoreLabel();
+        return true;
+    }
+
+    private refreshScoreLabel() {
         if (this.scoreLabel) {
             this.scoreLabel.string = '₽: ' + this.score;
         }
     }
 
     collectCoin(coinNode: Node, amount: number = 500) {
-        this.addScore(amount);
-        this.flyCoinToScore(coinNode, 0.25);
+        const fly = this.resolveMoneyFly();
+        if (!fly || !coinNode?.isValid) {
+            this.addScore(amount);
+            coinNode?.destroy();
+            return;
+        }
+
+        const pickupNode = coinNode;
+        const pos = pickupNode.getWorldPosition(new Vec3());
+        const worldScale = captureNodeWorldScale(pickupNode);
+
+        prepareMoneyPrefabForSpawn(pickupNode, { removePhysics: true });
+        pickupNode.setParent(fly.node, true);
+        pickupNode.setWorldPosition(pos);
+        restoreNodeWorldScale(pickupNode, worldScale);
+        pickupNode.walk((child) => {
+            child.layer = fly.node.layer;
+        });
+        activateSpawnedMoneyNode(pickupNode);
+
+        void fly.flyGameplayVisual(pickupNode, () => this.addScore(amount));
     }
 
     public playSalePayoutFrom(
         sourceNode: Node,
         amount: number,
-        visualPrefab: Prefab | null,
-        duration = 0.35,
         onComplete?: () => void,
     ) {
         if (amount <= 0) {
@@ -52,84 +106,51 @@ export class ScoreManager extends Component {
             return;
         }
 
-        const visualNode = this.createMoneyVisual(sourceNode, visualPrefab);
-        if (!visualNode) {
+        const fly = this.resolveMoneyFly();
+        if (!fly || !sourceNode?.isValid) {
             this.addScore(amount);
             onComplete?.();
             return;
         }
 
-        this.flyMoneyNodeToScore(visualNode, amount, duration, onComplete);
-    }
-
-    private createMoneyVisual(sourceNode: Node, visualPrefab: Prefab | null) {
-        if (!sourceNode?.isValid) {
-            return null;
-        }
-
-        const visualNode = visualPrefab
-            ? instantiate(visualPrefab)
-            : new Node('SalePayoutVisual');
-
-        prepareMoneyPrefabForSpawn(visualNode, { removePhysics: true });
-
-        const coin = visualNode.getComponent(Coin) ?? visualNode.getComponentInChildren(Coin);
-        coin?.configureMoneyDrop(1);
-
-        visualNode.setParent(sourceNode.parent ?? sourceNode);
-        visualNode.setWorldPosition(sourceNode.getWorldPosition());
-        visualNode.walk((child) => {
-            child.layer = sourceNode.layer;
-        });
-        activateSpawnedMoneyNode(visualNode);
-
-        return visualNode;
-    }
-
-    private flyCoinToScore(coinNode: Node, duration: number) {
-        this.flyMoneyNodeToScore(coinNode, 0, duration);
-    }
-
-    private flyMoneyNodeToScore(
-        coinNode: Node,
-        amount: number,
-        duration: number,
-        onComplete?: () => void,
-    ) {
-        if (!this.scoreLabel?.node || !coinNode?.isValid) {
-            if (amount > 0) {
-                this.addScore(amount);
-            }
-            coinNode?.destroy();
+        void fly.flySalePayout(sourceNode, amount, () => {
+            this.addScore(amount);
             onComplete?.();
-            return;
+        });
+    }
+
+    public playSalePayoutFromAsync(
+        sourceNode: Node,
+        amount: number,
+    ) {
+        return new Promise<void>((resolve) => {
+            this.playSalePayoutFrom(sourceNode, amount, resolve);
+        });
+    }
+
+    public playPurchasePaymentToAsync(targetNode: Node, amount: number) {
+        const fly = this.resolveMoneyFly();
+        if (!fly || !targetNode?.isValid || amount <= 0) {
+            return Promise.resolve();
         }
 
-        const targetWorldPos = this.scoreLabel.node.getWorldPosition(new Vec3());
+        return fly.flyPurchasePayment(targetNode, amount);
+    }
 
-        for (const collider of coinNode.getComponentsInChildren(Collider2D)) {
-            collider.enabled = false;
+    private resolveMoneyFly() {
+        if (this.moneyFly?.isValid) {
+            return this.moneyFly;
         }
 
-        for (const rigidBody of coinNode.getComponentsInChildren(RigidBody2D)) {
-            rigidBody.enabled = false;
+        const resolved = this.getComponent(MoneyFlyToScoreboard);
+        if (resolved?.isValid) {
+            this.moneyFly = resolved;
+            if (!resolved.scoreLabel) {
+                resolved.scoreLabel = this.scoreLabel;
+            }
+            return resolved;
         }
 
-        tween(coinNode)
-            .parallel(
-                tween().to(duration, { worldPosition: targetWorldPos }, { easing: 'sineOut' }),
-                tween().to(duration, { scale: new Vec3(0.1, 0.1, 0.1) }, { easing: 'sineIn' }),
-                tween().to(duration, { angle: 720 }, { easing: 'linear' }),
-            )
-            .call(() => {
-                if (amount > 0) {
-                    this.addScore(amount);
-                }
-                if (coinNode.isValid) {
-                    coinNode.destroy();
-                }
-                onComplete?.();
-            })
-            .start();
+        return null;
     }
 }

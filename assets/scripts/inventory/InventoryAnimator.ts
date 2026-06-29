@@ -9,7 +9,7 @@ import {
 } from 'cc';
 import type { ItemRecord } from '../ItemDatabase';
 import { InventoryStore } from './InventoryStore';
-import type { InventoryChange, InventoryEntry, InventorySaleChange } from './InventoryTypes';
+import type { InventoryChange, InventoryEntry, InventoryMove, InventorySaleChange } from './InventoryTypes';
 import type { InventoryIconView } from './InventoryIconView';
 import type { InventoryLayout } from './InventoryLayout';
 
@@ -89,49 +89,69 @@ export class InventoryAnimator {
     }
 
     public playSale(change: InventorySaleChange, targetWorldPosition: Vec3 | null, onComplete?: () => void) {
-        if (change.totalCount <= 0) {
+        if (change.removedEntryIds.length <= 0) {
             onComplete?.();
             return;
         }
 
         const duration = this.host.getSettings().saleFlyDuration;
         let pending = change.removedEntryIds.length;
-        if (pending <= 0) {
-            this.iconView.syncInstant(InventoryStore.getAll());
-            onComplete?.();
-            return;
-        }
 
-        const finishOne = () => {
-            pending -= 1;
-            if (pending > 0) return;
-
-            this.iconView.syncInstant(InventoryStore.getAll());
+        const finishAll = () => {
             onComplete?.();
         };
 
+        const finishOne = () => {
+            pending -= 1;
+            if (pending > 0) {
+                return;
+            }
+
+            finishAll();
+        };
+
         for (const entryId of change.removedEntryIds) {
-            const iconNode = this.iconView.getIconNode(entryId);
+            const iconNode = this.iconView.detachIconForFlight(entryId);
             if (!iconNode?.isValid) {
                 this.iconView.removeIcon(entryId);
                 finishOne();
                 continue;
             }
 
-            Tween.stopAllByTarget(iconNode);
+            this.reparentItemToStableLayer(iconNode);
+
             if (targetWorldPosition) {
                 tween(iconNode)
                     .to(duration, { worldPosition: targetWorldPosition }, { easing: 'sineIn' })
                     .call(() => {
-                        this.iconView.removeIcon(entryId);
+                        if (iconNode.isValid) {
+                            iconNode.destroy();
+                        }
                         finishOne();
                     })
                     .start();
             } else {
-                this.iconView.removeIcon(entryId);
+                iconNode.destroy();
                 finishOne();
             }
         }
+    }
+
+    public playSaleLayoutShift(moves: readonly InventoryMove[], onComplete?: () => void) {
+        void this.runSaleLayoutShift(moves).then(() => {
+            onComplete?.();
+        });
+    }
+
+    private async runSaleLayoutShift(moves: readonly InventoryMove[]) {
+        const entries = InventoryStore.getAll();
+        this.iconView.purgeOrphanIcons(entries);
+
+        if (moves.length > 0) {
+            await this.playLayoutShiftMoves(moves);
+        }
+
+        await this.iconView.syncInstantAsync(InventoryStore.getAll());
     }
 
     private async processQueue() {
@@ -264,6 +284,25 @@ export class InventoryAnimator {
         return Math.max(10, Math.abs(this.layout.cellSpacing) * 0.2);
     }
 
+    private async playLayoutShiftMoves(moves: readonly InventoryMove[]) {
+        if (moves.length === 0) {
+            return;
+        }
+
+        const shiftDuration = this.getShiftDuration();
+
+        for (const move of moves) {
+            this.iconView.snapIconToSlot(move.entryId, move.fromSlot);
+
+            const entry = InventoryStore.getById(move.entryId);
+            if (entry && !this.iconView.hasIcon(move.entryId)) {
+                await this.iconView.ensureIcon({ ...entry, slotIndex: move.fromSlot });
+            }
+
+            await this.tweenEntryMove(move.entryId, move.fromSlot, move.toSlot, shiftDuration);
+        }
+    }
+
     private async playShiftChange(
         change: InventoryChange,
         options?: {
@@ -272,26 +311,15 @@ export class InventoryAnimator {
             landingSlotIndex?: number;
         },
     ) {
-        const shiftDuration = this.getShiftDuration();
-        const tasks: Promise<void>[] = [];
-
         for (const entryId of change.removedEntryIds) {
             this.iconView.removeIcon(entryId);
         }
 
         const shiftMoves = change.moves.filter((move) => move.kind !== 'groupArc');
-        for (const move of shiftMoves) {
-            this.iconView.snapIconToSlot(move.entryId, move.fromSlot);
-        }
-
-        for (const move of shiftMoves) {
-            const entry = InventoryStore.getById(move.entryId);
-            if (entry && !this.iconView.hasIcon(move.entryId)) {
-                await this.iconView.ensureIcon({ ...entry, slotIndex: move.fromSlot });
-            }
-
-            tasks.push(this.tweenEntryMove(move.entryId, move.fromSlot, move.toSlot, shiftDuration));
-        }
+        const shiftDuration = this.getShiftDuration();
+        const tasks: Promise<void>[] = [
+            this.playLayoutShiftMoves(shiftMoves),
+        ];
 
         const landingSlotIndex = options?.landingSlotIndex ?? options?.createdEntry?.slotIndex;
         if (options?.flyingItemNode?.isValid && landingSlotIndex !== null && landingSlotIndex !== undefined) {
@@ -314,19 +342,19 @@ export class InventoryAnimator {
         }
 
         if (!options?.flyingItemNode) {
-            this.iconView.syncInstant(InventoryStore.getAll());
+            await this.iconView.syncInstantAsync(InventoryStore.getAll());
         }
     }
 
     private async playGroupingIfNeeded(entryId: string) {
         const groupingChange = InventoryStore.applyGroupingForEntry(entryId);
         if (!groupingChange || groupingChange.moves.length === 0) {
-            this.iconView.syncInstant(InventoryStore.getAll());
+            await this.iconView.syncInstantAsync(InventoryStore.getAll());
             return;
         }
 
         await this.playGroupingChange(groupingChange, entryId);
-        this.iconView.syncInstant(InventoryStore.getAll());
+        await this.iconView.syncInstantAsync(InventoryStore.getAll());
     }
 
     private async playGroupingChange(change: InventoryChange, groupEntryId: string) {
@@ -438,7 +466,7 @@ export class InventoryAnimator {
                 itemNode.destroy();
             }
             this.clearOverflowDropVisuals();
-            this.iconView.syncInstant(InventoryStore.getAll());
+            await this.iconView.syncInstantAsync(InventoryStore.getAll());
         }
     }
 
@@ -464,6 +492,7 @@ export class InventoryAnimator {
             iconNode.setWorldPosition(startWorld);
             iconNode.setWorldScale(worldScale);
 
+            this.iconView.setIconMoving(entryId, true);
             tween(iconNode)
                 .to(duration, { worldPosition: endWorld }, { easing: 'sineOut' })
                 .call(() => {
@@ -471,6 +500,8 @@ export class InventoryAnimator {
                         iconNode.setParent(iconContainer);
                         this.iconView.snapIconToSlot(entryId, toSlot);
                         iconNode.angle = 0;
+                    } else {
+                        this.iconView.setIconMoving(entryId, false);
                     }
                     resolve();
                 })
@@ -501,6 +532,7 @@ export class InventoryAnimator {
             iconNode.setWorldPosition(startWorld);
             iconNode.setWorldScale(worldScale);
 
+            this.iconView.setIconMoving(entryId, true);
             const progress = { value: 0 };
             tween(progress)
                 .to(duration, { value: 1 }, {
@@ -520,6 +552,8 @@ export class InventoryAnimator {
                         iconNode.setParent(iconContainer);
                         this.iconView.snapIconToSlot(entryId, toSlot);
                         iconNode.angle = 0;
+                    } else {
+                        this.iconView.setIconMoving(entryId, false);
                     }
                     resolve();
                 })

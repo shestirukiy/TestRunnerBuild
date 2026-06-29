@@ -25,11 +25,11 @@
     "_active": true,
     "_components": [
       {
-        "__id__": 22
+        "__id__": 25
       }
     ],
     "_prefab": {
-      "__id__": 24
+      "__id__": 27
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -133,6 +133,12 @@
       },
       {
         "__id__": 21
+      },
+      {
+        "__id__": 22
+      },
+      {
+        "__id__": 24
       }
     ],
     "removedComponents": []
@@ -168,8 +174,8 @@
     ],
     "value": {
       "__type__": "cc.Size",
-      "width": 395.5,
-      "height": 346.2
+      "width": 458.3,
+      "height": 431.8
     }
   },
   {
@@ -315,6 +321,32 @@
     "value": false
   },
   {
+    "__type__": "CCPropertyOverrideInfo",
+    "targetInfo": {
+      "__id__": 23
+    },
+    "propertyPath": [
+      "enabledOutline"
+    ],
+    "value": false
+  },
+  {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "9b4oa9eHlJbr97ZC0wU3wv"
+    ]
+  },
+  {
+    "__type__": "CCPropertyOverrideInfo",
+    "targetInfo": {
+      "__id__": 16
+    },
+    "propertyPath": [
+      "collectibleKind"
+    ],
+    "value": 1
+  },
+  {
     "__type__": "cc.UITransform",
     "_name": "",
     "_objFlags": 0,
@@ -324,7 +356,7 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 23
+      "__id__": 26
     },
     "_contentSize": {
       "__type__": "cc.Size",

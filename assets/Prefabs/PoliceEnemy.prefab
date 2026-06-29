@@ -85,8 +85,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 168.2,
-      "height": 221.7
+      "width": 285.5,
+      "height": 342.4
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -185,12 +185,7 @@
     "__prefab": {
       "__id__": 9
     },
-    "anim": {
-      "__id__": 6
-    },
-    "target": null,
-    "startDistance": 800,
-    "destroyDistance": 800,
+    "speedX": 300,
     "_id": ""
   },
   {

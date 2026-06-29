@@ -52,6 +52,10 @@ export class IconOutlineCopies extends Component {
         this.syncOutline(true);
     }
 
+    onDisable() {
+        this.setOutlineVisible(false);
+    }
+
     onValidate() {
         this.syncOutline(true);
     }
@@ -100,7 +104,7 @@ export class IconOutlineCopies extends Component {
         const anchorPoint = this.sourceTransform.anchorPoint;
         const parent = this.node.parent;
 
-        if (!this.enabledOutline || this.outlineWidth <= 0 || !spriteFrame || !parent) {
+        if (!this.node.active || !this.enabledOutline || this.outlineWidth <= 0 || !spriteFrame || !parent) {
             this.setOutlineVisible(false);
             return;
         }

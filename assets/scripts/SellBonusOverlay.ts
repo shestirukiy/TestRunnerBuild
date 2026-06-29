@@ -4,6 +4,7 @@ import {
     assetManager,
     CCFloat,
     Component,
+    find,
     input,
     Input,
     Label,
@@ -19,11 +20,12 @@ import {
     Tween,
 } from 'cc';
 import { Coin } from './Coin';
+import { GameManager } from './GameManager';
 import { GameTime } from './GameTime';
 import type { Huckster } from './Huckster';
 import { InventoryPanel } from './inventory/InventoryPanel';
 import { InventoryStore } from './inventory/InventoryStore';
-import type { InventorySaleChange, OverlaySellGroup } from './inventory/InventoryTypes';
+import type { InventoryEntry, InventoryMove, InventorySaleChange, OverlaySellGroup } from './inventory/InventoryTypes';
 import type { ItemCategory } from './ItemDatabase';
 import { ScoreManager } from './ScoreManager';
 
@@ -31,94 +33,180 @@ const { ccclass, property } = _decorator;
 
 const ICON_FLY_DURATION = 0.35;
 
+const OVERLAY_UI_GROUP = { name: 'Overlay UI', id: 'overlayUi', displayOrder: 0 };
+const SALE_SLOW_MO_GROUP = { name: 'Слоумо', id: 'saleSlowMo', displayOrder: 1 };
+const REGULAR_SALE_GROUP = { name: 'Обычная продажа', id: 'regularSale', displayOrder: 2 };
+const BONUS_SALE_GROUP = { name: 'Бонусная продажа', id: 'bonusSale', displayOrder: 3 };
+
 @ccclass('SellBonusOverlay')
 export class SellBonusOverlay extends Component {
     public static isActive = false;
+    public static instance: SellBonusOverlay | null = null;
 
-    @property(Label)
+    public static getInstance(): SellBonusOverlay | null {
+        if (SellBonusOverlay.instance?.isValid) {
+            return SellBonusOverlay.instance;
+        }
+
+        const candidates = [
+            find('Canvas/OverlaySell'),
+            find('OverlaySell'),
+        ];
+
+        for (const candidate of candidates) {
+            const overlay = candidate?.getComponent(SellBonusOverlay);
+            if (overlay?.isValid) {
+                SellBonusOverlay.instance = overlay;
+                return overlay;
+            }
+        }
+
+        return null;
+    }
+
+    @property({ type: Label, group: OVERLAY_UI_GROUP })
     multiplierLabel: Label | null = null;
 
-    @property(Label)
+    @property({ type: Label, group: OVERLAY_UI_GROUP })
     bonusAmountLabel: Label | null = null;
 
-    @property(Node)
+    @property({ type: Node, group: OVERLAY_UI_GROUP })
     bonusItemContainer: Node | null = null;
 
-    @property(Node)
+    @property({ type: Node, group: OVERLAY_UI_GROUP })
     tapBlocker: Node | null = null;
 
-    @property(Animation)
+    @property({ type: Animation, group: OVERLAY_UI_GROUP })
     rootAnimation: Animation | null = null;
 
     @property({
         type: CCFloat,
-        displayName: 'Bonus Slot Spacing',
+        group: SALE_SLOW_MO_GROUP,
+        displayName: 'Scale',
+        tooltip: 'Скорость игры на время всей продажи (0.35 = 35% от обычной)',
+    })
+    slowMoScale = 0.35;
+
+    @property({
+        type: CCFloat,
+        group: SALE_SLOW_MO_GROUP,
+        displayName: 'Ease In',
+        tooltip: 'Плавный вход в слоумо в начале продажи (секунды реального времени)',
+    })
+    slowMoEaseIn = 0.3;
+
+    @property({
+        type: CCFloat,
+        group: SALE_SLOW_MO_GROUP,
+        displayName: 'Ease Out',
+        tooltip: 'Плавный выход из слоумо после всех этапов продажи (секунды реального времени)',
+    })
+    slowMoEaseOut = 0.35;
+
+    @property({
+        type: CCFloat,
+        group: REGULAR_SALE_GROUP,
+        displayName: 'Delay Before Bonus',
+        tooltip: 'Пауза после обычной продажи перед бонусным этапом (секунды реального времени)',
+    })
+    regularToBonusDelay = 0;
+
+    @property({
+        type: CCFloat,
+        group: BONUS_SALE_GROUP,
+        displayName: 'Display Duration',
+        tooltip: 'Сколько секунд показывается бонус-экран',
+    })
+    displayDuration = 2;
+
+    @property({
+        type: CCFloat,
+        group: BONUS_SALE_GROUP,
+        displayName: 'Slot Spacing',
         tooltip: 'Расстояние между иконками в BonusItemContainer, если слоты не заданы вручную',
     })
     bonusSlotSpacing = 254;
 
     @property({
         type: CCFloat,
-        displayName: 'Bonus Slot Y',
+        group: BONUS_SALE_GROUP,
+        displayName: 'Slot Y',
         tooltip: 'Локальная Y-позиция иконок в BonusItemContainer',
     })
     bonusSlotLocalY = 39;
 
     @property({
         type: CCFloat,
-        displayName: 'Bonus Icon Arrival Scale',
+        group: BONUS_SALE_GROUP,
+        displayName: 'Icon Arrival Scale',
         tooltip: 'Во сколько раз увеличить иконку при полёте на бонус-экран (1 = как в инвентаре)',
     })
     bonusIconArrivalScale = 1;
 
     @property({
         type: CCFloat,
-        displayName: 'Display Duration',
-    })
-    displayDuration = 2;
-
-    @property({
-        type: CCFloat,
-        displayName: 'Slow Mo Scale',
-        tooltip: 'Скорость игры во время бонус-экрана (0.2 = 20% от обычной)',
-    })
-    slowMoScale = 0.2;
-
-    @property({
-        type: CCFloat,
-        displayName: 'Slow Mo Ease In',
-        tooltip: 'Сколько секунд (реального времени) занимает плавный вход в слоумо',
-    })
-    slowMoEaseIn = 0.35;
-
-    @property({
-        type: CCFloat,
-        displayName: 'Slow Mo Ease Out',
-        tooltip: 'Сколько секунд (реального времени) занимает плавный выход из слоумо',
-    })
-    slowMoEaseOut = 0.35;
-
-    @property({
-        type: CCFloat,
-        displayName: 'Bonus Icon Fly To Huckster Duration',
-        tooltip: 'Сколько секунд (реального времени) иконки летят к скупщику после бонус-экрана',
+        group: BONUS_SALE_GROUP,
+        displayName: 'Icon Fly To Huckster Duration',
+        tooltip: 'Сколько секунд иконки летят из инвентаря к скупщику',
     })
     bonusIconFlyToHucksterDuration = 0.4;
 
     @property({
         type: CCFloat,
-        displayName: 'Bonus Payout Delay',
-        tooltip: 'Задержка в секундах (реального времени) после прилёта иконок к скупщику, перед выдачей бонусных монет',
+        group: BONUS_SALE_GROUP,
+        displayName: 'Icon Fly From Huckster Duration',
+        tooltip: 'Сколько секунд иконки летят от скупщика на бонус-экран',
+    })
+    bonusIconFlyFromHucksterDuration = 0.4;
+
+    @property({
+        type: CCFloat,
+        group: BONUS_SALE_GROUP,
+        displayName: 'Icon Fly To Huckster From Bonus Duration',
+        tooltip: 'Сколько секунд иконки летят с бонус-экрана обратно к скупщику',
+    })
+    bonusIconFlyBonusToHucksterDuration = 0.4;
+
+    @property({
+        type: CCFloat,
+        group: BONUS_SALE_GROUP,
+        displayName: 'Payout Delay',
+        tooltip: 'Задержка после прилёта иконок к скупщику, перед выдачей бонусных монет',
     })
     bonusPayoutDelay = 0;
 
     private waitResolve: (() => void) | null = null;
     private runtimeBonusSlots: Node[] = [];
     private timeScaleFrameId = 0;
+    private timeScaleTweenResolve: (() => void) | null = null;
+    private saleSessionId = 0;
+    private slowMoOwnerSessionId = 0;
+    private activeHuckster: Huckster | null = null;
+
+    public static abortIfActive() {
+        SellBonusOverlay.getInstance()?.abortSaleSession();
+    }
+
+    public abortSaleSession() {
+        const abortedSessionId = this.saleSessionId;
+        this.saleSessionId++;
+        this.restoreSlowMoForSession(abortedSessionId);
+        this.cancelTimeScaleTween();
+        this.finishWait();
+        this.hideOverlay();
+        this.endSaleSession(this.activeHuckster);
+    }
 
     onLoad() {
+        SellBonusOverlay.instance = this;
         this.node.active = false;
         this.resolveReferences();
+    }
+
+    onDestroy() {
+        if (SellBonusOverlay.instance === this) {
+            SellBonusOverlay.instance = null;
+        }
     }
 
     onEnable() {
@@ -129,6 +217,12 @@ export class SellBonusOverlay extends Component {
     onDisable() {
         input.off(Input.EventType.TOUCH_START, this.onTapSkip, this);
         input.off(Input.EventType.MOUSE_DOWN, this.onTapSkip, this);
+
+        if (SellBonusOverlay.isActive) {
+            this.abortSaleSession();
+            return;
+        }
+
         this.cancelTimeScaleTween();
         GameTime.reset();
     }
@@ -139,57 +233,170 @@ export class SellBonusOverlay extends Component {
             return;
         }
 
-        const panel = InventoryPanel.getInstance();
-        const overlayCloneSets = await Promise.all(plan.overlayGroups.map(async (group) => ({
-            group,
-            icons: await this.createFlyingIcons(panel, group),
-        })));
-
-        const saleResult = InventoryStore.sellByCategoryWithChange(category);
-        const change = saleResult.change;
-        const sourceNode = huckster.getPayoutSourceNode();
-        const overlayEntryIds = new Set(plan.overlayGroups.flatMap((group) => group.entryIds));
-
+        const sessionId = ++this.saleSessionId;
+        this.activeHuckster = huckster;
         SellBonusOverlay.isActive = true;
+        huckster.beginSaleFeedbackSession();
+        GameManager.getPlayer()?.clearSpeedPenaltyState();
+
+        const panel = InventoryPanel.getInstance();
+        let overlayCloneSets: Array<{ group: OverlaySellGroup; icons: Node[] }> = [];
 
         try {
-            if (change.basePrice > 0) {
-                ScoreManager.instance?.playSalePayoutFrom(
-                    sourceNode,
-                    change.basePrice,
-                    huckster.getMoneyCoinPrefab(),
-                    huckster.getPayoutFlyDuration(),
-                );
+            overlayCloneSets = await Promise.all(plan.overlayGroups.map(async (group) => ({
+                group,
+                icons: await this.createFlyingIcons(panel, group),
+            })));
+
+            if (!this.isSaleSessionActive(sessionId)) {
+                return;
             }
 
+            const saleResult = InventoryStore.sellByCategoryWithChange(category);
+            const change = saleResult.change;
+            const sourceNode = huckster.getPayoutSourceNode();
+            const overlayEntryIds = new Set(plan.overlayGroups.flatMap((group) => group.entryIds));
+
             const regularChange = this.buildPartialSaleChange(change, plan.regularEntryIds);
-            if (regularChange.removedEntryIds.length > 0) {
+            const hasRegularSale = regularChange.removedEntryIds.length > 0;
+            const hasBonusSale = overlayCloneSets.length > 0;
+            const useSlowMo = hasRegularSale || hasBonusSale;
+            const regularPrice = this.calcEntriesPrice(regularChange.soldEntries);
+
+            if (useSlowMo) {
+                await this.easeTimeScaleUnscaled(this.slowMoScale, this.slowMoEaseIn);
+
+                if (this.isSaleSessionActive(sessionId)) {
+                    this.claimSlowMoForSession(sessionId);
+                }
+            }
+
+            if (!this.isSaleSessionActive(sessionId)) {
+                return;
+            }
+
+            let layoutShiftDone = false;
+            const maybeLayoutShift = async () => {
+                if (layoutShiftDone || change.layoutMoves.length === 0) {
+                    return;
+                }
+
+                await this.playSaleLayoutShiftAsync(panel, change.layoutMoves);
+                layoutShiftDone = true;
+            };
+
+            if (hasRegularSale) {
                 await this.playSaleAsync(panel, regularChange, this.getHucksterWorldPosition(huckster));
+
+                if (!this.isSaleSessionActive(sessionId)) {
+                    return;
+                }
+
+                if (!hasBonusSale) {
+                    this.purgeSoldInventoryIcons(panel, change.removedEntryIds);
+                    await maybeLayoutShift();
+                }
+
+                await huckster.addSaleFeedback(regularPrice);
+            }
+
+            if (!this.isSaleSessionActive(sessionId)) {
+                return;
+            }
+
+            if (hasRegularSale && hasBonusSale && this.regularToBonusDelay > 0) {
+                await this.wait(this.regularToBonusDelay);
             }
 
             for (const { group, icons } of overlayCloneSets) {
+                if (!this.isSaleSessionActive(sessionId)) {
+                    return;
+                }
+
                 await this.playOverlayGroup(group, icons, huckster, panel);
+            }
+
+            if (!this.isSaleSessionActive(sessionId)) {
+                return;
             }
 
             for (const entryId of overlayEntryIds) {
                 panel?.removeIconByEntryId(entryId);
             }
 
-            panel?.syncFromStore();
+            this.purgeSoldInventoryIcons(panel, change.removedEntryIds);
+
+            if (hasBonusSale) {
+                await maybeLayoutShift();
+            }
+
+            await panel?.syncFromStoreAsync();
 
             if (change.basePrice > 0) {
-                huckster.spawnPercentBonusCoins(change.basePrice, sourceNode);
+                await this.playSalePayoutAsync(sourceNode, change.basePrice, huckster);
+            }
+
+            if (!this.isSaleSessionActive(sessionId)) {
+                return;
+            }
+
+            if (useSlowMo && this.slowMoOwnerSessionId === sessionId) {
+                await this.easeTimeScaleUnscaled(1, this.slowMoEaseOut);
+                this.releaseSlowMoForSession(sessionId);
             }
         } catch (error) {
             console.error('[SellBonusOverlay] Sale sequence failed:', error);
             this.hideOverlay();
+            this.restoreSlowMoForSession(sessionId);
             this.cancelTimeScaleTween();
             GameTime.reset();
         } finally {
-            this.cancelTimeScaleTween();
-            GameTime.reset();
-            SellBonusOverlay.isActive = false;
+            this.restoreSlowMoForSession(sessionId);
+
+            if (sessionId === this.saleSessionId) {
+                this.endSaleSession(huckster);
+            }
         }
+    }
+
+    private isSaleSessionActive(sessionId: number) {
+        return sessionId === this.saleSessionId && this.isValid;
+    }
+
+    private endSaleSession(huckster: Huckster | null) {
+        if (huckster?.isValid) {
+            huckster.endSaleFeedbackSession();
+        }
+
+        if (this.activeHuckster === huckster) {
+            this.activeHuckster = null;
+        }
+
+        this.slowMoOwnerSessionId = 0;
+        this.cancelTimeScaleTween();
+        GameTime.reset();
+        GameManager.getPlayer()?.clearSpeedPenaltyState();
+        SellBonusOverlay.isActive = false;
+    }
+
+    private claimSlowMoForSession(sessionId: number) {
+        this.slowMoOwnerSessionId = sessionId;
+    }
+
+    private releaseSlowMoForSession(sessionId: number) {
+        if (this.slowMoOwnerSessionId === sessionId) {
+            this.slowMoOwnerSessionId = 0;
+        }
+    }
+
+    private restoreSlowMoForSession(sessionId: number) {
+        if (this.slowMoOwnerSessionId !== sessionId) {
+            return;
+        }
+
+        this.cancelTimeScaleTween();
+        GameTime.reset();
+        this.slowMoOwnerSessionId = 0;
     }
 
     private async playOverlayGroup(
@@ -198,35 +405,41 @@ export class SellBonusOverlay extends Component {
         huckster: Huckster,
         panel: InventoryPanel | null,
     ) {
+        this.removeInventoryIconsForBonus(panel, group.entryIds);
+
+        await this.flyIconsToHuckster(flyingIcons, huckster);
+        this.hideFlyingIcons(flyingIcons);
+
+        const groupPrice = group.groupBase;
+        await huckster.addSaleFeedback(groupPrice);
+
         this.prepareOverlayRoot();
         const slots = this.resolveBonusSlotTargets(flyingIcons.length);
         this.hideBonusSlotVisuals(slots);
-        await this.flyIconsToSlots(flyingIcons, slots);
+        this.revealFlyingIconsAtHuckster(flyingIcons, huckster);
+        await this.flyIconsFromHucksterToBonusSlots(flyingIcons, huckster, slots);
         this.attachIconsToSlots(flyingIcons, slots);
 
-        await this.easeTimeScaleUnscaled(this.slowMoScale, this.slowMoEaseIn);
         await this.showOverlay(group);
-        await this.easeTimeScaleUnscaled(1, this.slowMoEaseOut);
 
         this.detachIconsForFlight(flyingIcons, panel?.getStableLayer() ?? null);
         this.hideOverlay();
-
-        await this.flyIconsToHuckster(flyingIcons, huckster);
+        await this.flyIconsToHuckster(flyingIcons, huckster, this.bonusIconFlyBonusToHucksterDuration);
+        this.hideFlyingIcons(flyingIcons);
         this.destroyIcons(flyingIcons);
-
-        for (const entryId of group.entryIds) {
-            panel?.removeIconByEntryId(entryId);
-        }
 
         if (this.bonusPayoutDelay > 0) {
             await this.wait(this.bonusPayoutDelay);
         }
 
-        this.grantOverlayReward(huckster, group);
+        await this.grantOverlayReward(huckster, group);
     }
 
     private grantOverlayReward(huckster: Huckster, group: OverlaySellGroup) {
-        huckster.spawnCollectibleBonusCoins(group.bonusAmount, huckster.getPayoutSourceNode());
+        return huckster.spawnCollectibleBonusCoinsAsync(
+            group.bonusAmount,
+            huckster.getPayoutSourceNode(),
+        );
     }
 
     private prepareOverlayRoot() {
@@ -435,6 +648,12 @@ export class SellBonusOverlay extends Component {
         return this.bonusItemContainer;
     }
 
+    private removeInventoryIconsForBonus(panel: InventoryPanel | null, entryIds: readonly string[]) {
+        for (const entryId of entryIds) {
+            panel?.removeIconByEntryId(entryId);
+        }
+    }
+
     private async createFlyingIcons(panel: InventoryPanel | null, group: OverlaySellGroup) {
         const icons: Node[] = [];
         const parent = panel?.getStableLayer() ?? this.resolveBonusItemContainer();
@@ -545,12 +764,61 @@ export class SellBonusOverlay extends Component {
         return huckster.node.getWorldPosition(new Vec3());
     }
 
-    private async flyIconsToHuckster(icons: readonly Node[], huckster: Huckster) {
+    private calcEntriesPrice(entries: readonly InventoryEntry[]) {
+        return entries.reduce((sum, entry) => sum + entry.price * entry.count, 0);
+    }
+
+    private async flyIconsFromHucksterToBonusSlots(
+        icons: readonly Node[],
+        huckster: Huckster,
+        slots: readonly Node[],
+    ) {
         if (icons.length === 0) {
             return;
         }
 
-        const duration = Math.max(0.05, this.bonusIconFlyToHucksterDuration);
+        const hucksterPos = this.getHucksterWorldPosition(huckster);
+        const duration = Math.max(0.05, this.bonusIconFlyFromHucksterDuration);
+        const scaleFactor = Math.max(0.01, this.bonusIconArrivalScale);
+
+        await Promise.all(icons.map((icon, index) => {
+            const slot = slots[index] ?? slots[slots.length - 1];
+            if (!icon?.isValid) {
+                return this.wait(duration);
+            }
+
+            if (!slot?.isValid) {
+                return this.wait(duration);
+            }
+
+            icon.setWorldPosition(hucksterPos);
+
+            const targetPos = slot.getWorldPosition(new Vec3());
+            const targetScale = icon.scale.clone().multiplyScalar(scaleFactor);
+
+            return new Promise<void>((resolve) => {
+                Tween.stopAllByTarget(icon);
+                tween(icon)
+                    .parallel(
+                        tween().to(duration, { worldPosition: targetPos }, { easing: 'sineOut' }),
+                        tween().to(duration, { scale: targetScale }, { easing: 'sineOut' }),
+                    )
+                    .call(resolve)
+                    .start();
+            });
+        }));
+    }
+
+    private async flyIconsToHuckster(
+        icons: readonly Node[],
+        huckster: Huckster,
+        durationSeconds = this.bonusIconFlyToHucksterDuration,
+    ) {
+        if (icons.length === 0) {
+            return;
+        }
+
+        const duration = Math.max(0.05, durationSeconds);
         const getTarget = () => this.getHucksterWorldPosition(huckster);
 
         await Promise.all(icons.map((icon) => new Promise<void>((resolve) => {
@@ -589,11 +857,41 @@ export class SellBonusOverlay extends Component {
         })));
     }
 
+    private hideFlyingIcons(icons: readonly Node[]) {
+        for (const icon of icons) {
+            if (!icon?.isValid) {
+                continue;
+            }
+
+            Tween.stopAllByTarget(icon);
+            icon.active = false;
+        }
+    }
+
+    private revealFlyingIconsAtHuckster(icons: readonly Node[], huckster: Huckster) {
+        const hucksterPos = this.getHucksterWorldPosition(huckster);
+
+        for (const icon of icons) {
+            if (!icon?.isValid) {
+                continue;
+            }
+
+            icon.setWorldPosition(hucksterPos);
+            icon.active = true;
+        }
+    }
+
     private destroyIcons(icons: readonly Node[]) {
         for (const icon of icons) {
             if (icon?.isValid) {
                 icon.destroy();
             }
+        }
+    }
+
+    private purgeSoldInventoryIcons(panel: InventoryPanel | null, entryIds: readonly string[]) {
+        for (const entryId of entryIds) {
+            panel?.removeIconByEntryId(entryId);
         }
     }
 
@@ -607,6 +905,26 @@ export class SellBonusOverlay extends Component {
             removedEntryIds: soldEntries.map((entry) => entry.id),
             totalCount: soldEntries.reduce((sum, entry) => sum + entry.count, 0),
         };
+    }
+
+    private playSalePayoutAsync(sourceNode: Node, amount: number, huckster: Huckster) {
+        const scoreManager = ScoreManager.instance;
+        if (!scoreManager) {
+            return Promise.resolve();
+        }
+
+        return scoreManager.playSalePayoutFromAsync(sourceNode, amount);
+    }
+
+    private playSaleLayoutShiftAsync(panel: InventoryPanel | null, moves: readonly InventoryMove[]) {
+        return new Promise<void>((resolve) => {
+            if (!panel || moves.length === 0) {
+                resolve();
+                return;
+            }
+
+            panel.playSaleLayoutShift(moves, resolve);
+        });
     }
 
     private playSaleAsync(
@@ -629,6 +947,12 @@ export class SellBonusOverlay extends Component {
             cancelAnimationFrame(this.timeScaleFrameId);
             this.timeScaleFrameId = 0;
         }
+
+        if (this.timeScaleTweenResolve) {
+            const resolve = this.timeScaleTweenResolve;
+            this.timeScaleTweenResolve = null;
+            resolve();
+        }
     }
 
     private easeTimeScaleUnscaled(target: number, durationSeconds: number) {
@@ -643,6 +967,8 @@ export class SellBonusOverlay extends Component {
         const startTimestamp = performance.now();
 
         return new Promise<void>((resolve) => {
+            this.timeScaleTweenResolve = resolve;
+
             const step = () => {
                 const elapsed = (performance.now() - startTimestamp) / 1000;
                 const ratio = Math.min(1, elapsed / durationSeconds);
@@ -652,6 +978,9 @@ export class SellBonusOverlay extends Component {
                 if (ratio >= 1) {
                     GameTime.scale = target;
                     this.timeScaleFrameId = 0;
+                    if (this.timeScaleTweenResolve === resolve) {
+                        this.timeScaleTweenResolve = null;
+                    }
                     resolve();
                     return;
                 }

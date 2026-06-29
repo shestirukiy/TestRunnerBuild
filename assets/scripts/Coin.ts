@@ -5,6 +5,7 @@ import { InventoryPanel } from './inventory/InventoryPanel';
 import { ItemDatabase, ItemRecord, CollectibleKindOption, ProductItemIdOption, PRODUCT_ITEM_ID_TO_VALUE } from './ItemDatabase';
 import { GameManager } from './GameManager';
 import { IconOutlineCopies } from './IconOutlineCopies';
+import { applySpritePreservingSize } from './MoneySpawnUtils';
 
 const { ccclass, property } = _decorator;
 const MONEY_ICON_UUID = '119e754c-14be-4944-8c40-4ad26a8b5d76@f9941';
@@ -49,6 +50,7 @@ export class Coin extends Component {
 
     private collected = false;
     private randomItemApplied = false;
+    private moneySpriteLocked = false;
     private sprite: Sprite | null = null;
     private activeIconUuid: string | null = null;
 
@@ -103,9 +105,27 @@ export class Coin extends Component {
     }
 
     public configureMoneyDrop(amount: number) {
+        this.configureMoneyVisual(amount, null);
+    }
+
+    public configureMoneyVisual(amount: number, spriteFrame: SpriteFrame | null) {
         this.collectibleKind = CollectibleKindOption.Money;
         this.customMoneyAmount = Math.max(0, Math.floor(amount));
         this.collected = false;
+        this.setOutlineEnabled(false);
+
+        if (spriteFrame) {
+            const sprite = this.sprite ?? this.getComponent(Sprite);
+            if (sprite) {
+                this.moneySpriteLocked = true;
+                this.activeIconUuid = null;
+                applySpritePreservingSize(sprite, spriteFrame);
+                this.refreshOutline();
+            }
+            return;
+        }
+
+        this.moneySpriteLocked = false;
         this.syncFromDatabase();
     }
 
@@ -152,6 +172,10 @@ export class Coin extends Component {
             this.setOutlineEnabled(false);
 
             if (this.collectibleKind === CollectibleKindOption.Money) {
+                if (this.moneySpriteLocked) {
+                    return;
+                }
+
                 void this.updateSpriteFromIconUuid(MONEY_ICON_UUID);
                 return;
             }

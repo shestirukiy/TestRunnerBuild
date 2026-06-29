@@ -1,5 +1,10 @@
 import type { ItemCategory, ItemRecord, ItemValue } from '../ItemDatabase';
 
+export type InventoryCellDisplay = {
+    price: number;
+    count: number;
+};
+
 export type InventoryEntry = {
     id: string;
     itemId: string;
@@ -68,6 +73,7 @@ export type InventorySaleChange = {
     bonusPrice: number;
     totalPrice: number;
     totalCount: number;
+    layoutMoves: InventoryMove[];
 };
 
 export type InventorySaleResult = {

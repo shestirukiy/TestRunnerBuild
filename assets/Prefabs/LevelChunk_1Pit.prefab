@@ -34,14 +34,14 @@
     "_active": true,
     "_components": [
       {
-        "__id__": 34
+        "__id__": 36
       },
       {
-        "__id__": 36
+        "__id__": 38
       }
     ],
     "_prefab": {
-      "__id__": 38
+      "__id__": 40
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -416,8 +416,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 1.730499999999954,
-      "y": -216.3025,
+      "x": 1.73,
+      "y": -327.709,
       "z": 0
     },
     "_lrot": {
@@ -594,6 +594,9 @@
       },
       {
         "__id__": 33
+      },
+      {
+        "__id__": 34
       }
     ],
     "removedComponents": []
@@ -608,8 +611,8 @@
     ],
     "value": {
       "__type__": "cc.Vec3",
-      "x": -57.740673339399336,
-      "y": -209.5427661510463,
+      "x": -57.741,
+      "y": -324.377,
       "z": 0
     }
   },
@@ -661,6 +664,26 @@
     }
   },
   {
+    "__type__": "CCPropertyOverrideInfo",
+    "targetInfo": {
+      "__id__": 35
+    },
+    "propertyPath": [
+      "_contentSize"
+    ],
+    "value": {
+      "__type__": "cc.Size",
+      "width": 312.9,
+      "height": 89.7
+    }
+  },
+  {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "20D+x5iahN5YylexmpgFyx"
+    ]
+  },
+  {
     "__type__": "cc.UITransform",
     "_name": "",
     "_objFlags": 0,
@@ -670,7 +693,7 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 35
+      "__id__": 37
     },
     "_contentSize": {
       "__type__": "cc.Size",
@@ -698,7 +721,7 @@
     },
     "_enabled": false,
     "__prefab": {
-      "__id__": 37
+      "__id__": 39
     },
     "_customMaterial": null,
     "_srcBlendFactor": 2,

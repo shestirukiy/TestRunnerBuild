@@ -2,6 +2,8 @@ import { _decorator, CCFloat, Component, Enum, find, Node, Vec3 } from 'cc';
 import { GameManager } from './GameManager';
 import { GameTime } from './GameTime';
 import { Player } from './Player';
+import { ByeOverlay } from './ByeOverlay';
+import { SellBonusOverlay } from './SellBonusOverlay';
 
 const { ccclass, property } = _decorator;
 
@@ -44,6 +46,7 @@ export class PoliceChaser extends Component {
 
     update(deltaTime: number) {
         if (!GameManager.gameStarted || GameManager.isGamePaused) return;
+        if (SellBonusOverlay.isActive || ByeOverlay.isActive) return;
 
         const player = this.getPlayer();
         if (!player) return;
