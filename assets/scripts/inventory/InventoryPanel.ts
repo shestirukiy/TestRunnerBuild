@@ -201,7 +201,7 @@ export class InventoryPanel extends Component implements InventoryAnimatorHost {
         }
 
         this.cellCount = this.cellStates.length;
-        this.ensureServices();
+        this.updateLayoutCellCount();
         this.ensureIconsRenderOnTop(container);
         this.syncCellValues();
 
@@ -300,8 +300,18 @@ export class InventoryPanel extends Component implements InventoryAnimatorHost {
 
     private rebuildView() {
         this.buildCells();
+        this.iconView?.resetTracking();
         this.ensureServices();
         this.syncFromStore();
+    }
+
+    private updateLayoutCellCount() {
+        this.layout?.updateConfig({
+            cellCount: this.cellStates.length,
+            cellStartX: this.cellStartX,
+            cellStartY: this.cellStartY,
+            cellSpacing: this.cellSpacing,
+        });
     }
 
     private ensureServices() {
@@ -310,18 +320,37 @@ export class InventoryPanel extends Component implements InventoryAnimatorHost {
             return;
         }
 
-        this.layout = new InventoryLayout({
+        this.iconContainer = this.ensureIconContainer(container);
+        const containerTransform = container.getComponent(UITransform);
+        const slotContentSize = this.cellStates[0]?.baseContentSize ?? new Size(60, 60);
+        const layoutConfig = {
             cellStartX: this.cellStartX,
             cellStartY: this.cellStartY,
             cellSpacing: this.cellSpacing,
             cellCount: this.cellStates.length,
-        });
+        };
 
-        this.iconContainer = this.ensureIconContainer(container);
-        const containerTransform = container.getComponent(UITransform);
-        const slotContentSize = this.cellStates[0]?.baseContentSize ?? new Size(60, 60);
+        if (!this.layout) {
+            this.layout = new InventoryLayout(layoutConfig);
+        } else {
+            this.layout.updateConfig(layoutConfig);
+        }
 
-        this.iconView = new InventoryIconView({
+        if (!this.iconView) {
+            this.iconView = new InventoryIconView({
+                iconContainer: this.iconContainer,
+                containerTransform,
+                layout: this.layout,
+                slotContentSize,
+                outlineMaterial: this.inventoryOutlineMaterial,
+                onRequestOutlineMaterial: () => this.inventoryOutlineMaterial,
+                onInventoryChanged: () => this.syncCellValues(),
+            });
+            this.animator = new InventoryAnimator(this, this.layout, this.iconView);
+            return;
+        }
+
+        this.iconView.updateConfig({
             iconContainer: this.iconContainer,
             containerTransform,
             layout: this.layout,
@@ -330,8 +359,6 @@ export class InventoryPanel extends Component implements InventoryAnimatorHost {
             onRequestOutlineMaterial: () => this.inventoryOutlineMaterial,
             onInventoryChanged: () => this.syncCellValues(),
         });
-
-        this.animator = new InventoryAnimator(this, this.layout, this.iconView);
     }
 
     private resolvePreferredSlotIndex(): number | null {

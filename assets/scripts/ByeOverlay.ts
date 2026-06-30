@@ -37,13 +37,14 @@ export class ByeOverlay extends Component {
         }
 
         const candidates = [
+            find('Canvas/UILayer/OverlayBye'),
             find('Canvas/OverlayBye'),
             find('OverlayBye'),
         ];
 
         for (const candidate of candidates) {
             const overlay = candidate?.getComponent(ByeOverlay);
-            if (overlay?.isValid) {
+            if (overlay?.isValid && overlay.node?.isValid) {
                 ByeOverlay.instance = overlay;
                 return overlay;
             }
@@ -116,6 +117,22 @@ export class ByeOverlay extends Component {
     bagProductIcon: Node | null = null;
 
     @property({
+        type: Node,
+        group: SELLER_PRESENTATION_GROUP,
+        displayName: 'Car Seller Character',
+        tooltip: 'Персонаж продавца автомобиля в оверлее',
+    })
+    carSellerCharacter: Node | null = null;
+
+    @property({
+        type: Node,
+        group: SELLER_PRESENTATION_GROUP,
+        displayName: 'Car Product Icon',
+        tooltip: 'Иконка автомобиля в оверлее покупки',
+    })
+    carProductIcon: Node | null = null;
+
+    @property({
         type: CCFloat,
         group: BUY_SLOW_MO_GROUP,
         displayName: 'Scale',
@@ -147,6 +164,7 @@ export class ByeOverlay extends Component {
     private buySessionId = 0;
     private flyingProductIcon: Node | null = null;
     private purchaseFeedbackPausedGame = false;
+    private controlledOverlayDisable = false;
 
     public static abortIfActive() {
         ByeOverlay.getInstance()?.abortBuySession();
@@ -165,13 +183,12 @@ export class ByeOverlay extends Component {
         this.activeSeller = null;
         this.purchasing = false;
         this.resetSellerPresentation();
-        this.node.active = false;
-        ByeOverlay.isActive = false;
+        this.setOverlayNodeActive(false);
     }
 
     onLoad() {
         ByeOverlay.instance = this;
-        this.node.active = false;
+        this.setOverlayNodeActive(false);
         this.resolveReferences();
         this.resetSellerPresentation();
         this.bindBuyButton();
@@ -192,6 +209,14 @@ export class ByeOverlay extends Component {
         input.off(Input.EventType.TOUCH_START, this.onBackdropTap, this);
         input.off(Input.EventType.MOUSE_DOWN, this.onBackdropTap, this);
 
+        if (this.controlledOverlayDisable) {
+            this.cancelTimeScaleTween();
+            if (!ByeOverlay.isActive) {
+                GameTime.reset();
+            }
+            return;
+        }
+
         if (ByeOverlay.isActive) {
             this.abortBuySession();
             return;
@@ -206,6 +231,10 @@ export class ByeOverlay extends Component {
             return;
         }
 
+        if (!seller?.isValid || !seller.node?.isValid) {
+            return;
+        }
+
         if (!seller.canActivateBuyOverlay()) {
             return;
         }
@@ -214,17 +243,21 @@ export class ByeOverlay extends Component {
         ByeOverlay.isActive = true;
         this.activeSeller = seller;
         this.purchasing = false;
-        seller.beginBuyFeedbackSession();
-        GameManager.getPlayer()?.clearSpeedPenaltyState();
-        this.resolveReferences();
-        this.syncOverlayPresentation();
-        this.applySellerPresentation(seller.getOfferKind());
-        this.showOverlayUi();
-        this.node.setPosition(0, 0, 0);
-        this.node.active = true;
-        this.refreshOfferView(seller);
 
         try {
+            if (!this.node?.isValid) {
+                throw new Error('[ByeOverlay] Overlay node is missing.');
+            }
+
+            seller.beginBuyFeedbackSession();
+            GameManager.getPlayer()?.clearSpeedPenaltyState();
+            this.resolveReferences();
+            this.syncOverlayPresentation();
+            this.node.setPosition(0, 0, 0);
+            this.showOverlayUi();
+            this.applySellerPresentation(seller.getOfferKind());
+            this.refreshOfferView(seller);
+
             await this.easeTimeScaleUnscaled(this.slowMoScale, this.slowMoEaseIn);
 
             if (!this.isBuySessionActive(sessionId)) {
@@ -251,6 +284,10 @@ export class ByeOverlay extends Component {
                 console.error('[ByeOverlay] Failed to restore time scale:', error);
             }
 
+            if (sessionId !== this.buySessionId) {
+                return;
+            }
+
             this.cancelTimeScaleTween();
             GameTime.reset();
             GameManager.getPlayer()?.clearSpeedPenaltyState();
@@ -258,8 +295,7 @@ export class ByeOverlay extends Component {
             this.activeSeller?.endBuyFeedbackSession();
             this.activeSeller = null;
             this.resetSellerPresentation();
-            this.node.active = false;
-            ByeOverlay.isActive = false;
+            this.setOverlayNodeActive(false);
         }
     }
 
@@ -290,11 +326,13 @@ export class ByeOverlay extends Component {
         this.hideOverlayUi();
 
         try {
-            const purchased = offer === 'watermelon'
-                ? manager.tryBuyWatermelon()
-                : offer === 'jump'
-                    ? manager.tryBuyJumpUpgrade()
-                    : manager.tryBuyInventoryUpgrade();
+            const purchased = offer === 'car'
+                ? manager.tryBuyCar()
+                : offer === 'watermelon'
+                    ? manager.tryBuyWatermelon()
+                    : offer === 'jump'
+                        ? manager.tryBuyJumpUpgrade()
+                        : manager.tryBuyInventoryUpgrade();
 
             if (!purchased) {
                 this.showOverlayUi();
@@ -305,6 +343,11 @@ export class ByeOverlay extends Component {
             await this.runPurchaseFeedbackSequence(seller, price, sessionId);
 
             if (!this.isBuySessionActive(sessionId)) {
+                return;
+            }
+
+            if (offer === 'car') {
+                GameManager.getPlayer()?.triggerGameWin();
                 return;
             }
 
@@ -492,13 +535,34 @@ export class ByeOverlay extends Component {
     }
 
     private showOverlayUi() {
+        if (!this.node?.isValid) {
+            return;
+        }
+
+        this.setOverlayNodeActive(true);
+
         for (const child of this.node.children) {
             child.active = true;
         }
+    }
 
-        if (this.activeSeller?.isValid) {
-            this.applySellerPresentation(this.activeSeller.getOfferKind());
+    private setOverlayNodeActive(active: boolean) {
+        if (!this.node?.isValid) {
+            if (!active) {
+                ByeOverlay.isActive = false;
+            }
+            return;
         }
+
+        if (!active) {
+            this.controlledOverlayDisable = true;
+            ByeOverlay.isActive = false;
+            this.node.active = false;
+            this.controlledOverlayDisable = false;
+            return;
+        }
+
+        this.node.active = true;
     }
 
     private onBackdropTap(event: EventTouch | EventMouse) {
@@ -535,7 +599,9 @@ export class ByeOverlay extends Component {
             ? GameManager.getJumpUpgradeLevel()
             : offer === 'inventory'
                 ? GameManager.getInventoryUpgradeLevel()
-                : GameManager.getWatermelonPurchaseLevel();
+                : offer === 'watermelon'
+                    ? GameManager.getWatermelonPurchaseLevel()
+                    : 0;
 
         if (this.titleLabel) {
             this.titleLabel.string = productLabel;
@@ -546,7 +612,9 @@ export class ByeOverlay extends Component {
         }
 
         if (this.statusLabel) {
-            if (offer === 'watermelon') {
+            if (offer === 'car') {
+                this.statusLabel.string = 'Побег от ментов';
+            } else if (offer === 'watermelon') {
                 this.statusLabel.string = `Арбуз: ${level} → ${level + 1}`;
             } else {
                 const offerTitle = offer === 'jump' ? 'Прыжок' : 'Инвентарь';
@@ -562,6 +630,10 @@ export class ByeOverlay extends Component {
     }
 
     private getOfferPrice(manager: GameManager, offer: SellerOfferKind) {
+        if (offer === 'car') {
+            return manager.getCarPrice();
+        }
+
         if (offer === 'watermelon') {
             return manager.getWatermelonPrice();
         }
@@ -578,7 +650,7 @@ export class ByeOverlay extends Component {
     }
 
     private bindBuyButton() {
-        if (!this.buyButton) {
+        if (!this.buyButton?.node?.isValid) {
             return;
         }
 
@@ -590,6 +662,10 @@ export class ByeOverlay extends Component {
     }
 
     private resolveReferences() {
+        if (!this.node?.isValid) {
+            return;
+        }
+
         if (!this.titleLabel) {
             this.titleLabel = this.node.getChildByName('Title')?.getComponent(Label)
                 ?? this.findLabelByName('Title');
@@ -597,6 +673,7 @@ export class ByeOverlay extends Component {
 
         if (!this.priceLabel) {
             this.priceLabel = this.node.getChildByName('Price')?.getComponent(Label)
+                ?? this.node.getChildByPath('ShopPriceBar/Price')?.getComponent(Label)
                 ?? this.node.getChildByPath('Overlay/Price')?.getComponent(Label)
                 ?? this.findLabelByName('Price');
         }
@@ -639,6 +716,15 @@ export class ByeOverlay extends Component {
             this.bagProductIcon = this.node.getChildByName('BagProductIcon');
         }
 
+        if (!this.carSellerCharacter) {
+            this.carSellerCharacter = this.node.getChildByName('CarSellerChar');
+        }
+
+        if (!this.carProductIcon) {
+            this.carProductIcon = this.node.getChildByName('IconCar')
+                ?? this.node.getChildByName('CarProductIcon');
+        }
+
         this.bindBuyButton();
     }
 
@@ -658,6 +744,11 @@ export class ByeOverlay extends Component {
                 offer: 'inventory' as SellerOfferKind,
                 character: this.bagSellerCharacter,
                 icon: this.bagProductIcon,
+            },
+            {
+                offer: 'car' as SellerOfferKind,
+                character: this.carSellerCharacter,
+                icon: this.carProductIcon,
             },
         ];
     }
@@ -681,6 +772,10 @@ export class ByeOverlay extends Component {
     private getProductIconNode(offer: SellerOfferKind) {
         if (offer === 'watermelon') {
             return this.watermelonProductIcon;
+        }
+
+        if (offer === 'car') {
+            return this.carProductIcon;
         }
 
         if (offer === 'jump') {
@@ -732,6 +827,10 @@ export class ByeOverlay extends Component {
     }
 
     private findLabelByName(name: string) {
+        if (!this.node?.isValid) {
+            return null;
+        }
+
         for (const label of this.node.getComponentsInChildren(Label)) {
             if (label.node.name === name) {
                 return label;

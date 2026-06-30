@@ -39,6 +39,8 @@ export type InventoryIconViewConfig = {
 
 export class InventoryIconView {
     private readonly icons = new Map<string, IconVisual>();
+    private readonly ensureIconPromises = new Map<string, Promise<IconVisual | null>>();
+    private syncTask: Promise<void> = Promise.resolve();
     private config: InventoryIconViewConfig;
     private defaultOutlineMaterialLoading = false;
     private cachedOutlineMaterial: Material | null = null;
@@ -123,7 +125,13 @@ export class InventoryIconView {
             }
         }
 
+        this.reconcileSlotOccupancy(activeEntries);
         this.reconcileUntrackedContainerChildren();
+    }
+
+    public resetTracking() {
+        this.icons.clear();
+        this.ensureIconPromises.clear();
     }
 
     public detachIconForFlight(entryId: string) {
@@ -144,6 +152,13 @@ export class InventoryIconView {
     }
 
     public async syncInstantAsync(entries: readonly InventoryEntry[]) {
+        this.syncTask = this.syncTask
+            .catch(() => undefined)
+            .then(() => this.syncInstantInternal(entries));
+        return this.syncTask;
+    }
+
+    private async syncInstantInternal(entries: readonly InventoryEntry[]) {
         const activeIds = new Set(entries.map((entry) => entry.id));
 
         for (const entryId of [...this.icons.keys()]) {
@@ -152,13 +167,34 @@ export class InventoryIconView {
             }
         }
 
-        const placementTasks = entries
-            .filter((entry) => entry.slotIndex !== null && entry.slotIndex >= 0)
-            .map((entry) => this.ensureIcon(entry));
+        for (const entry of entries) {
+            if (entry.slotIndex === null || entry.slotIndex < 0) {
+                continue;
+            }
 
-        await Promise.all(placementTasks);
+            await this.ensureIcon(entry);
+        }
+
+        this.reconcileSlotOccupancy(entries);
         this.reconcileUntrackedContainerChildren();
         this.notifyChanged();
+    }
+
+    private reconcileSlotOccupancy(entries: readonly InventoryEntry[]) {
+        const ownerBySlot = new Map<number, string>();
+
+        for (const entry of entries) {
+            if (entry.slotIndex !== null && entry.slotIndex >= 0) {
+                ownerBySlot.set(entry.slotIndex, entry.id);
+            }
+        }
+
+        for (const [entryId, visual] of this.icons) {
+            const ownerId = ownerBySlot.get(visual.slotIndex);
+            if (ownerId !== entryId) {
+                this.removeIcon(entryId);
+            }
+        }
     }
 
     private reconcileUntrackedContainerChildren() {
@@ -180,16 +216,27 @@ export class InventoryIconView {
                 continue;
             }
 
-            if (!child.name.startsWith('Icon_')) {
-                continue;
+            if (child.name.startsWith('Icon_') || child.name === 'OverflowDropVisual') {
+                Tween.stopAllByTarget(child);
+                child.destroy();
             }
-
-            Tween.stopAllByTarget(child);
-            child.destroy();
         }
     }
 
     public async ensureIcon(entry: InventoryEntry, cachedSpriteFrame: SpriteFrame | null = null) {
+        const pending = this.ensureIconPromises.get(entry.id);
+        if (pending) {
+            return pending;
+        }
+
+        const task = this.ensureIconInternal(entry, cachedSpriteFrame).finally(() => {
+            this.ensureIconPromises.delete(entry.id);
+        });
+        this.ensureIconPromises.set(entry.id, task);
+        return task;
+    }
+
+    private async ensureIconInternal(entry: InventoryEntry, cachedSpriteFrame: SpriteFrame | null = null) {
         if (entry.slotIndex === null || entry.slotIndex < 0) {
             return null;
         }

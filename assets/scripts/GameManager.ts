@@ -28,6 +28,7 @@ export class GameManager extends Component {
     public static jumpUpgradeLevel = 0;
     public static inventoryUpgradeLevel = 0;
     public static watermelonPurchaseLevel = 0;
+    public static carPurchased = false;
 
     @property({
         type: CCInteger,
@@ -89,6 +90,15 @@ export class GameManager extends Component {
         tooltip: 'Цена каждой покупки арбуза по порядку. После последней — повторяется финальная цена',
     })
     watermelonPrices: number[] = [500, 1500, 4000, 8000];
+
+    @property({
+        type: CCInteger,
+        group: 'Run Upgrades (Inspector Test)',
+        displayName: 'Car Price',
+        tooltip: 'Единственная цена покупки автомобиля у продавца. После покупки — победа в игре',
+        min: 0,
+    })
+    carPrice = 25000;
 
     @property({
         type: CCInteger,
@@ -202,6 +212,16 @@ export class GameManager extends Component {
         return this.resolvePrice(this.watermelonPrices, GameManager.watermelonPurchaseLevel);
     }
 
+    public getCarPrice(): number {
+        return Math.max(0, Math.floor(this.carPrice));
+    }
+
+    public canBuyCar(): boolean {
+        return !GameManager.carPurchased
+            && this.getCarPrice() > 0
+            && ScoreManager.instance?.canAfford(this.getCarPrice()) === true;
+    }
+
     public canBuyWatermelon(): boolean {
         return this.getWatermelonPrice() > 0
             && ScoreManager.instance?.canAfford(this.getWatermelonPrice()) === true;
@@ -217,7 +237,25 @@ export class GameManager extends Component {
         return true;
     }
 
-    public canPurchaseOffer(offer: 'jump' | 'inventory' | 'watermelon'): boolean {
+    public tryBuyCar(): boolean {
+        if (GameManager.carPurchased) {
+            return false;
+        }
+
+        const price = this.getCarPrice();
+        if (price <= 0 || !ScoreManager.instance?.spend(price)) {
+            return false;
+        }
+
+        GameManager.carPurchased = true;
+        return true;
+    }
+
+    public canPurchaseOffer(offer: 'jump' | 'inventory' | 'watermelon' | 'car'): boolean {
+        if (offer === 'car') {
+            return this.canBuyCar();
+        }
+
         if (offer === 'watermelon') {
             return this.canBuyWatermelon();
         }
@@ -268,6 +306,7 @@ export class GameManager extends Component {
         GameManager.watermelonPurchaseLevel = manager
             ? Math.max(0, Math.floor(manager.watermelonPurchaseLevelStart))
             : 0;
+        GameManager.carPurchased = false;
     }
 
     public beginRun() {

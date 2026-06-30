@@ -499,6 +499,12 @@ export class Player extends Component {
         this.gameOver();
     }
 
+    public triggerGameWin() {
+        if (this.isGameOver) return;
+
+        this.winScreen();
+    }
+
     public triggerSpeedPenaltyDamage(): boolean {
         if (this.isInvulnerable || this.isGameOver) return false;
         if (SellBonusOverlay.isActive || ByeOverlay.isActive) return false;

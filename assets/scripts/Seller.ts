@@ -26,14 +26,16 @@ export enum SellerProductOption {
     Watermelons,
     Seeds,
     Bags,
+    Car,
 }
 
-export type SellerOfferKind = 'jump' | 'inventory' | 'watermelon';
+export type SellerOfferKind = 'jump' | 'inventory' | 'watermelon' | 'car';
 
 export const SELLER_PRODUCT_LABELS: Record<SellerProductOption, string> = {
     [SellerProductOption.Watermelons]: 'Арбузы',
     [SellerProductOption.Seeds]: 'Семечки',
     [SellerProductOption.Bags]: 'Сумки',
+    [SellerProductOption.Car]: 'Автомобиль',
 };
 
 export function resolveSellerOffer(product: SellerProductOption): SellerOfferKind {
@@ -45,6 +47,10 @@ export function resolveSellerOffer(product: SellerProductOption): SellerOfferKin
         return 'watermelon';
     }
 
+    if (product === SellerProductOption.Car) {
+        return 'car';
+    }
+
     return 'jump';
 }
 
@@ -53,7 +59,7 @@ export class Seller extends Component {
     @property({
         type: Enum(SellerProductOption),
         displayName: 'Accepted Category',
-        tooltip: 'Тип товара продавца: арбузы — препятствие на дороге, семечки — прыжок, сумки — инвентарь',
+        tooltip: 'Тип товара продавца: арбузы — препятствие на дороге, семечки — прыжок, сумки — инвентарь, автомобиль — победа',
     })
     acceptedCategory = SellerProductOption.Watermelons;
 
@@ -157,6 +163,10 @@ export class Seller extends Component {
     private buyFeedbackCountFrameId = 0;
 
     onLoad() {
+        if (!this.node?.isValid) {
+            return;
+        }
+
         if (!this.sellerPers) {
             this.sellerPers = this.node.getChildByName('SellerPers')
                 ?? this.node.getChildByName('HucksterPers');
@@ -245,6 +255,10 @@ export class Seller extends Component {
     }
 
     public beginBuyFeedbackSession() {
+        if (!this.node?.isValid) {
+            return;
+        }
+
         this.buyFeedbackSessionActive = true;
         this.buyFeedbackDisplayedTotal = 0;
         this.cancelBuyFeedbackCountTween();
@@ -271,6 +285,12 @@ export class Seller extends Component {
         }
 
         const offer = this.getOfferKind();
+        if (offer === 'car') {
+            const price = manager.getCarPrice();
+            this.buyAmountLabel.string = manager.canBuyCar() ? `${price}₽` : '';
+            return;
+        }
+
         if (offer === 'watermelon') {
             const price = manager.getWatermelonPrice();
             this.buyAmountLabel.string = manager.canBuyWatermelon() ? `${price}₽` : '';
@@ -317,6 +337,10 @@ export class Seller extends Component {
     private bindTrigger() {
         this.unbindTrigger();
 
+        if (!this.node?.isValid) {
+            return;
+        }
+
         const triggerNode = this.buyTrigger
             ?? this.node.getChildByName('BuyTrigger')
             ?? this.node.getChildByName('SellTrigger');
@@ -348,7 +372,9 @@ export class Seller extends Component {
             console.error('[Seller] Overlay sequence failed:', error);
         }).finally(() => {
             this.interacting = false;
-            this.refreshBuyAmountLabel();
+            if (this.node?.isValid) {
+                this.refreshBuyAmountLabel();
+            }
         });
     }
 
@@ -421,6 +447,10 @@ export class Seller extends Component {
     }
 
     private resolveBuyFeedbackReferences() {
+        if (!this.node?.isValid) {
+            return;
+        }
+
         if (!this.buyAmountLabel) {
             const labelNode = this.node.getChildByName('BuyAmountLabel')
                 ?? this.node.getChildByName('SaleAmountLabel-001')
