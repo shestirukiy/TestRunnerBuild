@@ -3,6 +3,7 @@ import { ScoreManager } from './ScoreManager';
 import { InventoryStore } from './InventoryStore';
 import { InventoryPanel } from './inventory/InventoryPanel';
 import { ItemDatabase, ItemRecord, CollectibleKindOption, ProductItemIdOption, PRODUCT_ITEM_ID_TO_VALUE } from './ItemDatabase';
+import './LootPicker';
 import { GameManager } from './GameManager';
 import { IconOutlineCopies } from './IconOutlineCopies';
 import { applySpritePreservingSize } from './MoneySpawnUtils';
@@ -161,7 +162,9 @@ export class Coin extends Component {
 
         this.randomItemApplied = true;
         const currentItemId = this.getSelectedItemId();
-        const randomRecord = ItemDatabase.pickRandomItem(currentItemId ?? undefined);
+        const randomRecord = ItemDatabase.pickRandomItem(currentItemId ?? undefined, {
+            worldY: this.node.worldPosition.y,
+        });
         if (!randomRecord) return;
 
         this.itemId = this.findItemIdOptionByValue(randomRecord.id) ?? this.itemId;

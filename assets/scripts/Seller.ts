@@ -38,6 +38,24 @@ export const SELLER_PRODUCT_LABELS: Record<SellerProductOption, string> = {
     [SellerProductOption.Car]: 'Автомобиль',
 };
 
+/** Оффер ещё можно купить когда-нибудь (деньги не учитываются). */
+export function isSellerOfferAvailable(offer: SellerOfferKind): boolean {
+    const manager = GameManager.getInstance();
+
+    switch (offer) {
+        case 'car':
+            return !GameManager.carPurchased && (manager?.getCarPrice() ?? 0) > 0;
+        case 'watermelon':
+            return (manager?.getWatermelonPrice() ?? 0) > 0;
+        case 'jump':
+            return GameManager.getJumpUpgradeLevel() < JUMP_UPGRADE_MAX;
+        case 'inventory':
+            return GameManager.getInventoryUpgradeLevel() < (manager?.maxInventoryUpgradeLevel ?? 4);
+        default:
+            return false;
+    }
+}
+
 export function resolveSellerOffer(product: SellerProductOption): SellerOfferKind {
     if (product === SellerProductOption.Bags) {
         return 'inventory';
@@ -200,6 +218,10 @@ export class Seller extends Component {
         return resolveSellerOffer(this.acceptedCategory);
     }
 
+    public hasAvailableOffer() {
+        return isSellerOfferAvailable(this.getOfferKind());
+    }
+
     public canActivateBuyOverlay() {
         const manager = GameManager.getInstance();
         if (!manager) {
@@ -287,21 +309,17 @@ export class Seller extends Component {
         const offer = this.getOfferKind();
         if (offer === 'car') {
             const price = manager.getCarPrice();
-            this.buyAmountLabel.string = manager.canBuyCar() ? `${price}₽` : '';
+            this.buyAmountLabel.string = isSellerOfferAvailable('car') && price > 0 ? `${price}₽` : '';
             return;
         }
 
         if (offer === 'watermelon') {
             const price = manager.getWatermelonPrice();
-            this.buyAmountLabel.string = manager.canBuyWatermelon() ? `${price}₽` : '';
+            this.buyAmountLabel.string = isSellerOfferAvailable('watermelon') && price > 0 ? `${price}₽` : '';
             return;
         }
 
-        const hasNextUpgrade = offer === 'jump'
-            ? GameManager.getJumpUpgradeLevel() < JUMP_UPGRADE_MAX
-            : GameManager.getInventoryUpgradeLevel() < manager.maxInventoryUpgradeLevel;
-
-        if (!hasNextUpgrade) {
+        if (!isSellerOfferAvailable(offer)) {
             this.buyAmountLabel.string = '';
             return;
         }
@@ -508,4 +526,29 @@ export class Seller extends Component {
             }
         }, this.watermelonLifetime);
     }
+}
+
+export function resolveSellerOfferFromPrefab(prefab: Prefab | null | undefined): SellerOfferKind | null {
+    if (!prefab) {
+        return null;
+    }
+
+    const root = prefab.data as Node | null | undefined;
+    const seller = root?.getComponent?.(Seller)
+        ?? root?.getComponentInChildren?.(Seller)
+        ?? null;
+    if (seller) {
+        return seller.getOfferKind();
+    }
+
+    return resolveSellerOfferFromName(prefab.name ?? '');
+}
+
+function resolveSellerOfferFromName(name: string): SellerOfferKind | null {
+    const normalized = name.toLowerCase();
+    if (normalized.includes('watermelon')) return 'watermelon';
+    if (normalized.includes('car')) return 'car';
+    if (normalized.includes('bag')) return 'inventory';
+    if (normalized.includes('seed')) return 'jump';
+    return null;
 }

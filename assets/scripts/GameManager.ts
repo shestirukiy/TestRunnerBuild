@@ -2,6 +2,8 @@ import { _decorator, CCFloat, CCInteger, Component, Node, Vec3, find } from 'cc'
 import { GameTime } from './GameTime';
 import { InventoryPanel } from './inventory/InventoryPanel';
 import { InventoryStore } from './inventory/InventoryStore';
+import { LootProgression } from './LootProgression';
+import { LootProgressionSettings } from './LootProgressionSettings';
 import { Player } from './Player';
 import { LevelGenerator } from './LevelGenerator';
 import { ScoreManager } from './ScoreManager';
@@ -115,12 +117,11 @@ export class GameManager extends Component {
     private lastSyncedAnimationScale = 1;
 
     onLoad() {
-        if (GameManager.instance && GameManager.instance !== this) {
-            this.destroy();
-            return;
-        }
-
         GameManager.instance = this;
+        if (!this.getComponent(LootProgressionSettings)) {
+            this.addComponent(LootProgressionSettings);
+        }
+        LootProgression.registerSettings(this.getComponent(LootProgressionSettings));
         this.syncInspectorUpgradeLevels();
     }
 
@@ -148,6 +149,7 @@ export class GameManager extends Component {
         if (scrollSpeed === 0) return;
 
         const offset = -scrollSpeed * GameTime.delta(deltaTime);
+        LootProgression.addDistance(Math.abs(offset));
         for (const target of this.levelChunkTargets) {
             if (!target || !target.isValid) continue;
             if (target === this.node) continue;
@@ -296,20 +298,23 @@ export class GameManager extends Component {
     }
 
     public static resetRunProgression() {
-        const manager = GameManager.getInstance();
-        GameManager.jumpUpgradeLevel = manager
-            ? manager.clampJumpLevel(manager.jumpUpgradeLevelStart)
-            : 0;
-        GameManager.inventoryUpgradeLevel = manager
-            ? Math.max(0, Math.floor(manager.inventoryUpgradeLevelStart))
-            : 0;
-        GameManager.watermelonPurchaseLevel = manager
-            ? Math.max(0, Math.floor(manager.watermelonPurchaseLevelStart))
-            : 0;
+        // Statics survive loadScene — always clear first, then apply inspector start values.
+        GameManager.jumpUpgradeLevel = 0;
+        GameManager.inventoryUpgradeLevel = 0;
+        GameManager.watermelonPurchaseLevel = 0;
         GameManager.carPurchased = false;
+        GameManager.playerRuntimeTuning = null;
+
+        const manager = GameManager.getInstance();
+        if (!manager?.isValid) {
+            return;
+        }
+
+        manager.syncInspectorUpgradeLevels();
     }
 
     public beginRun() {
+        LootProgression.reset();
         this.syncInspectorUpgradeLevels();
         this.applyRunUpgrades();
         this.applyStartingMoney();
@@ -324,8 +329,10 @@ export class GameManager extends Component {
         GameManager.isGamePaused = true;
         GameTime.reset();
         InventoryStore.clear();
+        LootProgression.reset();
         GameManager.resetRunProgression();
         GameManager.getInstance()?.applyStartingMoney();
+        GameManager.getPlayer()?.syncJumpUpgradeFromSource();
     }
 
     public static getInstance(): GameManager | null {

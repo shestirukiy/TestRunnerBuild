@@ -25,8 +25,10 @@ import { GameTime } from './GameTime';
 import type { Huckster } from './Huckster';
 import { InventoryPanel } from './inventory/InventoryPanel';
 import { InventoryStore } from './inventory/InventoryStore';
+import { SaleRules } from './inventory/SaleRules';
 import type { InventoryEntry, InventoryMove, InventorySaleChange, OverlaySellGroup } from './inventory/InventoryTypes';
 import type { ItemCategory } from './ItemDatabase';
+import { LootProgression } from './LootProgression';
 import { ScoreManager } from './ScoreManager';
 
 const { ccclass, property } = _decorator;
@@ -291,11 +293,16 @@ export class SellBonusOverlay extends Component {
 
             let layoutShiftDone = false;
             const maybeLayoutShift = async () => {
-                if (layoutShiftDone || change.layoutMoves.length === 0) {
+                if (layoutShiftDone) {
                     return;
                 }
 
-                await this.playSaleLayoutShiftAsync(panel, change.layoutMoves);
+                if (change.layoutMoves.length > 0) {
+                    await this.playSaleLayoutShiftAsync(panel, change.layoutMoves);
+                } else {
+                    await panel?.syncFromStoreAsync();
+                }
+
                 layoutShiftDone = true;
             };
 
@@ -307,14 +314,17 @@ export class SellBonusOverlay extends Component {
                 }
 
                 playPayoutVisualOnce();
-
-                if (!hasBonusSale) {
-                    this.purgeSoldInventoryIcons(panel, change.removedEntryIds);
-                    await maybeLayoutShift();
-                }
-
                 await huckster.addSaleFeedback(regularPrice);
             }
+
+            if (!this.isSaleSessionActive(sessionId)) {
+                return;
+            }
+
+            // Убрать проданные иконки и сразу сдвинуть оставшиеся влево,
+            // не дожидаясь конца бонусной анимации (иначе дырки залипают при abort).
+            this.purgeSoldInventoryIcons(panel, change.removedEntryIds);
+            await maybeLayoutShift();
 
             if (!this.isSaleSessionActive(sessionId)) {
                 return;
@@ -341,11 +351,6 @@ export class SellBonusOverlay extends Component {
             }
 
             this.purgeSoldInventoryIcons(panel, change.removedEntryIds);
-
-            if (hasBonusSale) {
-                await maybeLayoutShift();
-            }
-
             await panel?.syncFromStoreAsync();
 
             playPayoutVisualOnce();
@@ -366,6 +371,18 @@ export class SellBonusOverlay extends Component {
             GameTime.reset();
         } finally {
             this.grantSalePayout(committedPayout, payoutGranted);
+            if (payoutGranted.value && !payoutVisualStarted && committedPayout > 0) {
+                ScoreManager.instance?.revealScore(committedPayout);
+            }
+
+            if (payoutGranted.value) {
+                try {
+                    await InventoryPanel.getInstance()?.forceResyncFromStoreAsync();
+                } catch (syncError) {
+                    console.warn('[SellBonusOverlay] Inventory resync after sale failed:', syncError);
+                }
+            }
+
             this.restoreSlowMoForSession(sessionId);
 
             if (sessionId === this.saleSessionId) {
@@ -385,7 +402,8 @@ export class SellBonusOverlay extends Component {
             return;
         }
 
-        scoreManager.addScore(amount);
+        scoreManager.creditScore(amount);
+        LootProgression.addSoldAmount(amount);
         granted.value = true;
     }
 
@@ -466,6 +484,7 @@ export class SellBonusOverlay extends Component {
     }
 
     private grantOverlayReward(huckster: Huckster, group: OverlaySellGroup) {
+        LootProgression.addSoldAmount(group.bonusAmount);
         return huckster.spawnCollectibleBonusCoinsAsync(
             group.bonusAmount,
             huckster.getPayoutSourceNode(),
@@ -795,7 +814,7 @@ export class SellBonusOverlay extends Component {
     }
 
     private calcEntriesPrice(entries: readonly InventoryEntry[]) {
-        return entries.reduce((sum, entry) => sum + entry.price * entry.count, 0);
+        return SaleRules.calcRegularSalePrice(entries);
     }
 
     private async flyIconsFromHucksterToBonusSlots(

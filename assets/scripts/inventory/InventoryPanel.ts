@@ -225,6 +225,13 @@ export class InventoryPanel extends Component implements InventoryAnimatorHost {
         this.syncCellValues();
     }
 
+    /** Жёстко выровнять иконки по store (после продажи / abort). */
+    public async forceResyncFromStoreAsync() {
+        this.iconView?.stopAllTweens();
+        await this.iconView?.syncInstantAsync(InventoryStore.getAll());
+        this.syncCellValues();
+    }
+
     public collectItem(itemNode: Node, item: ItemRecord, onInventoryFull?: () => void): boolean {
         if (!this.animator) {
             return false;
@@ -262,7 +269,12 @@ export class InventoryPanel extends Component implements InventoryAnimatorHost {
     }
 
     public playSaleLayoutShift(moves: readonly InventoryMove[], onComplete?: () => void) {
-        this.animator?.playSaleLayoutShift(moves, onComplete);
+        if (!this.animator) {
+            void this.syncFromStoreAsync().then(() => onComplete?.());
+            return;
+        }
+
+        this.animator.playSaleLayoutShift(moves, onComplete);
     }
 
     public getIconNode(entryId: string) {

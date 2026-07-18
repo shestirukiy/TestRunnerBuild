@@ -62,6 +62,7 @@ export type CategorySalePlan = {
     overlayGroups: OverlaySellGroup[];
     regularEntryIds: string[];
     basePrice: number;
+    bonusPrice: number;
 };
 
 export type InventorySaleChange = {

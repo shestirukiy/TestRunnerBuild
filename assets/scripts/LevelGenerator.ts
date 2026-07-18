@@ -1,5 +1,6 @@
 import { _decorator, Component, Node, Prefab, UITransform, Vec3, find, instantiate } from 'cc';
 import { TutorialController } from './TutorialController';
+import { isSellerOfferAvailable, resolveSellerOfferFromPrefab } from './Seller';
 
 const { ccclass, property } = _decorator;
 
@@ -438,7 +439,7 @@ export class LevelGenerator extends Component {
     private pickEndlessChunkPrefab() {
         const validEntries = this.getValidWeightedChunks(this.endlessChunks);
         const validHucksterEntries = this.getValidWeightedChunks(this.hucksterChunks);
-        const validSellerEntries = this.getValidWeightedChunks(this.sellerChunks);
+        const validSellerEntries = this.getAvailableSellerChunks();
         const hucksterWeight = validHucksterEntries.length > 0 ? Math.max(0, this.hucksterChunkWeight) : 0;
         const sellerWeight = validSellerEntries.length > 0 ? Math.max(0, this.sellerChunkWeight) : 0;
         const endlessWeight = validEntries.reduce((sum, entry) => sum + entry.weight, 0);
@@ -469,6 +470,17 @@ export class LevelGenerator extends Component {
         }
 
         return validEntries[validEntries.length - 1]?.prefab ?? null;
+    }
+
+    private getAvailableSellerChunks() {
+        return this.getValidWeightedChunks(this.sellerChunks).filter((entry) => {
+            const offer = resolveSellerOfferFromPrefab(entry.prefab);
+            if (!offer) {
+                return true;
+            }
+
+            return isSellerOfferAvailable(offer);
+        });
     }
 
     private getValidWeightedChunks(entries: readonly WeightedChunk[]) {

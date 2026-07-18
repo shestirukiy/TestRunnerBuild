@@ -113,10 +113,12 @@ export class InventoryStore {
 
         const overlayGroups = SaleRules.planOverlayGroups(soldEntries);
         const overlayEntryIds = new Set(overlayGroups.flatMap((group) => group.entryIds));
-        const regularEntryIds = soldEntries
-            .filter((entry) => !overlayEntryIds.has(entry.id))
-            .map((entry) => entry.id);
-        const basePrice = SaleRules.calcBasePrice(soldEntries);
+        const regularEntries = soldEntries.filter((entry) => !overlayEntryIds.has(entry.id));
+        const regularEntryIds = regularEntries.map((entry) => entry.id);
+        const regularPrice = SaleRules.calcRegularSalePrice(regularEntries);
+        const overlayBasePrice = overlayGroups.reduce((sum, group) => sum + group.groupBase, 0);
+        const bonusPrice = overlayGroups.reduce((sum, group) => sum + group.bonusAmount, 0);
+        const basePrice = regularPrice + overlayBasePrice;
 
         return {
             category,
@@ -124,6 +126,7 @@ export class InventoryStore {
             overlayGroups,
             regularEntryIds,
             basePrice,
+            bonusPrice,
         };
     }
 
@@ -170,8 +173,8 @@ export class InventoryStore {
                 removedEntryIds,
                 bonuses: [],
                 basePrice: plan.basePrice,
-                bonusPrice: 0,
-                totalPrice: plan.basePrice,
+                bonusPrice: plan.bonusPrice,
+                totalPrice: plan.basePrice + plan.bonusPrice,
                 totalCount: plan.soldEntries.reduce((sum, entry) => sum + entry.count, 0),
                 layoutMoves,
             },

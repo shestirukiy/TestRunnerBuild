@@ -195,6 +195,8 @@ export class Player extends Component {
         this.normalSpeedX = this.speedX;
         this.groundY = this.node.position.y;
         this.syncJumpUpgradeFromSource();
+        // After GameManager.onLoad/start — re-sync in case statics lagged behind scene reload.
+        this.scheduleOnce(() => this.syncJumpUpgradeFromSource(), 0);
 
         input.on(Input.EventType.MOUSE_DOWN, this.onJumpPress, this);
         input.on(Input.EventType.TOUCH_START, this.onJumpPress, this);

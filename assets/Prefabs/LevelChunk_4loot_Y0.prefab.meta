@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "60278b80-a3e2-463b-bb4b-66f57cef355c",
+  "uuid": "12f7c143-e2a8-49c2-adfe-d2119334dc5d",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "LevelChunk_4loot-001"
+    "syncNodeName": "LevelChunk_4loot_Y0"
   }
 }

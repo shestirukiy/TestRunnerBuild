@@ -125,7 +125,6 @@ export class InventoryIconView {
             }
         }
 
-        this.reconcileSlotOccupancy(activeEntries);
         this.reconcileUntrackedContainerChildren();
     }
 
@@ -181,19 +180,31 @@ export class InventoryIconView {
     }
 
     private reconcileSlotOccupancy(entries: readonly InventoryEntry[]) {
-        const ownerBySlot = new Map<number, string>();
+        const entryById = new Map(entries.map((entry) => [entry.id, entry]));
+        const occupiedSlots = new Map<number, string>();
 
-        for (const entry of entries) {
-            if (entry.slotIndex !== null && entry.slotIndex >= 0) {
-                ownerBySlot.set(entry.slotIndex, entry.id);
-            }
-        }
-
-        for (const [entryId, visual] of this.icons) {
-            const ownerId = ownerBySlot.get(visual.slotIndex);
-            if (ownerId !== entryId) {
+        for (const [entryId, visual] of [...this.icons]) {
+            const entry = entryById.get(entryId);
+            if (!entry || entry.slotIndex === null || entry.slotIndex < 0) {
                 this.removeIcon(entryId);
+                continue;
             }
+
+            if (visual.isMoving) {
+                continue;
+            }
+
+            if (visual.slotIndex !== entry.slotIndex) {
+                this.placeIconAtSlot(visual, entry.slotIndex, false);
+            }
+
+            const existingOwner = occupiedSlots.get(visual.slotIndex);
+            if (existingOwner && existingOwner !== entryId) {
+                this.removeIcon(entryId);
+                continue;
+            }
+
+            occupiedSlots.set(visual.slotIndex, entryId);
         }
     }
 

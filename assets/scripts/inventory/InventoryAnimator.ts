@@ -298,9 +298,11 @@ export class InventoryAnimator {
             if (entry && !this.iconView.hasIcon(move.entryId)) {
                 await this.iconView.ensureIcon({ ...entry, slotIndex: move.fromSlot });
             }
-
-            await this.tweenEntryMove(move.entryId, move.fromSlot, move.toSlot, shiftDuration);
         }
+
+        await Promise.all(moves.map((move) =>
+            this.tweenEntryMove(move.entryId, move.fromSlot, move.toSlot, shiftDuration),
+        ));
     }
 
     private async playShiftChange(

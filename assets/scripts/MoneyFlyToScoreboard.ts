@@ -161,6 +161,7 @@ export class MoneyFlyToScoreboard extends Component {
         sourceNode: Node,
         totalAmount: number,
         onArrive?: () => void,
+        onPieceArrive?: (amount: number) => void,
     ) {
         if (!sourceNode?.isValid) {
             onArrive?.();
@@ -168,7 +169,7 @@ export class MoneyFlyToScoreboard extends Component {
         }
 
         const pieces = this.planBreakdown(totalAmount);
-        const visuals: Node[] = [];
+        const flights: Array<{ node: Node; amount: number }> = [];
 
         for (const piece of pieces) {
             const visual = this.createSaleMoneyVisual(piece.amount, piece.sprite);
@@ -177,10 +178,16 @@ export class MoneyFlyToScoreboard extends Component {
             }
 
             this.attachToScrollSource(visual, sourceNode);
-            visuals.push(visual);
+            flights.push({ node: visual, amount: piece.amount });
         }
 
-        await this.flyVisuals(visuals, sourceNode);
+        if (flights.length === 0) {
+            onPieceArrive?.(totalAmount);
+            onArrive?.();
+            return;
+        }
+
+        await this.flyVisualFlights(flights, sourceNode, onPieceArrive);
         onArrive?.();
     }
 
@@ -242,18 +249,29 @@ export class MoneyFlyToScoreboard extends Component {
     }
 
     private async flyVisuals(visuals: Node[], scrollSource: Node | null) {
+        await this.flyVisualFlights(
+            visuals.map((node) => ({ node, amount: 0 })),
+            scrollSource,
+        );
+    }
+
+    private async flyVisualFlights(
+        flights: ReadonlyArray<{ node: Node; amount: number }>,
+        scrollSource: Node | null,
+        onPieceArrive?: (amount: number) => void,
+    ) {
         this.resolveScoreLabel();
         const labelNode = this.scoreLabel?.node;
         if (!labelNode?.isValid) {
-            for (const visual of visuals) {
-                if (visual?.isValid) {
-                    visual.destroy();
+            for (const flight of flights) {
+                if (flight.node?.isValid) {
+                    flight.node.destroy();
                 }
             }
             return;
         }
 
-        if (visuals.length === 0) {
+        if (flights.length === 0) {
             return;
         }
 
@@ -261,10 +279,11 @@ export class MoneyFlyToScoreboard extends Component {
         const targetLocalPos = new Vec3();
         this.node.inverseTransformPoint(targetLocalPos, targetWorldPos);
 
-        const coinCount = visuals.length;
+        const coinCount = flights.length;
         const useScrollSource = scrollSource?.isValid ?? false;
 
-        await Promise.all(visuals.map((node, index) => new Promise<void>((resolve) => {
+        await Promise.all(flights.map((flight, index) => new Promise<void>((resolve) => {
+            const node = flight.node;
             if (!node?.isValid) {
                 resolve();
                 return;
@@ -281,7 +300,12 @@ export class MoneyFlyToScoreboard extends Component {
                 node.setPosition(startLocalPos);
             }
 
-            this.animateSingleVisual(node, index, coinCount, targetLocalPos, resolve, useScrollSource);
+            this.animateSingleVisual(node, index, coinCount, targetLocalPos, () => {
+                if (flight.amount > 0) {
+                    onPieceArrive?.(flight.amount);
+                }
+                resolve();
+            }, useScrollSource);
         })));
     }
 

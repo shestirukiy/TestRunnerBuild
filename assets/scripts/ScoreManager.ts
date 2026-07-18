@@ -21,13 +21,9 @@ export class ScoreManager extends Component {
     moneyFly: MoneyFlyToScoreboard | null = null;
 
     private score: number = 0;
+    private displayedScore: number = 0;
 
     onLoad() {
-        if (ScoreManager.instance && ScoreManager.instance !== this) {
-            this.destroy();
-            return;
-        }
-
         ScoreManager.instance = this;
     }
 
@@ -37,8 +33,36 @@ export class ScoreManager extends Component {
         }
     }
 
+    /** Реальный баланс + сразу обновляет табло. */
     addScore(amount: number) {
-        this.score += amount;
+        const delta = Math.floor(amount);
+        if (delta === 0) {
+            return;
+        }
+
+        this.score += delta;
+        this.displayedScore += delta;
+        this.refreshScoreLabel();
+    }
+
+    /** Реальный баланс сразу, табло позже через revealScore. */
+    public creditScore(amount: number) {
+        const delta = Math.floor(amount);
+        if (delta === 0) {
+            return;
+        }
+
+        this.score += delta;
+    }
+
+    /** Показать на табло сумму, которая уже долетела иконками. */
+    public revealScore(amount: number) {
+        const delta = Math.max(0, Math.floor(amount));
+        if (delta === 0) {
+            return;
+        }
+
+        this.displayedScore = Math.min(this.score, this.displayedScore + delta);
         this.refreshScoreLabel();
     }
 
@@ -46,8 +70,13 @@ export class ScoreManager extends Component {
         return this.score;
     }
 
+    public getDisplayedScore() {
+        return this.displayedScore;
+    }
+
     public setScore(amount: number) {
         this.score = Math.max(0, Math.floor(amount));
+        this.displayedScore = this.score;
         this.refreshScoreLabel();
     }
 
@@ -62,13 +91,14 @@ export class ScoreManager extends Component {
         }
 
         this.score -= price;
+        this.displayedScore = this.score;
         this.refreshScoreLabel();
         return true;
     }
 
     private refreshScoreLabel() {
         if (this.scoreLabel) {
-            this.scoreLabel.string = '₽: ' + this.score;
+            this.scoreLabel.string = '₽: ' + this.displayedScore;
         }
     }
 
@@ -106,7 +136,7 @@ export class ScoreManager extends Component {
             return;
         }
 
-        this.addScore(amount);
+        this.creditScore(amount);
         this.playSalePayoutVisualFrom(sourceNode, amount, onComplete);
     }
 
@@ -122,11 +152,17 @@ export class ScoreManager extends Component {
 
         const fly = this.resolveMoneyFly();
         if (!fly || !sourceNode?.isValid) {
+            this.revealScore(amount);
             onComplete?.();
             return;
         }
 
-        void fly.flySalePayout(sourceNode, amount, onComplete);
+        void fly.flySalePayout(
+            sourceNode,
+            amount,
+            onComplete,
+            (pieceAmount) => this.revealScore(pieceAmount),
+        );
     }
 
     public playSalePayoutFromAsync(
