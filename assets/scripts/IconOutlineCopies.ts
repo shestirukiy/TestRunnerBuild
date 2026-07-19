@@ -65,21 +65,24 @@ export class IconOutlineCopies extends Component {
     }
 
     onDestroy() {
+        this.disposeOutlineRoot();
+    }
+
+    public refreshOutline() {
+        this.syncOutline(true);
+    }
+
+    /** Явно убрать обводку-сиблинга (на случай, если ноду сняли с иерархии без onDestroy). */
+    public disposeOutlineRoot() {
         if (this.outlineRoot && this.outlineRoot.isValid) {
             this.outlineRoot.destroy();
         }
 
         this.outlineRoot = null;
         this.outlineSprites.length = 0;
-        this.sourceSprite = null;
-        this.sourceTransform = null;
         this.runtimeOutlineMaterial?.destroy();
         this.runtimeOutlineMaterial = null;
         this.runtimeOutlineSource = null;
-    }
-
-    public refreshOutline() {
-        this.syncOutline(true);
     }
 
     private resolveSource() {

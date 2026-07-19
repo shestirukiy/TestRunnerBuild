@@ -227,11 +227,54 @@ export class InventoryIconView {
                 continue;
             }
 
-            if (child.name.startsWith('Icon_') || child.name === 'OverflowDropVisual') {
+            if (InventoryIconView.isStrayInventoryVisual(child)) {
                 Tween.stopAllByTarget(child);
                 child.destroy();
             }
         }
+    }
+
+    /** Удаляет незатреканные иконки/обводки в контейнере и на stable-layer (клоны бонус-продажи). */
+    public purgeStrayVisuals(extraRoots: readonly (Node | null | undefined)[] = []) {
+        this.reconcileUntrackedContainerChildren();
+
+        for (const root of extraRoots) {
+            if (!root?.isValid) {
+                continue;
+            }
+
+            for (const child of root.children.slice()) {
+                if (!InventoryIconView.isStrayInventoryVisual(child)) {
+                    continue;
+                }
+
+                // Не трогаем живые иконки, которые всё ещё в map.
+                if (this.isTrackedNode(child)) {
+                    continue;
+                }
+
+                Tween.stopAllByTarget(child);
+                child.destroy();
+            }
+        }
+    }
+
+    public static isStrayInventoryVisual(node: Node) {
+        const name = node.name;
+        return name.startsWith('Icon_')
+            || name.startsWith('IconOutlineCopies_')
+            || name.includes('_BonusClone')
+            || name === 'OverflowDropVisual';
+    }
+
+    private isTrackedNode(node: Node) {
+        for (const visual of this.icons.values()) {
+            if (visual.node === node) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public async ensureIcon(entry: InventoryEntry, cachedSpriteFrame: SpriteFrame | null = null) {
@@ -274,6 +317,7 @@ export class InventoryIconView {
         if (!visual) return;
 
         Tween.stopAllByTarget(visual.node);
+        visual.outline?.disposeOutlineRoot();
         visual.node.destroy();
         this.icons.delete(entryId);
         this.notifyChanged();

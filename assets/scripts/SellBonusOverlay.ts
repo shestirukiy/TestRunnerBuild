@@ -23,6 +23,7 @@ import { Coin } from './Coin';
 import { GameManager } from './GameManager';
 import { GameTime } from './GameTime';
 import type { Huckster } from './Huckster';
+import { IconOutlineCopies } from './IconOutlineCopies';
 import { InventoryPanel } from './inventory/InventoryPanel';
 import { InventoryStore } from './inventory/InventoryStore';
 import { SaleRules } from './inventory/SaleRules';
@@ -184,6 +185,7 @@ export class SellBonusOverlay extends Component {
     private saleSessionId = 0;
     private slowMoOwnerSessionId = 0;
     private activeHuckster: Huckster | null = null;
+    private sessionFlyingIcons: Node[] = [];
 
     public static abortIfActive() {
         SellBonusOverlay.getInstance()?.abortSaleSession();
@@ -196,6 +198,9 @@ export class SellBonusOverlay extends Component {
         this.cancelTimeScaleTween();
         this.finishWait();
         this.hideOverlay();
+        this.destroySessionFlyingIcons();
+        this.clearRuntimeBonusSlots();
+        void InventoryPanel.getInstance()?.forceResyncFromStoreAsync();
         this.endSaleSession(this.activeHuckster);
     }
 
@@ -246,12 +251,16 @@ export class SellBonusOverlay extends Component {
         let committedPayout = 0;
         const payoutGranted = { value: false };
         let payoutVisualStarted = false;
+        this.sessionFlyingIcons = [];
 
         try {
             overlayCloneSets = await Promise.all(plan.overlayGroups.map(async (group) => ({
                 group,
                 icons: await this.createFlyingIcons(panel, group),
             })));
+            for (const set of overlayCloneSets) {
+                this.trackFlyingIcons(set.icons);
+            }
 
             if (!this.isSaleSessionActive(sessionId)) {
                 return;
@@ -370,17 +379,17 @@ export class SellBonusOverlay extends Component {
             this.cancelTimeScaleTween();
             GameTime.reset();
         } finally {
+            this.destroySessionFlyingIcons();
+            this.clearRuntimeBonusSlots();
             this.grantSalePayout(committedPayout, payoutGranted);
             if (payoutGranted.value && !payoutVisualStarted && committedPayout > 0) {
                 ScoreManager.instance?.revealScore(committedPayout);
             }
 
-            if (payoutGranted.value) {
-                try {
-                    await InventoryPanel.getInstance()?.forceResyncFromStoreAsync();
-                } catch (syncError) {
-                    console.warn('[SellBonusOverlay] Inventory resync after sale failed:', syncError);
-                }
+            try {
+                await InventoryPanel.getInstance()?.forceResyncFromStoreAsync();
+            } catch (syncError) {
+                console.warn('[SellBonusOverlay] Inventory resync after sale failed:', syncError);
             }
 
             this.restoreSlowMoForSession(sessionId);
@@ -485,10 +494,30 @@ export class SellBonusOverlay extends Component {
 
     private grantOverlayReward(huckster: Huckster, group: OverlaySellGroup) {
         LootProgression.addSoldAmount(group.bonusAmount);
+        this.applySaleSpeedBoostFromGroup(group);
         return huckster.spawnCollectibleBonusCoinsAsync(
             group.bonusAmount,
             huckster.getPayoutSourceNode(),
         );
+    }
+
+    private applySaleSpeedBoostFromGroup(group: OverlaySellGroup) {
+        const manager = GameManager.getInstance();
+        const player = GameManager.getPlayer();
+        if (!manager || !player) {
+            return;
+        }
+
+        const boost = manager.resolveSaleSpeedBoost(group.groupSize);
+        if (!boost) {
+            return;
+        }
+
+        const alreadyBoosted = player.getSaleBoostMultiplier() > 1;
+        const duration = alreadyBoosted
+            ? boost.duration + manager.getSaleSpeedBoostExtraGroupDuration()
+            : boost.duration;
+        player.applySaleSpeedBoost(boost.multiplier, duration);
     }
 
     private prepareOverlayRoot() {
@@ -728,12 +757,38 @@ export class SellBonusOverlay extends Component {
                 icons.push(this.cloneIconNode(source, parent));
             }
 
+            // Сразу убираем оригинал из инвентаря: иначе при abort/раннем выходе
+            // стор уже продан, а иконки-призраки остаются в слотах.
             if (fallbackSource) {
                 source.destroy();
+            } else {
+                panel?.removeIconByEntryId(entry.id);
             }
         }
 
         return icons;
+    }
+
+    private trackFlyingIcons(icons: readonly Node[]) {
+        for (const icon of icons) {
+            if (icon?.isValid) {
+                this.sessionFlyingIcons.push(icon);
+            }
+        }
+    }
+
+    private destroySessionFlyingIcons() {
+        for (const icon of this.sessionFlyingIcons) {
+            if (!icon?.isValid) {
+                continue;
+            }
+
+            Tween.stopAllByTarget(icon);
+            icon.getComponent(IconOutlineCopies)?.disposeOutlineRoot();
+            icon.destroy();
+        }
+
+        this.sessionFlyingIcons.length = 0;
     }
 
     private createFallbackIconNode(entry: OverlaySellGroup['entries'][number], parent: Node) {
@@ -932,9 +987,12 @@ export class SellBonusOverlay extends Component {
 
     private destroyIcons(icons: readonly Node[]) {
         for (const icon of icons) {
-            if (icon?.isValid) {
-                icon.destroy();
+            if (!icon?.isValid) {
+                continue;
             }
+
+            icon.getComponent(IconOutlineCopies)?.disposeOutlineRoot();
+            icon.destroy();
         }
     }
 

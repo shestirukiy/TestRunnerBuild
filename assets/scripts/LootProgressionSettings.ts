@@ -11,14 +11,14 @@ export class LootProgressionSettings extends Component {
         displayName: 'Distance Phase Thresholds',
         tooltip: 'Пороги дистанции забега для фаз лута (юниты прокрутки)',
     })
-    distancePhaseThresholds: number[] = [0, 2500, 6000, 12000];
+    distancePhaseThresholds: number[] = [0, 8000, 22000, 45000];
 
     @property({
         type: [CCFloat],
         displayName: 'Sales Phase Thresholds',
         tooltip: 'Пороги суммарных продаж за забег для ускорения фазы',
     })
-    salesPhaseThresholds: number[] = [0, 800, 2500, 6000];
+    salesPhaseThresholds: number[] = [0, 3000, 10000, 22000];
 
     @property({
         type: CCInteger,
@@ -30,20 +30,64 @@ export class LootProgressionSettings extends Component {
     maxSalesPhaseBonus = 2;
 
     @property({
-        type: CCFloat,
-        displayName: 'Height Mid Offset',
-        tooltip: 'Насколько выше игрока начинается mid-линия лута',
+        type: CCInteger,
+        displayName: 'Cheap Height Lane',
+        tooltip: 'Метка ItemsL0–L4 для cheap (0 = земля, 4 = верх)',
         min: 0,
+        max: 4,
+        group: { name: 'Loot Height Lanes', id: 'lootHeightLanes' },
     })
-    heightMidOffset = 120;
+    cheapHeightLane = 0;
 
     @property({
-        type: CCFloat,
-        displayName: 'Height High Offset',
-        tooltip: 'Насколько выше игрока начинается high-линия лута',
+        type: CCInteger,
+        displayName: 'Normal Height Lane',
+        tooltip: 'Метка ItemsL0–L4 для normal',
         min: 0,
+        max: 4,
+        group: { name: 'Loot Height Lanes', id: 'lootHeightLanes' },
     })
-    heightHighOffset = 250;
+    normalHeightLane = 1;
+
+    @property({
+        type: CCInteger,
+        displayName: 'Expensive Height Lane',
+        tooltip: 'Метка ItemsL0–L4 для expensive',
+        min: 0,
+        max: 4,
+        group: { name: 'Loot Height Lanes', id: 'lootHeightLanes' },
+    })
+    expensiveHeightLane = 2;
+
+    @property({
+        type: CCInteger,
+        displayName: 'Rare Height Lane',
+        tooltip: 'Метка ItemsL0–L4 для rare',
+        min: 0,
+        max: 4,
+        group: { name: 'Loot Height Lanes', id: 'lootHeightLanes' },
+    })
+    rareHeightLane = 3;
+
+    @property({
+        type: CCInteger,
+        displayName: 'Luxury Height Lane',
+        tooltip: 'Метка ItemsL0–L4 для luxury',
+        min: 0,
+        max: 4,
+        group: { name: 'Loot Height Lanes', id: 'lootHeightLanes' },
+    })
+    luxuryHeightLane = 3;
+
+    @property({
+        type: CCInteger,
+        displayName: 'Dangerous Height Lane',
+        tooltip: 'Метка ItemsL0–L4 для dangerous',
+        min: 0,
+        max: 4,
+        group: { name: 'Loot Height Lanes', id: 'lootHeightLanes' },
+    })
+    dangerousHeightLane = 3;
 
     @property({
         type: CCFloat,
@@ -59,7 +103,7 @@ export class LootProgressionSettings extends Component {
         tooltip: 'Вес jewelry (чуть ниже остальных)',
         min: 0,
     })
-    jewelryCategoryWeight = 18;
+    jewelryCategoryWeight = 12;
 
     @property({
         type: CCFloat,
@@ -92,43 +136,43 @@ export class LootProgressionSettings extends Component {
     phase0Dangerous = 0;
 
     @property({ type: CCFloat, group: { name: 'Phase 1 Weights', id: 'phase1' }, displayName: 'Cheap' })
-    phase1Cheap = 45;
+    phase1Cheap = 50;
     @property({ type: CCFloat, group: { name: 'Phase 1 Weights', id: 'phase1' }, displayName: 'Normal' })
-    phase1Normal = 40;
+    phase1Normal = 38;
     @property({ type: CCFloat, group: { name: 'Phase 1 Weights', id: 'phase1' }, displayName: 'Expensive' })
     phase1Expensive = 12;
     @property({ type: CCFloat, group: { name: 'Phase 1 Weights', id: 'phase1' }, displayName: 'Rare' })
-    phase1Rare = 2;
+    phase1Rare = 0;
     @property({ type: CCFloat, group: { name: 'Phase 1 Weights', id: 'phase1' }, displayName: 'Luxury' })
-    phase1Luxury = 1;
+    phase1Luxury = 0;
     @property({ type: CCFloat, group: { name: 'Phase 1 Weights', id: 'phase1' }, displayName: 'Dangerous' })
     phase1Dangerous = 0;
 
     @property({ type: CCFloat, group: { name: 'Phase 2 Weights', id: 'phase2' }, displayName: 'Cheap' })
-    phase2Cheap = 30;
+    phase2Cheap = 34;
     @property({ type: CCFloat, group: { name: 'Phase 2 Weights', id: 'phase2' }, displayName: 'Normal' })
-    phase2Normal = 35;
+    phase2Normal = 38;
     @property({ type: CCFloat, group: { name: 'Phase 2 Weights', id: 'phase2' }, displayName: 'Expensive' })
-    phase2Expensive = 25;
+    phase2Expensive = 24;
     @property({ type: CCFloat, group: { name: 'Phase 2 Weights', id: 'phase2' }, displayName: 'Rare' })
-    phase2Rare = 5;
+    phase2Rare = 4;
     @property({ type: CCFloat, group: { name: 'Phase 2 Weights', id: 'phase2' }, displayName: 'Luxury' })
-    phase2Luxury = 4;
+    phase2Luxury = 0;
     @property({ type: CCFloat, group: { name: 'Phase 2 Weights', id: 'phase2' }, displayName: 'Dangerous' })
-    phase2Dangerous = 1;
+    phase2Dangerous = 0;
 
     @property({ type: CCFloat, group: { name: 'Phase 3 Weights', id: 'phase3' }, displayName: 'Cheap' })
-    phase3Cheap = 20;
+    phase3Cheap = 22;
     @property({ type: CCFloat, group: { name: 'Phase 3 Weights', id: 'phase3' }, displayName: 'Normal' })
-    phase3Normal = 30;
+    phase3Normal = 32;
     @property({ type: CCFloat, group: { name: 'Phase 3 Weights', id: 'phase3' }, displayName: 'Expensive' })
     phase3Expensive = 28;
     @property({ type: CCFloat, group: { name: 'Phase 3 Weights', id: 'phase3' }, displayName: 'Rare' })
     phase3Rare = 10;
     @property({ type: CCFloat, group: { name: 'Phase 3 Weights', id: 'phase3' }, displayName: 'Luxury' })
-    phase3Luxury = 8;
+    phase3Luxury = 5;
     @property({ type: CCFloat, group: { name: 'Phase 3 Weights', id: 'phase3' }, displayName: 'Dangerous' })
-    phase3Dangerous = 4;
+    phase3Dangerous = 3;
 
     onLoad() {
         LootProgression.registerSettings(this);
@@ -136,6 +180,17 @@ export class LootProgressionSettings extends Component {
 
     onDestroy() {
         LootProgression.registerSettings(null);
+    }
+
+    public getHeightLaneForValue(value: ItemValue): number {
+        switch (value) {
+            case 'cheap': return this.cheapHeightLane;
+            case 'normal': return this.normalHeightLane;
+            case 'expensive': return this.expensiveHeightLane;
+            case 'rare': return this.rareHeightLane;
+            case 'luxury': return this.luxuryHeightLane;
+            case 'dangerous': return this.dangerousHeightLane;
+        }
     }
 
     public buildPhaseWeightsTable(): LootPhaseWeights[] {

@@ -533,6 +533,13 @@ export function resolveSellerOfferFromPrefab(prefab: Prefab | null | undefined):
         return null;
     }
 
+    // Prefab-варианты (Seller_Watermelon и т.п.) часто хранят на prefab.data
+    // значения SellerBase без property overrides — имя ассета надёжнее.
+    const fromName = resolveSellerOfferFromName(prefab.name ?? '');
+    if (fromName) {
+        return fromName;
+    }
+
     const root = prefab.data as Node | null | undefined;
     const seller = root?.getComponent?.(Seller)
         ?? root?.getComponentInChildren?.(Seller)
@@ -541,7 +548,7 @@ export function resolveSellerOfferFromPrefab(prefab: Prefab | null | undefined):
         return seller.getOfferKind();
     }
 
-    return resolveSellerOfferFromName(prefab.name ?? '');
+    return null;
 }
 
 function resolveSellerOfferFromName(name: string): SellerOfferKind | null {

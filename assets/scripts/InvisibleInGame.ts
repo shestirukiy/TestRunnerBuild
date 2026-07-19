@@ -7,7 +7,7 @@ export class InvisibleInGame extends Component {
 
     @property({
         displayName: 'Hide Sprite',
-        tooltip: 'If enabled, the Sprite on this node will be disabled at runtime'
+        tooltip: 'Если включено, отключает Sprite на этой ноде и на всех дочерних',
     })
     hideSprite = true;
 
@@ -22,9 +22,11 @@ export class InvisibleInGame extends Component {
     private applyVisibility() {
         if (!this.hideSprite) return;
 
-        const sprite = this.getComponent(Sprite);
-        if (sprite) {
-            sprite.enabled = false;
+        const sprites = this.getComponentsInChildren(Sprite);
+        for (const sprite of sprites) {
+            if (sprite?.isValid) {
+                sprite.enabled = false;
+            }
         }
     }
 }

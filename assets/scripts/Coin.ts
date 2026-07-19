@@ -1,11 +1,13 @@
-import { _decorator, CCInteger, Component, Collider2D, Contact2DType, Enum, IPhysics2DContact, Node, Sprite, SpriteFrame, assetManager } from 'cc';
+import { _decorator, CCInteger, Component, Collider2D, Contact2DType, Enum, IPhysics2DContact, Node, Sprite, SpriteFrame, Vec3, assetManager } from 'cc';
 import { ScoreManager } from './ScoreManager';
 import { InventoryStore } from './InventoryStore';
 import { InventoryPanel } from './inventory/InventoryPanel';
-import { ItemDatabase, ItemRecord, CollectibleKindOption, ProductItemIdOption, PRODUCT_ITEM_ID_TO_VALUE } from './ItemDatabase';
+import { ItemDatabase, ItemRecord, CollectibleKindOption, ProductItemIdOption, PRODUCT_ITEM_ID_TO_VALUE, type ItemValue } from './ItemDatabase';
 import './LootPicker';
 import { GameManager } from './GameManager';
 import { IconOutlineCopies } from './IconOutlineCopies';
+import { LevelGenerator } from './LevelGenerator';
+import { MoneyFlyToScoreboard } from './MoneyFlyToScoreboard';
 import { applySpritePreservingSize } from './MoneySpawnUtils';
 
 const { ccclass, property } = _decorator;
@@ -67,9 +69,22 @@ export class Coin extends Component {
     start() {
         this.applyRandomItemIfNeeded();
         this.syncFromDatabase();
+        // Высота после первого кадра — чанк уже в дереве, LevelGenerator точно доступен.
+        this.scheduleOnce(() => {
+            if (this.collectibleKind === CollectibleKindOption.Money && !this.moneySpriteLocked) {
+                this.syncFromDatabase();
+            }
+            this.applyLootHeightFromCurrentItem();
+        }, 0);
     }
 
     onValidate() {
+        if (this.collectibleKind === CollectibleKindOption.Money) {
+            this.moneySpriteLocked = false;
+            this.syncFromDatabase();
+            return;
+        }
+
         if (!this.replaceWithRandom) {
             this.syncFromDatabase();
         }
@@ -106,7 +121,8 @@ export class Coin extends Component {
     }
 
     public configureMoneyDrop(amount: number) {
-        this.configureMoneyVisual(amount, null);
+        const sprite = MoneyFlyToScoreboard.resolveSpriteForAmount(amount);
+        this.configureMoneyVisual(amount, sprite);
     }
 
     public configureMoneyVisual(amount: number, spriteFrame: SpriteFrame | null) {
@@ -115,12 +131,13 @@ export class Coin extends Component {
         this.collected = false;
         this.setOutlineEnabled(false);
 
-        if (spriteFrame) {
+        const resolvedSprite = spriteFrame ?? MoneyFlyToScoreboard.resolveSpriteForAmount(this.customMoneyAmount);
+        if (resolvedSprite) {
             const sprite = this.sprite ?? this.getComponent(Sprite);
             if (sprite) {
                 this.moneySpriteLocked = true;
                 this.activeIconUuid = null;
-                applySpritePreservingSize(sprite, spriteFrame);
+                applySpritePreservingSize(sprite, resolvedSprite);
                 this.refreshOutline();
             }
             return;
@@ -162,12 +179,41 @@ export class Coin extends Component {
 
         this.randomItemApplied = true;
         const currentItemId = this.getSelectedItemId();
-        const randomRecord = ItemDatabase.pickRandomItem(currentItemId ?? undefined, {
-            worldY: this.node.worldPosition.y,
-        });
+        const randomRecord = ItemDatabase.pickRandomItem(currentItemId ?? undefined);
         if (!randomRecord) return;
 
         this.itemId = this.findItemIdOptionByValue(randomRecord.id) ?? this.itemId;
+        this.applyLootHeightForValue(randomRecord.value);
+    }
+
+    private applyLootHeightFromCurrentItem() {
+        if (this.collectibleKind !== CollectibleKindOption.Item) return;
+        if (!this.replaceWithRandom) return;
+
+        const record = this.resolveItemRecord();
+        if (!record) return;
+
+        this.applyLootHeightForValue(record.value);
+    }
+
+    private applyLootHeightForValue(value: ItemValue) {
+        const worldY = LevelGenerator.getInstance()?.getLootWorldYForValue(value);
+        if (worldY === null || worldY === undefined || !Number.isFinite(worldY)) {
+            return;
+        }
+
+        const parent = this.node.parent;
+        if (parent?.isValid) {
+            const world = this.node.worldPosition;
+            const targetWorld = new Vec3(world.x, worldY, world.z);
+            const local = new Vec3();
+            parent.inverseTransformPoint(local, targetWorld);
+            this.node.setPosition(local);
+            return;
+        }
+
+        const world = this.node.worldPosition;
+        this.node.setWorldPosition(world.x, worldY, world.z);
     }
 
     private syncFromDatabase() {
@@ -176,6 +222,18 @@ export class Coin extends Component {
 
             if (this.collectibleKind === CollectibleKindOption.Money) {
                 if (this.moneySpriteLocked) {
+                    return;
+                }
+
+                const amount = this.getMoneyAmount();
+                const denominationSprite = MoneyFlyToScoreboard.resolveSpriteForAmount(amount);
+                if (denominationSprite) {
+                    const sprite = this.sprite ?? this.getComponent(Sprite);
+                    if (sprite) {
+                        applySpritePreservingSize(sprite, denominationSprite);
+                        this.activeIconUuid = null;
+                        this.refreshOutline();
+                    }
                     return;
                 }
 

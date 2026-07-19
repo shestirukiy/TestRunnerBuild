@@ -13,9 +13,10 @@ import {
     Vec3,
     instantiate,
     tween,
+    find,
 } from 'cc';
 import { Coin } from './Coin';
-import { planMoneyBreakdown, type MoneyBreakdownPiece } from './MoneyBreakdown';
+import { planMoneyBreakdown, pickNearestMoneyDenomination, type MoneyBreakdownPiece } from './MoneyBreakdown';
 import { activateSpawnedMoneyNode, applySpritePreservingSize, captureNodeWorldScale, prepareMoneyPrefabForSpawn, restoreNodeWorldScale } from './MoneySpawnUtils';
 
 const { ccclass, property } = _decorator;
@@ -55,6 +56,8 @@ export class MoneyDenominationTier {
 
 @ccclass('MoneyFlyToScoreboard')
 export class MoneyFlyToScoreboard extends Component {
+    public static instance: MoneyFlyToScoreboard | null = null;
+
     @property({ type: Label, displayName: 'Score Label' })
     scoreLabel: Label | null = null;
 
@@ -153,7 +156,14 @@ export class MoneyFlyToScoreboard extends Component {
     rotationVariation = 180;
 
     onLoad() {
+        MoneyFlyToScoreboard.instance = this;
         this.resolveScoreLabel();
+    }
+
+    onDestroy() {
+        if (MoneyFlyToScoreboard.instance === this) {
+            MoneyFlyToScoreboard.instance = null;
+        }
     }
 
     /** Выплата от скупщика: монеты на уровне чанка (рядом со скупщиком), скроллятся с миром до старта полёта. */
@@ -241,6 +251,28 @@ export class MoneyFlyToScoreboard extends Component {
 
     public planBreakdown(totalAmount: number): MoneyFlyPiece[] {
         return planMoneyBreakdown(totalAmount, this.denominations ?? []);
+    }
+
+    /** Спрайт ближайшего номинала к сумме (из списка Denominations). */
+    public resolveSpriteForAmount(amount: number): SpriteFrame | null {
+        const tier = pickNearestMoneyDenomination(amount, this.denominations ?? []);
+        return tier?.sprite ?? null;
+    }
+
+    public static getInstance(): MoneyFlyToScoreboard | null {
+        if (MoneyFlyToScoreboard.instance?.isValid) {
+            return MoneyFlyToScoreboard.instance;
+        }
+
+        const found = find('Canvas')?.getComponentInChildren(MoneyFlyToScoreboard)
+            ?? find('MoneyFlyToScoreboard')?.getComponent(MoneyFlyToScoreboard)
+            ?? null;
+        MoneyFlyToScoreboard.instance = found;
+        return found;
+    }
+
+    public static resolveSpriteForAmount(amount: number): SpriteFrame | null {
+        return MoneyFlyToScoreboard.getInstance()?.resolveSpriteForAmount(amount) ?? null;
     }
 
     /** Собираемая монета с номиналом и спрайтом (бонусный дроп скупщика). */

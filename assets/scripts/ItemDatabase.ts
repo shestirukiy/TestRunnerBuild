@@ -335,25 +335,20 @@ export class ItemDatabase {
     private static lootPicker: ((
         records: readonly ItemRecord[],
         excludeId?: string,
-        options?: { heightBand?: import('./LootProgression').LootHeightBand; worldY?: number },
     ) => ItemRecord | null) | null = null;
 
     public static registerLootPicker(
         picker: ((
             records: readonly ItemRecord[],
             excludeId?: string,
-            options?: { heightBand?: import('./LootProgression').LootHeightBand; worldY?: number },
         ) => ItemRecord | null) | null,
     ) {
         ItemDatabase.lootPicker = picker;
     }
 
-    public static pickRandomItem(
-        excludeId?: string,
-        options?: { heightBand?: import('./LootProgression').LootHeightBand; worldY?: number },
-    ): ItemRecord | null {
+    public static pickRandomItem(excludeId?: string): ItemRecord | null {
         if (ItemDatabase.lootPicker) {
-            return ItemDatabase.lootPicker(ItemDatabase.records, excludeId, options);
+            return ItemDatabase.lootPicker(ItemDatabase.records, excludeId);
         }
 
         const items = ItemDatabase.records.filter((item) => {

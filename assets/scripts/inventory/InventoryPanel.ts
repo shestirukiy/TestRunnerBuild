@@ -228,7 +228,9 @@ export class InventoryPanel extends Component implements InventoryAnimatorHost {
     /** Жёстко выровнять иконки по store (после продажи / abort). */
     public async forceResyncFromStoreAsync() {
         this.iconView?.stopAllTweens();
+        this.iconView?.purgeStrayVisuals([this.getIconContainer(), this.getStableLayer()]);
         await this.iconView?.syncInstantAsync(InventoryStore.getAll());
+        this.iconView?.purgeStrayVisuals([this.getIconContainer(), this.getStableLayer()]);
         this.syncCellValues();
     }
 

@@ -1,8 +1,20 @@
-import { _decorator, Component, Node, Prefab, UITransform, Vec3, find, instantiate } from 'cc';
+import { _decorator, CCInteger, Component, Node, Prefab, UITransform, Vec3, find, instantiate } from 'cc';
+import type { ItemValue } from './ItemDatabase';
+import { LootProgression } from './LootProgression';
 import { TutorialController } from './TutorialController';
 import { isSellerOfferAvailable, resolveSellerOfferFromPrefab } from './Seller';
 
 const { ccclass, property } = _decorator;
+
+export type EndlessChunkCategoryId = 'item' | 'money' | 'obstacle' | 'huckster' | 'seller';
+
+const ENDLESS_CATEGORY_IDS: EndlessChunkCategoryId[] = [
+    'item',
+    'money',
+    'obstacle',
+    'huckster',
+    'seller',
+];
 
 @ccclass('WeightedChunk')
 export class WeightedChunk {
@@ -15,9 +27,67 @@ export class WeightedChunk {
 
     @property({
         displayName: 'Weight',
-        tooltip: 'Чем больше вес, тем чаще этот чанк будет выпадать',
+        tooltip: 'Чем больше вес, тем чаще этот чанк будет выпадать внутри своей категории',
     })
     weight = 1;
+}
+
+@ccclass('EndlessChunkCategoryConfig')
+export class EndlessChunkCategoryConfig {
+    @property({
+        displayName: 'Weight',
+        tooltip: 'Вес категории среди endless-чанков. 0 = категория выключена.',
+        min: 0,
+    })
+    weight = 1;
+
+    @property({
+        type: [WeightedChunk],
+        displayName: 'Chunks',
+        tooltip: 'Префабы этой категории. Веса внутри влияют только на выбор внутри категории.',
+    })
+    chunks: WeightedChunk[] = [];
+
+    @property({
+        type: CCInteger,
+        displayName: 'Pity After Chunks',
+        tooltip: 'Если столько endless-чанков подряд без этой категории — следующий будет из неё (0 = выкл).',
+        min: 0,
+    })
+    pityAfterChunks = 0;
+
+    @property({
+        type: CCInteger,
+        displayName: 'Min Gap Chunks',
+        tooltip: 'Минимум чанков между двумя появлениями этой категории (0 = выкл).',
+        min: 0,
+    })
+    minGapChunks = 0;
+
+    @property({
+        displayName: 'Avoid Same In A Row',
+        tooltip: 'Не ставить тот же префаб подряд, если в категории есть другой вариант.',
+    })
+    avoidSameInARow = false;
+}
+
+type CategoryRuntimeState = {
+    chunksSinceLast: number;
+    lastPrefab: Prefab | null;
+};
+
+function createCategoryConfig(
+    weight: number,
+    pityAfterChunks: number,
+    minGapChunks: number,
+    avoidSameInARow: boolean,
+) {
+    const config = new EndlessChunkCategoryConfig();
+    config.weight = weight;
+    config.pityAfterChunks = pityAfterChunks;
+    config.minGapChunks = minGapChunks;
+    config.avoidSameInARow = avoidSameInARow;
+    return config;
 }
 
 @ccclass('LevelGenerator')
@@ -65,37 +135,44 @@ export class LevelGenerator extends Component {
     private mandatoryChunks: Prefab[] = [];
 
     @property({
-        type: [WeightedChunk],
-        displayName: 'Endless Chunks',
-        tooltip: 'Список чанков для бесконечной части уровня с весами выпадения',
+        type: EndlessChunkCategoryConfig,
+        displayName: 'Item',
+        tooltip: 'Чанки с предметами',
+        group: { name: 'Endless Categories', id: 'endlessCategories' },
     })
-    private endlessChunks: WeightedChunk[] = [];
+    private itemCategory = createCategoryConfig(2.5, 4, 0, true);
 
     @property({
-        displayName: 'Huckster Chunk Weight',
-        tooltip: 'Общий вес появления любого чанка со скупщиком среди endless chunks',
+        type: EndlessChunkCategoryConfig,
+        displayName: 'Money',
+        tooltip: 'Чанки с деньгами',
+        group: { name: 'Endless Categories', id: 'endlessCategories' },
     })
-    private hucksterChunkWeight = 1;
+    private moneyCategory = createCategoryConfig(1.5, 5, 1, true);
 
     @property({
-        type: [WeightedChunk],
-        displayName: 'Huckster Chunks',
-        tooltip: 'Конкретные чанки скупщиков. Их веса влияют только на выбор типа скупщика, когда выпал huckster chunk',
+        type: EndlessChunkCategoryConfig,
+        displayName: 'Obstacle',
+        tooltip: 'Чанки с препятствиями',
+        group: { name: 'Endless Categories', id: 'endlessCategories' },
     })
-    private hucksterChunks: WeightedChunk[] = [];
+    private obstacleCategory = createCategoryConfig(2, 0, 1, true);
 
     @property({
-        displayName: 'Seller Chunk Weight',
-        tooltip: 'Общий вес появления любого чанка с продавцом апгрейдов среди endless chunks',
+        type: EndlessChunkCategoryConfig,
+        displayName: 'Huckster',
+        tooltip: 'Чанки со скупщиками',
+        group: { name: 'Endless Categories', id: 'endlessCategories' },
     })
-    private sellerChunkWeight = 1;
+    private hucksterCategory = createCategoryConfig(2, 8, 0, true);
 
     @property({
-        type: [WeightedChunk],
-        displayName: 'Seller Chunks',
-        tooltip: 'Конкретные чанки продавцов. Их веса влияют только на выбор типа продавца, когда выпал seller chunk',
+        type: EndlessChunkCategoryConfig,
+        displayName: 'Seller',
+        tooltip: 'Чанки с продавцами',
+        group: { name: 'Endless Categories', id: 'endlessCategories' },
     })
-    private sellerChunks: WeightedChunk[] = [];
+    private sellerCategory = createCategoryConfig(1.5, 8, 2, true);
 
     @property({
         type: [Prefab],
@@ -131,6 +208,46 @@ export class LevelGenerator extends Component {
     })
     private minChunkWidth = 1800;
 
+    @property({
+        type: Node,
+        displayName: 'Loot Height L0',
+        tooltip: 'Метка земли (cheap / мусор). Укажи ноду вручную.',
+        group: { name: 'Loot Height Markers', id: 'lootHeightMarkers' },
+    })
+    private lootHeightL0: Node | null = null;
+
+    @property({
+        type: Node,
+        displayName: 'Loot Height L1',
+        tooltip: 'Метка высоты L1. Укажи ноду вручную.',
+        group: { name: 'Loot Height Markers', id: 'lootHeightMarkers' },
+    })
+    private lootHeightL1: Node | null = null;
+
+    @property({
+        type: Node,
+        displayName: 'Loot Height L2',
+        tooltip: 'Метка высоты L2. Укажи ноду вручную.',
+        group: { name: 'Loot Height Markers', id: 'lootHeightMarkers' },
+    })
+    private lootHeightL2: Node | null = null;
+
+    @property({
+        type: Node,
+        displayName: 'Loot Height L3',
+        tooltip: 'Метка высоты L3. Укажи ноду вручную.',
+        group: { name: 'Loot Height Markers', id: 'lootHeightMarkers' },
+    })
+    private lootHeightL3: Node | null = null;
+
+    @property({
+        type: Node,
+        displayName: 'Loot Height L4',
+        tooltip: 'Метка высоты L4 (верх). Укажи ноду вручную.',
+        group: { name: 'Loot Height Markers', id: 'lootHeightMarkers' },
+    })
+    private lootHeightL4: Node | null = null;
+
     private templateChunk: Node | null = null;
     private cameraNode: Node | null = null;
     private spawnedChunkCount = 0;
@@ -139,6 +256,13 @@ export class LevelGenerator extends Component {
     private nextBackgroundCloneIndex = 1;
     private activeGameplayChunks: Node[] = [];
     private activeBackgroundChunks: Node[] = [];
+    private readonly categoryRuntime: Record<EndlessChunkCategoryId, CategoryRuntimeState> = {
+        item: { chunksSinceLast: Number.POSITIVE_INFINITY, lastPrefab: null },
+        money: { chunksSinceLast: Number.POSITIVE_INFINITY, lastPrefab: null },
+        obstacle: { chunksSinceLast: Number.POSITIVE_INFINITY, lastPrefab: null },
+        huckster: { chunksSinceLast: Number.POSITIVE_INFINITY, lastPrefab: null },
+        seller: { chunksSinceLast: Number.POSITIVE_INFINITY, lastPrefab: null },
+    };
 
     onLoad() {
         LevelGenerator.instance = this;
@@ -176,6 +300,32 @@ export class LevelGenerator extends Component {
         instance.setParent(chunk);
         instance.setWorldPosition(worldPosition);
         return instance;
+    }
+
+    /** World Y метки для тира предмета. Только из ссылок в инспекторе, без поиска по имени. */
+    public getLootWorldYForValue(value: ItemValue): number | null {
+        const preferred = LootProgression.getHeightLaneForValue(value);
+        // Если верхней метки нет (часто L4 ещё не назначен) — берём ближайшую ниже.
+        for (let lane = preferred; lane >= 0; lane -= 1) {
+            const marker = this.getAssignedLootHeightMarker(lane);
+            if (marker) {
+                return marker.worldPosition.y;
+            }
+        }
+
+        return null;
+    }
+
+    private getAssignedLootHeightMarker(lane: number): Node | null {
+        const markers = [
+            this.lootHeightL0,
+            this.lootHeightL1,
+            this.lootHeightL2,
+            this.lootHeightL3,
+            this.lootHeightL4,
+        ];
+        const marker = markers[lane];
+        return marker?.isValid ? marker : null;
     }
 
     public getGameplayScrollTargets() {
@@ -437,50 +587,138 @@ export class LevelGenerator extends Component {
     }
 
     private pickEndlessChunkPrefab() {
-        const validEntries = this.getValidWeightedChunks(this.endlessChunks);
-        const validHucksterEntries = this.getValidWeightedChunks(this.hucksterChunks);
-        const validSellerEntries = this.getAvailableSellerChunks();
-        const hucksterWeight = validHucksterEntries.length > 0 ? Math.max(0, this.hucksterChunkWeight) : 0;
-        const sellerWeight = validSellerEntries.length > 0 ? Math.max(0, this.sellerChunkWeight) : 0;
-        const endlessWeight = validEntries.reduce((sum, entry) => sum + entry.weight, 0);
-        const totalWeight = endlessWeight + hucksterWeight + sellerWeight;
-
-        if (totalWeight <= 0) {
+        const candidatesByCategory = this.buildCategoryCandidates();
+        const eligible = ENDLESS_CATEGORY_IDS.filter((id) => candidatesByCategory[id].length > 0);
+        if (eligible.length === 0) {
             return null;
         }
 
-        let roll = Math.random() * totalWeight;
+        const pityForced = this.resolvePityCategory(eligible);
+        const category = pityForced ?? this.pickWeightedCategory(
+            eligible.map((id) => ({
+                category: id,
+                weight: Math.max(0, this.getCategoryConfig(id).weight),
+            })),
+        );
 
-        for (const entry of validEntries) {
-            roll -= entry.weight;
-            if (roll <= 0) {
-                return entry.prefab;
-            }
+        const prefab = this.pickWeightedPrefab(candidatesByCategory[category]);
+        if (!prefab) {
+            return null;
         }
 
-        if (hucksterWeight > 0) {
-            roll -= hucksterWeight;
-            if (roll <= 0) {
-                return this.pickWeightedPrefab(validHucksterEntries);
-            }
-        }
-
-        if (sellerWeight > 0) {
-            return this.pickWeightedPrefab(validSellerEntries);
-        }
-
-        return validEntries[validEntries.length - 1]?.prefab ?? null;
+        this.recordEndlessPick(category, prefab);
+        return prefab;
     }
 
-    private getAvailableSellerChunks() {
-        return this.getValidWeightedChunks(this.sellerChunks).filter((entry) => {
-            const offer = resolveSellerOfferFromPrefab(entry.prefab);
-            if (!offer) {
-                return true;
+    private buildCategoryCandidates(): Record<EndlessChunkCategoryId, WeightedChunk[]> {
+        const result = {} as Record<EndlessChunkCategoryId, WeightedChunk[]>;
+        for (const id of ENDLESS_CATEGORY_IDS) {
+            result[id] = this.getCategoryCandidates(id);
+        }
+        return result;
+    }
+
+    private getCategoryConfig(id: EndlessChunkCategoryId): EndlessChunkCategoryConfig {
+        switch (id) {
+            case 'item':
+                return this.itemCategory;
+            case 'money':
+                return this.moneyCategory;
+            case 'obstacle':
+                return this.obstacleCategory;
+            case 'huckster':
+                return this.hucksterCategory;
+            case 'seller':
+                return this.sellerCategory;
+        }
+    }
+
+    private getCategoryCandidates(id: EndlessChunkCategoryId) {
+        const config = this.getCategoryConfig(id);
+        if (Math.max(0, config.weight) <= 0) {
+            return [];
+        }
+
+        const runtime = this.categoryRuntime[id];
+        const minGap = Math.max(0, config.minGapChunks);
+        if (minGap > 0 && runtime.chunksSinceLast < minGap) {
+            return [];
+        }
+
+        let entries = this.getValidWeightedChunks(config.chunks);
+        if (id === 'seller') {
+            entries = entries.filter((entry) => {
+                const offer = resolveSellerOfferFromPrefab(entry.prefab);
+                if (!offer) {
+                    return true;
+                }
+                return isSellerOfferAvailable(offer);
+            });
+        }
+
+        if (config.avoidSameInARow && runtime.lastPrefab && entries.length > 1) {
+            const filtered = entries.filter((entry) => entry.prefab !== runtime.lastPrefab);
+            if (filtered.length > 0) {
+                entries = filtered;
+            }
+        }
+
+        return entries;
+    }
+
+    private resolvePityCategory(eligible: EndlessChunkCategoryId[]): EndlessChunkCategoryId | null {
+        let best: EndlessChunkCategoryId | null = null;
+        let bestSince = -1;
+
+        for (const id of eligible) {
+            const pityLimit = Math.max(0, this.getCategoryConfig(id).pityAfterChunks);
+            if (pityLimit <= 0) {
+                continue;
             }
 
-            return isSellerOfferAvailable(offer);
-        });
+            const since = this.categoryRuntime[id].chunksSinceLast;
+            if (since < pityLimit) {
+                continue;
+            }
+
+            if (since > bestSince) {
+                bestSince = since;
+                best = id;
+            }
+        }
+
+        return best;
+    }
+
+    private pickWeightedCategory(
+        entries: readonly { category: EndlessChunkCategoryId; weight: number }[],
+    ): EndlessChunkCategoryId {
+        const totalWeight = entries.reduce((sum, entry) => sum + entry.weight, 0);
+        if (totalWeight <= 0) {
+            return entries[entries.length - 1].category;
+        }
+
+        let roll = Math.random() * totalWeight;
+        for (const entry of entries) {
+            roll -= entry.weight;
+            if (roll <= 0) {
+                return entry.category;
+            }
+        }
+
+        return entries[entries.length - 1].category;
+    }
+
+    private recordEndlessPick(category: EndlessChunkCategoryId, prefab: Prefab) {
+        for (const id of ENDLESS_CATEGORY_IDS) {
+            const runtime = this.categoryRuntime[id];
+            if (id === category) {
+                runtime.chunksSinceLast = 0;
+                runtime.lastPrefab = prefab;
+            } else {
+                runtime.chunksSinceLast += 1;
+            }
+        }
     }
 
     private getValidWeightedChunks(entries: readonly WeightedChunk[]) {
@@ -489,6 +727,10 @@ export class LevelGenerator extends Component {
 
     private pickWeightedPrefab(entries: WeightedChunk[]) {
         const totalWeight = entries.reduce((sum, entry) => sum + entry.weight, 0);
+        if (totalWeight <= 0) {
+            return null;
+        }
+
         let roll = Math.random() * totalWeight;
 
         for (const entry of entries) {

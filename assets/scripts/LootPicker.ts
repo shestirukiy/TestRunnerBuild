@@ -10,13 +10,11 @@ import {
     LootProgression,
     pickWeightedCategory,
     pickWeightedIndex,
-    type LootHeightBand,
 } from './LootProgression';
 
 export function pickLootItem(
     records: readonly ItemRecord[],
     excludeId?: string,
-    options?: { heightBand?: LootHeightBand; worldY?: number },
 ): ItemRecord | null {
     const items = records.filter((item) => {
         if (item.kind !== 'item') return false;
@@ -27,11 +25,6 @@ export function pickLootItem(
     if (items.length === 0) {
         return null;
     }
-
-    const heightBand = options?.heightBand
-        ?? (options?.worldY !== undefined
-            ? LootProgression.resolveHeightBand(options.worldY)
-            : 'low');
 
     const categoryWeights = LootProgression.getCategoryWeights();
     const availableCategories = ITEM_CATEGORIES.filter((category) =>
@@ -52,15 +45,37 @@ export function pickLootItem(
     }
 
     const categoryItems = items.filter((item) => item.category === category);
-    const valueWeights = LootProgression.getValueWeights(heightBand);
+    const valueWeights = LootProgression.getValueWeights();
     const picked = pickFromCategoryByValue(categoryItems, valueWeights);
     if (picked) {
+        LootProgression.notePickedItem(picked.id, picked.value);
         return picked;
     }
 
-    return categoryItems[Math.floor(Math.random() * categoryItems.length)]
-        ?? items[Math.floor(Math.random() * items.length)]
-        ?? null;
+    // Категория выпала, но в ней нет предметов разрешённых тиров — возьми любую другую с валидным тиром.
+    const fallbackCategories = availableCategories.filter((candidate) => candidate !== category);
+    for (const fallbackCategory of fallbackCategories) {
+        const fallbackItems = items.filter((item) => item.category === fallbackCategory);
+        const fallbackPicked = pickFromCategoryByValue(fallbackItems, valueWeights);
+        if (fallbackPicked) {
+            LootProgression.notePickedItem(fallbackPicked.id, fallbackPicked.value);
+            return fallbackPicked;
+        }
+    }
+
+    const anyAllowed = pickFromCategoryByValue(items, valueWeights);
+    if (anyAllowed) {
+        LootProgression.notePickedItem(anyAllowed.id, anyAllowed.value);
+        return anyAllowed;
+    }
+
+    // Совсем крайний случай: только cheap/normal из всего пула.
+    const safePool = items.filter((item) => item.value === 'cheap' || item.value === 'normal');
+    if (safePool.length > 0) {
+        return safePool[Math.floor(Math.random() * safePool.length)] ?? null;
+    }
+
+    return items[Math.floor(Math.random() * items.length)] ?? null;
 }
 
 function pickFromCategoryByValue(
@@ -71,12 +86,24 @@ function pickFromCategoryByValue(
         return null;
     }
 
+    const recentHigh = new Set(LootProgression.getRecentHighTier());
+
     const weightedValues = ITEM_VALUES
-        .map((value) => ({
-            value,
-            weight: Math.max(0, valueWeights[value] ?? 0),
-            items: categoryItems.filter((item) => item.value === value),
-        }))
+        .map((value) => {
+            let pool = categoryItems.filter((item) => item.value === value);
+            if (value === 'rare' || value === 'luxury' || value === 'dangerous') {
+                const withoutRecent = pool.filter((item) => !recentHigh.has(item.id));
+                if (withoutRecent.length > 0) {
+                    pool = withoutRecent;
+                }
+            }
+
+            return {
+                value,
+                weight: Math.max(0, valueWeights[value] ?? 0),
+                items: pool,
+            };
+        })
         .filter((entry) => entry.weight > 0 && entry.items.length > 0);
 
     if (weightedValues.length > 0) {
@@ -85,18 +112,8 @@ function pickFromCategoryByValue(
         return pool[Math.floor(Math.random() * pool.length)] ?? null;
     }
 
-    const preferredOrder = ITEM_VALUES
-        .slice()
-        .sort((left, right) => (valueWeights[right] ?? 0) - (valueWeights[left] ?? 0));
-
-    for (const value of preferredOrder) {
-        const pool = categoryItems.filter((item) => item.value === value);
-        if (pool.length > 0) {
-            return pool[Math.floor(Math.random() * pool.length)] ?? null;
-        }
-    }
-
-    return categoryItems[Math.floor(Math.random() * categoryItems.length)] ?? null;
+    // Не брать rare/luxury/dangerous при весе 0 — только тиры с положительным весом.
+    return null;
 }
 
 ItemDatabase.registerLootPicker(pickLootItem);

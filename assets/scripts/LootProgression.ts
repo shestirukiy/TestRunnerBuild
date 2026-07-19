@@ -1,28 +1,40 @@
 import { find } from 'cc';
 import type { ItemCategory, ItemValue } from './ItemDatabase';
-import { ITEM_CATEGORIES, ITEM_VALUES } from './ItemDatabase';
+import { ITEM_CATEGORIES } from './ItemDatabase';
 import { LootProgressionSettings } from './LootProgressionSettings';
 
-export type LootHeightBand = 'low' | 'mid' | 'high';
+/** Линия высоты лута: 0 = ItemsL0 (земля) … 4 = ItemsL4 (верх). */
+export type LootHeightLane = 0 | 1 | 2 | 3 | 4;
 
 export type LootPhaseWeights = Record<ItemValue, number>;
 
 const DEFAULT_PHASE_WEIGHTS: LootPhaseWeights[] = [
     { cheap: 70, normal: 25, expensive: 5, rare: 0, luxury: 0, dangerous: 0 },
-    { cheap: 45, normal: 40, expensive: 12, rare: 2, luxury: 1, dangerous: 0 },
-    { cheap: 30, normal: 35, expensive: 25, rare: 5, luxury: 4, dangerous: 1 },
-    { cheap: 20, normal: 30, expensive: 28, rare: 10, luxury: 8, dangerous: 4 },
+    { cheap: 50, normal: 38, expensive: 12, rare: 0, luxury: 0, dangerous: 0 },
+    { cheap: 34, normal: 38, expensive: 24, rare: 4, luxury: 0, dangerous: 0 },
+    { cheap: 22, normal: 32, expensive: 28, rare: 10, luxury: 5, dangerous: 3 },
 ];
 
-const DEFAULT_DISTANCE_THRESHOLDS = [0, 2500, 6000, 12000];
-const DEFAULT_SALES_THRESHOLDS = [0, 800, 2500, 6000];
+const DEFAULT_DISTANCE_THRESHOLDS = [0, 8000, 22000, 45000];
+const DEFAULT_SALES_THRESHOLDS = [0, 3000, 10000, 22000];
 const DEFAULT_CATEGORY_WEIGHT = 22;
-const DEFAULT_JEWELRY_WEIGHT = 18;
+const DEFAULT_JEWELRY_WEIGHT = 12;
+
+const DEFAULT_VALUE_HEIGHT_LANE: Record<ItemValue, LootHeightLane> = {
+    cheap: 0,
+    normal: 1,
+    expensive: 2,
+    rare: 3,
+    luxury: 3,
+    dangerous: 3,
+};
 
 export class LootProgression {
     private static runDistance = 0;
     private static totalSold = 0;
     private static settings: LootProgressionSettings | null = null;
+    private static readonly recentHighTier: string[] = [];
+    private static readonly recentHighTierLimit = 4;
 
     public static registerSettings(settings: LootProgressionSettings | null) {
         LootProgression.settings = settings;
@@ -31,6 +43,22 @@ export class LootProgression {
     public static reset() {
         LootProgression.runDistance = 0;
         LootProgression.totalSold = 0;
+        LootProgression.recentHighTier.length = 0;
+    }
+
+    public static notePickedItem(itemId: string, value: ItemValue) {
+        if (value !== 'rare' && value !== 'luxury' && value !== 'dangerous') {
+            return;
+        }
+
+        LootProgression.recentHighTier.push(itemId);
+        while (LootProgression.recentHighTier.length > LootProgression.recentHighTierLimit) {
+            LootProgression.recentHighTier.shift();
+        }
+    }
+
+    public static getRecentHighTier(): readonly string[] {
+        return LootProgression.recentHighTier;
     }
 
     public static addDistance(delta: number) {
@@ -82,11 +110,19 @@ export class LootProgression {
         );
     }
 
-    public static getValueWeights(heightBand: LootHeightBand = 'low'): LootPhaseWeights {
+    public static getValueWeights(): LootPhaseWeights {
         const phase = LootProgression.getPhase();
         const table = LootProgression.getPhaseWeightsTable();
-        const base = { ...(table[phase] ?? table[0] ?? DEFAULT_PHASE_WEIGHTS[0]) };
-        return LootProgression.applyHeightBias(base, heightBand);
+        return { ...(table[phase] ?? table[0] ?? DEFAULT_PHASE_WEIGHTS[0]) };
+    }
+
+    /** Какую метку ItemsL0–L4 использовать для тира предмета. */
+    public static getHeightLaneForValue(value: ItemValue): LootHeightLane {
+        const settings = LootProgression.resolveSettings();
+        const raw = settings?.getHeightLaneForValue(value)
+            ?? DEFAULT_VALUE_HEIGHT_LANE[value]
+            ?? 0;
+        return Math.max(0, Math.min(4, Math.floor(raw))) as LootHeightLane;
     }
 
     public static getCategoryWeights(): Record<ItemCategory, number> {
@@ -111,69 +147,6 @@ export class LootProgression {
     public static getTripleBonusMultiplier() {
         const settings = LootProgression.resolveSettings();
         return Math.max(0, settings?.tripleBonusMultiplier ?? 2);
-    }
-
-    public static resolveHeightBand(worldY: number): LootHeightBand {
-        const settings = LootProgression.resolveSettings();
-        const midOffset = settings?.heightMidOffset ?? 120;
-        const highOffset = settings?.heightHighOffset ?? 250;
-        const referenceY = LootProgression.getHeightReferenceY();
-        const deltaY = worldY - referenceY;
-
-        if (deltaY >= highOffset) {
-            return 'high';
-        }
-
-        if (deltaY >= midOffset) {
-            return 'mid';
-        }
-
-        return 'low';
-    }
-
-    private static getHeightReferenceY() {
-        const player = find('Canvas/Player') ?? find('Player');
-        if (player?.isValid) {
-            return player.worldPosition.y;
-        }
-
-        return 0;
-    }
-
-    private static applyHeightBias(
-        weights: LootPhaseWeights,
-        heightBand: LootHeightBand,
-    ): LootPhaseWeights {
-        const next = { ...weights };
-
-        if (heightBand === 'low') {
-            next.cheap *= 1.35;
-            next.normal *= 1.1;
-            next.expensive *= 0.55;
-            next.rare *= 0.25;
-            next.luxury *= 0.1;
-            next.dangerous *= 0.1;
-        } else if (heightBand === 'mid') {
-            next.cheap *= 0.75;
-            next.normal *= 1.15;
-            next.expensive *= 1.35;
-            next.rare *= 1.1;
-            next.luxury *= 0.7;
-            next.dangerous *= 0.5;
-        } else {
-            next.cheap *= 0.25;
-            next.normal *= 0.55;
-            next.expensive *= 1.2;
-            next.rare *= 1.6;
-            next.luxury *= 2.2;
-            next.dangerous *= 1.8;
-        }
-
-        for (const value of ITEM_VALUES) {
-            next[value] = Math.max(0, next[value]);
-        }
-
-        return next;
     }
 
     private static resolvePhaseIndex(value: number, thresholds: readonly number[]) {

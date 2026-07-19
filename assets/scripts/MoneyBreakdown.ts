@@ -57,3 +57,40 @@ export function planMoneyBreakdown(
 
     return pieces;
 }
+
+/** Ближайший номинал к сумме (при ничьей — тот, что ≤ суммы). */
+export function pickNearestMoneyDenomination(
+    amount: number,
+    tiers: readonly MoneyDenominationConfig[],
+): MoneyDenominationConfig | null {
+    const value = Math.max(0, Math.floor(amount));
+    const valid = tiers.filter((tier) => tier && tier.denomination > 0 && Number.isFinite(tier.denomination));
+    if (valid.length === 0) {
+        return null;
+    }
+
+    let best = valid[0];
+    let bestDist = Math.abs(best.denomination - value);
+
+    for (let index = 1; index < valid.length; index += 1) {
+        const tier = valid[index];
+        const dist = Math.abs(tier.denomination - value);
+        if (dist < bestDist) {
+            best = tier;
+            bestDist = dist;
+            continue;
+        }
+
+        if (dist === bestDist) {
+            const bestOver = best.denomination > value;
+            const tierOver = tier.denomination > value;
+            if (bestOver && !tierOver) {
+                best = tier;
+            } else if (bestOver === tierOver && tier.denomination > best.denomination) {
+                best = tier;
+            }
+        }
+    }
+
+    return best;
+}

@@ -111,6 +111,67 @@ export class GameManager extends Component {
     })
     startingMoney = 0;
 
+    @property({
+        group: { name: 'Sale Speed Boost', id: 'saleSpeedBoost' },
+        displayName: 'Enabled',
+        tooltip: 'Временное ускорение при бонусе парной продажи (тройка+)',
+    })
+    saleSpeedBoostEnabled = true;
+
+    @property({
+        type: CCFloat,
+        group: { name: 'Sale Speed Boost', id: 'saleSpeedBoost' },
+        displayName: 'Base Multiplier',
+        tooltip: 'Множитель скорости за сет из Min Group Size предметов',
+        min: 1,
+    })
+    saleSpeedBoostBaseMultiplier = 1.25;
+
+    @property({
+        type: CCFloat,
+        group: { name: 'Sale Speed Boost', id: 'saleSpeedBoost' },
+        displayName: 'Extra Item Bonus',
+        tooltip: 'Добавка к множителю за каждый предмет сверх минимума (4-й, 5-й...)',
+        min: 0,
+    })
+    saleSpeedBoostExtraItemBonus = 0.08;
+
+    @property({
+        type: CCFloat,
+        group: { name: 'Sale Speed Boost', id: 'saleSpeedBoost' },
+        displayName: 'Max Multiplier',
+        tooltip: 'Потолок множителя скорости',
+        min: 1,
+    })
+    saleSpeedBoostMaxMultiplier = 1.55;
+
+    @property({
+        type: CCFloat,
+        group: { name: 'Sale Speed Boost', id: 'saleSpeedBoost' },
+        displayName: 'Base Duration',
+        tooltip: 'Длительность буста в секундах',
+        min: 0.1,
+    })
+    saleSpeedBoostBaseDuration = 2;
+
+    @property({
+        type: CCFloat,
+        group: { name: 'Sale Speed Boost', id: 'saleSpeedBoost' },
+        displayName: 'Extra Group Duration',
+        tooltip: 'Сколько секунд добавить к длительности за каждую доп. тройку в той же продаже',
+        min: 0,
+    })
+    saleSpeedBoostExtraGroupDuration = 0.5;
+
+    @property({
+        type: CCInteger,
+        group: { name: 'Sale Speed Boost', id: 'saleSpeedBoost' },
+        displayName: 'Min Group Size',
+        tooltip: 'Минимальный размер сета для буста',
+        min: 3,
+    })
+    saleSpeedBoostMinGroupSize = 3;
+
     private playerNode: Node | null = null;
     private levelChunkTargets: Node[] = [];
     private readonly levelChunkNamePrefix = 'LevelChunk_';
@@ -324,6 +385,32 @@ export class GameManager extends Component {
         ScoreManager.instance?.setScore(this.startingMoney);
     }
 
+    public resolveSaleSpeedBoost(groupSize: number): { multiplier: number; duration: number } | null {
+        if (!this.saleSpeedBoostEnabled) {
+            return null;
+        }
+
+        const minSize = Math.max(3, Math.floor(this.saleSpeedBoostMinGroupSize));
+        const size = Math.floor(groupSize);
+        if (size < minSize) {
+            return null;
+        }
+
+        const extraItems = Math.max(0, size - minSize);
+        const rawMult = this.saleSpeedBoostBaseMultiplier + extraItems * this.saleSpeedBoostExtraItemBonus;
+        const multiplier = Math.min(
+            Math.max(1, this.saleSpeedBoostMaxMultiplier),
+            Math.max(1, rawMult),
+        );
+        const duration = Math.max(0.1, this.saleSpeedBoostBaseDuration);
+
+        return { multiplier, duration };
+    }
+
+    public getSaleSpeedBoostExtraGroupDuration() {
+        return Math.max(0, this.saleSpeedBoostExtraGroupDuration);
+    }
+
     public static resetGameState() {
         GameManager.gameStarted = false;
         GameManager.isGamePaused = true;
@@ -333,6 +420,8 @@ export class GameManager extends Component {
         GameManager.resetRunProgression();
         GameManager.getInstance()?.applyStartingMoney();
         GameManager.getPlayer()?.syncJumpUpgradeFromSource();
+        GameManager.getPlayer()?.clearSaleSpeedBoost();
+        GameManager.getPlayer()?.clearSpeedPenaltyState();
     }
 
     public static getInstance(): GameManager | null {
@@ -361,11 +450,13 @@ export class GameManager extends Component {
     private syncAnimationTimeScale() {
         const timeScale = GameTime.scale;
         if (timeScale === 1 && this.lastSyncedAnimationScale === 1) {
+            this.getPlayerComponent()?.syncLocomotionAnimationSpeed();
             return;
         }
 
         GameTime.syncAnimationsUnder(find('Canvas'));
         this.lastSyncedAnimationScale = timeScale;
+        this.getPlayerComponent()?.syncLocomotionAnimationSpeed();
     }
 
     private getPlayerComponent() {

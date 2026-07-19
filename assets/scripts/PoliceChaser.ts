@@ -40,9 +40,27 @@ export class PoliceChaser extends Component {
     @property({
         type: CCFloat,
         displayName: 'Chase Reset Distance',
-        tooltip: 'Дистанция до игрока после арбуза (как в начале игры). 0 = запомнить автоматически при старте.',
+        tooltip: 'Стартовая дистанция до игрока: сюда возвращает арбуз и отсюда начинается catch-up. 0 = запомнить автоматически при старте.',
     })
     chaseResetDistance = 0;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Catch-Up Max Extra Advantage',
+        tooltip: 'Доп. преимущество к Speed Advantage, когда игрок ушёл дальше стартовой дистанции. 0 = выкл. При полной раскладке коп бежит как normalSpeed × (Speed Advantage + это).',
+        min: 0,
+        group: { name: 'Catch-Up', id: 'catchUp' },
+    })
+    catchUpMaxExtraAdvantage = 0.4;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Catch-Up Ramp Distance',
+        tooltip: 'За сколько юнитов сверх стартовой дистанции бонус вырастает до максимума. 0 = взять стартовую дистанцию (Chase Reset Distance).',
+        min: 0,
+        group: { name: 'Catch-Up', id: 'catchUp' },
+    })
+    catchUpRampDistance = 0;
 
     @property({
         type: CCFloat,
@@ -128,7 +146,8 @@ export class PoliceChaser extends Component {
         }
 
         const normalSpeed = player.getNormalSpeedX();
-        const copRunSpeed = normalSpeed * this.speedAdvantage * this.movementSpeedMultiplier;
+        const effectiveAdvantage = this.speedAdvantage + this.getCatchUpExtraAdvantage(player);
+        const copRunSpeed = normalSpeed * effectiveAdvantage * this.movementSpeedMultiplier;
         const netApproachSpeed = copRunSpeed - player.speedX;
         if (netApproachSpeed !== 0) {
             this.applyHorizontalDelta(player, netApproachSpeed * GameTime.delta(deltaTime));
@@ -137,6 +156,32 @@ export class PoliceChaser extends Component {
         if (this.penaltyPhase === WatermelonPenaltyPhase.Repelling && this.isOffScreen(player)) {
             this.beginResetTween(player);
         }
+    }
+
+    /** 0…catchUpMaxExtraAdvantage: растёт, когда дистанция больше стартовой (chaseResetDistance). */
+    private getCatchUpExtraAdvantage(player: Player) {
+        const maxExtra = Math.max(0, this.catchUpMaxExtraAdvantage);
+        if (maxExtra <= 0) {
+            return 0;
+        }
+
+        if (!this.ensureChaseResetDistance()) {
+            return 0;
+        }
+
+        const startDistance = Math.max(0, this.chaseResetDistance);
+        const distance = this.getChaseDistance(player);
+        const excess = distance - startDistance;
+        if (excess <= 0) {
+            return 0;
+        }
+
+        const ramp = this.catchUpRampDistance > 0 ? this.catchUpRampDistance : startDistance;
+        if (ramp <= 0) {
+            return maxExtra;
+        }
+
+        return maxExtra * Math.min(1, excess / ramp);
     }
 
     public triggerWatermelonPenalty() {

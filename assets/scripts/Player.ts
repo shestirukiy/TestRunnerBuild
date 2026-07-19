@@ -178,7 +178,10 @@ export class Player extends Component {
     private canCutCurrentJump = false;
     private blockJumpPressUntilRelease = false;
     private normalSpeedX = 0;
+    private speedPenaltyMultiplier = 1;
+    private saleBoostMultiplier = 1;
     private speedPenaltyVersion = 0;
+    private saleBoostVersion = 0;
     private invulnerabilityVersion = 0;
     private damageAnimationVersion = 0;
     private purchaseFeedbackAnimationVersion = 0;
@@ -450,6 +453,7 @@ export class Player extends Component {
 
         GameTime.applyToAnimation(this.anim);
         this.anim.play(clip);
+        this.syncLocomotionAnimationSpeed();
         return true;
     }
 
@@ -514,9 +518,10 @@ export class Player extends Component {
         const restoreVersion = ++this.speedPenaltyVersion;
         const invulnerabilityVersion = ++this.invulnerabilityVersion;
         const safeMultiplier = Math.max(0, Math.min(1, this.damageSlowMultiplier));
-        this.speedX = this.normalSpeedX * safeMultiplier;
+        this.speedPenaltyMultiplier = safeMultiplier;
         this.isInDamage = true;
         this.isInvulnerable = true;
+        this.recomputeSpeedX();
         this.playDamageAnimation();
 
         this.scheduleOnce(() => {
@@ -543,13 +548,72 @@ export class Player extends Component {
         this.restoreSpeedPenaltyNow();
     }
 
+    public applySaleSpeedBoost(multiplier: number, durationSec: number) {
+        if (this.isGameOver) {
+            return;
+        }
+
+        const nextMult = Math.max(1, multiplier);
+        const nextDuration = Math.max(0.05, durationSec);
+        if (nextMult <= 1) {
+            return;
+        }
+
+        // Keep the stronger boost; always refresh/extend the timer.
+        this.saleBoostMultiplier = Math.max(this.saleBoostMultiplier, nextMult);
+        const boostVersion = ++this.saleBoostVersion;
+        this.recomputeSpeedX();
+
+        this.scheduleOnce(() => {
+            if (this.saleBoostVersion !== boostVersion) {
+                return;
+            }
+
+            this.clearSaleSpeedBoost();
+        }, nextDuration);
+    }
+
+    public clearSaleSpeedBoost() {
+        this.saleBoostVersion++;
+        this.saleBoostMultiplier = 1;
+        this.recomputeSpeedX();
+    }
+
+    public syncLocomotionAnimationSpeed() {
+        if (!this.anim?.isValid) {
+            return;
+        }
+
+        const base = this.normalSpeedX > 0 ? this.normalSpeedX : this.speedX;
+        const moveRatio = base > 0 ? this.speedX / base : 1;
+        const playbackSpeed = Math.max(0.05, GameTime.scale * moveRatio);
+
+        for (const clip of this.anim.clips) {
+            const state = this.anim.getState(clip.name);
+            if (state) {
+                state.speed = playbackSpeed;
+            }
+        }
+    }
+
     private restoreSpeedPenaltyNow() {
-        this.speedX = this.normalSpeedX || this.speedX;
+        this.speedPenaltyMultiplier = 1;
         this.isInDamage = false;
+        this.recomputeSpeedX();
 
         if (!this.isGameOver && !this.isJumping && this.anim) {
             this.playRunAnimation();
         }
+    }
+
+    private recomputeSpeedX() {
+        const base = this.normalSpeedX || this.speedX || 0;
+        this.speedX = base * this.speedPenaltyMultiplier * this.saleBoostMultiplier;
+        this.syncLocomotionAnimationSpeed();
+    }
+
+    public getSaleBoostMultiplier() {
+        return this.saleBoostMultiplier;
     }
 
     public getNormalSpeedX() {
@@ -665,9 +729,12 @@ export class Player extends Component {
 
         this.isGameOver = true;
         this.speedPenaltyVersion++;
+        this.saleBoostVersion++;
         this.damageAnimationVersion++;
         this.purchaseFeedbackAnimationVersion++;
-        this.speedX = this.normalSpeedX || this.speedX;
+        this.speedPenaltyMultiplier = 1;
+        this.saleBoostMultiplier = 1;
+        this.recomputeSpeedX();
         GameManager.gameStarted = false;
         GameManager.resetRunProgression();
         this.isJumping = false;
@@ -703,6 +770,11 @@ export class Player extends Component {
 
         this.isGameOver = true;
         GameManager.gameStarted = false;
+        this.saleBoostVersion++;
+        this.speedPenaltyVersion++;
+        this.speedPenaltyMultiplier = 1;
+        this.saleBoostMultiplier = 1;
+        this.recomputeSpeedX();
         this.isJumping = false;
         this.isJumpHeld = false;
         this.isJumpInputHeld = false;
@@ -727,6 +799,7 @@ export class Player extends Component {
         if (!GameManager.gameStarted || this.isGameOver || GameManager.isGamePaused) return;
 
         deltaTime = GameTime.delta(deltaTime);
+        this.syncLocomotionAnimationSpeed();
 
         if (this.doubleJumpCooldownTimer > 0) {
             this.doubleJumpCooldownTimer = Math.max(0, this.doubleJumpCooldownTimer - deltaTime);
