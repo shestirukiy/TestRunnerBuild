@@ -1,0 +1,173 @@
+cap_stand.png
+size: 2008,1296
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+legs_muscle
+  rotate: false
+  xy: 4, 4
+  size: 409, 468
+  orig: 409, 468
+  offset: 0, 0
+  index: -1
+jacket_stand
+  rotate: false
+  xy: 417, 4
+  size: 238, 437
+  orig: 238, 437
+  offset: 0, 0
+  index: -1
+legs_stand
+  rotate: false
+  xy: 659, 4
+  size: 305, 430
+  orig: 305, 430
+  offset: 0, 0
+  index: -1
+shirt_stand
+  rotate: false
+  xy: 968, 4
+  size: 231, 417
+  orig: 231, 417
+  offset: 0, 0
+  index: -1
+head_blank
+  rotate: false
+  xy: 1203, 4
+  size: 278, 379
+  orig: 278, 379
+  offset: 0, 0
+  index: -1
+torso_muscle
+  rotate: false
+  xy: 1485, 4
+  size: 263, 374
+  orig: 263, 374
+  offset: 0, 0
+  index: -1
+jacket_flap
+  rotate: false
+  xy: 4, 476
+  size: 406, 369
+  orig: 406, 369
+  offset: 0, 0
+  index: -1
+arm_near_bag
+  rotate: false
+  xy: 414, 476
+  size: 335, 333
+  orig: 335, 333
+  offset: 0, 0
+  index: -1
+arm_near_siga
+  rotate: false
+  xy: 753, 476
+  size: 230, 331
+  orig: 230, 331
+  offset: 0, 0
+  index: -1
+arm_near_seeds_eat
+  rotate: false
+  xy: 987, 476
+  size: 260, 330
+  orig: 260, 330
+  offset: 0, 0
+  index: -1
+arm_near_seeds_hold
+  rotate: false
+  xy: 1251, 476
+  size: 335, 324
+  orig: 335, 324
+  offset: 0, 0
+  index: -1
+arm_far_muscle
+  rotate: false
+  xy: 1590, 476
+  size: 318, 321
+  orig: 318, 321
+  offset: 0, 0
+  index: -1
+arm_near_muscle
+  rotate: false
+  xy: 4, 849
+  size: 271, 302
+  orig: 271, 302
+  offset: 0, 0
+  index: -1
+face_laugh
+  rotate: false
+  xy: 279, 849
+  size: 185, 282
+  orig: 185, 282
+  offset: 0, 0
+  index: -1
+face_roar
+  rotate: false
+  xy: 468, 849
+  size: 179, 269
+  orig: 179, 269
+  offset: 0, 0
+  index: -1
+face_look
+  rotate: false
+  xy: 651, 849
+  size: 160, 257
+  orig: 160, 257
+  offset: 0, 0
+  index: -1
+arm_near_tuck
+  rotate: false
+  xy: 815, 849
+  size: 231, 246
+  orig: 231, 246
+  offset: 0, 0
+  index: -1
+face_angry
+  rotate: false
+  xy: 1050, 849
+  size: 171, 224
+  orig: 171, 224
+  offset: 0, 0
+  index: -1
+face_smile
+  rotate: false
+  xy: 1225, 849
+  size: 193, 213
+  orig: 193, 213
+  offset: 0, 0
+  index: -1
+face_neutral
+  rotate: false
+  xy: 1422, 849
+  size: 164, 201
+  orig: 164, 201
+  offset: 0, 0
+  index: -1
+bag_item
+  rotate: false
+  xy: 1590, 849
+  size: 247, 178
+  orig: 247, 178
+  offset: 0, 0
+  index: -1
+face_serious
+  rotate: false
+  xy: 1841, 849
+  size: 162, 148
+  orig: 162, 148
+  offset: 0, 0
+  index: -1
+hat
+  rotate: false
+  xy: 4, 1155
+  size: 302, 136
+  orig: 302, 136
+  offset: 0, 0
+  index: -1
+face_smirk
+  rotate: false
+  xy: 310, 1155
+  size: 87, 94
+  orig: 87, 94
+  offset: 0, 0
+  index: -1

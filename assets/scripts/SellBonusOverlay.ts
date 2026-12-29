@@ -330,10 +330,9 @@ export class SellBonusOverlay extends Component {
                 return;
             }
 
-            // Убрать проданные иконки и сразу сдвинуть оставшиеся влево,
-            // не дожидаясь конца бонусной анимации (иначе дырки залипают при abort).
+            // Дырки в инвентаре оставляем до конца всей продажи:
+            // сдвиг после каждой тройки/синглов даёт ранние наложения при 3+ бонус-группах.
             this.purgeSoldInventoryIcons(panel, change.removedEntryIds);
-            await maybeLayoutShift();
 
             if (!this.isSaleSessionActive(sessionId)) {
                 return;
@@ -360,7 +359,7 @@ export class SellBonusOverlay extends Component {
             }
 
             this.purgeSoldInventoryIcons(panel, change.removedEntryIds);
-            await panel?.syncFromStoreAsync();
+            await maybeLayoutShift();
 
             playPayoutVisualOnce();
 

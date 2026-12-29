@@ -1,9 +1,10 @@
-import { _decorator, CCFloat, Component, find, Node, tween, Tween, Vec3 } from 'cc';
+import { _decorator, CCFloat, Component, find, Label, Node, tween, Tween, Vec3 } from 'cc';
 import { Enemy } from './Enemy';
+import { BribeOverlay } from './BribeOverlay';
+import { ByeOverlay } from './ByeOverlay';
 import { GameManager } from './GameManager';
 import { GameTime } from './GameTime';
 import { Player } from './Player';
-import { ByeOverlay } from './ByeOverlay';
 import { SellBonusOverlay } from './SellBonusOverlay';
 
 const { ccclass, property } = _decorator;
@@ -12,6 +13,12 @@ enum WatermelonPenaltyPhase {
     None,
     Repelling,
     Resetting,
+}
+
+enum BribeHoldPhase {
+    None,
+    Retreating,
+    WaitingForTheft,
 }
 
 @ccclass('PoliceChaser')
@@ -97,9 +104,37 @@ export class PoliceChaser extends Component {
     })
     watermelonInvulnerabilityDuration = 0.35;
 
+    @property({
+        type: CCFloat,
+        displayName: 'Bribe Retreat Duration',
+        tooltip: 'Сколько секунд мент «пересчитывает купюры» и отходит на стартовую дистанцию после взятки.',
+        group: { name: 'Bribe', id: 'bribe' },
+        min: 0.05,
+    })
+    bribeRetreatDuration = 0.8;
+
+    @property({
+        type: Label,
+        displayName: 'Bribe Threat Label',
+        tooltip: 'Показывать сумму следующей взятки, когда мент ближе половины стартовой дистанции.',
+        group: { name: 'Bribe', id: 'bribe' },
+    })
+    bribeThreatLabel: Label | null = null;
+
+    @property({
+        type: CCFloat,
+        displayName: 'Threat Show Fraction',
+        tooltip: 'Показать HUD, когда дистанция ≤ Chase Reset Distance × это (0.5 = на половине пути).',
+        group: { name: 'Bribe', id: 'bribe' },
+        min: 0.05,
+        max: 1,
+    })
+    bribeThreatShowFraction = 0.5;
+
     private player: Player | null = null;
     private movementSpeedMultiplier = 1;
     private penaltyPhase = WatermelonPenaltyPhase.None;
+    private bribeHoldPhase = BribeHoldPhase.None;
     private repelVersion = 0;
     private invulnerabilityVersion = 0;
     private isWatermelonInvulnerable = false;
@@ -124,9 +159,40 @@ export class PoliceChaser extends Component {
         }
     }
 
+    public static notifyBribePaid() {
+        for (const chaser of PoliceChaser.findAll()) {
+            chaser.beginPostBribeRetreat();
+        }
+    }
+
+    public static notifyTheftCommitted() {
+        for (const chaser of PoliceChaser.findAll()) {
+            chaser.onPlayerStoleItem();
+        }
+    }
+
+    private static findAll(): PoliceChaser[] {
+        const roots = [find('Canvas'), find('Canvas/LevelContainer'), find('LevelContainer')].filter(Boolean) as Node[];
+        const result: PoliceChaser[] = [];
+        const visit = (node: Node) => {
+            const chaser = node.getComponent(PoliceChaser);
+            if (chaser?.isValid) {
+                result.push(chaser);
+            }
+            for (const child of node.children) {
+                visit(child);
+            }
+        };
+        for (const root of roots) {
+            visit(root);
+        }
+        return result;
+    }
+
     start() {
         this.scheduleOnce(() => {
             this.ensureChaseResetDistance();
+            this.refreshBribeThreatHud(null);
         }, 0);
     }
 
@@ -135,11 +201,31 @@ export class PoliceChaser extends Component {
     }
 
     update(deltaTime: number) {
-        if (!GameManager.gameStarted || GameManager.isGamePaused) return;
-        if (SellBonusOverlay.isActive || ByeOverlay.isActive) return;
+        if (!GameManager.gameStarted || GameManager.isGamePaused) {
+            this.refreshBribeThreatHud(null);
+            return;
+        }
+
+        if (SellBonusOverlay.isActive || ByeOverlay.isActive || BribeOverlay.isActive) {
+            this.refreshBribeThreatHud(null);
+            return;
+        }
 
         const player = this.getPlayer();
-        if (!player) return;
+        if (!player) {
+            this.refreshBribeThreatHud(null);
+            return;
+        }
+
+        this.refreshBribeThreatHud(player);
+
+        if (this.bribeHoldPhase === BribeHoldPhase.WaitingForTheft) {
+            return;
+        }
+
+        if (this.bribeHoldPhase === BribeHoldPhase.Retreating) {
+            return;
+        }
 
         if (this.penaltyPhase === WatermelonPenaltyPhase.Resetting) {
             return;
@@ -158,7 +244,49 @@ export class PoliceChaser extends Component {
         }
     }
 
-    /** 0…catchUpMaxExtraAdvantage: растёт, когда дистанция больше стартовой (chaseResetDistance). */
+    public isHoldingAfterBribe() {
+        return this.bribeHoldPhase !== BribeHoldPhase.None;
+    }
+
+    private beginPostBribeRetreat() {
+        const player = this.getPlayer();
+        if (!player || !this.ensureChaseResetDistance()) {
+            this.bribeHoldPhase = BribeHoldPhase.WaitingForTheft;
+            return;
+        }
+
+        this.stopResetTween();
+        this.penaltyPhase = WatermelonPenaltyPhase.None;
+        this.movementSpeedMultiplier = 1;
+        this.bribeHoldPhase = BribeHoldPhase.Retreating;
+        // Placeholder: позже сюда анимация «пересчёта купюр».
+        this.beginResetTween(player, Math.max(0.05, this.bribeRetreatDuration), () => {
+            this.bribeHoldPhase = BribeHoldPhase.WaitingForTheft;
+        });
+    }
+
+    private onPlayerStoleItem() {
+        if (this.bribeHoldPhase !== BribeHoldPhase.WaitingForTheft) {
+            return;
+        }
+
+        this.bribeHoldPhase = BribeHoldPhase.None;
+        const player = this.getPlayer();
+        if (player && this.ensureChaseResetDistance()) {
+            // Снова появляется на стартовой дистанции и начинает догон.
+            this.snapToResetDistance(player);
+        }
+    }
+
+    private snapToResetDistance(player: Player) {
+        const currentWorldPosition = this.node.getWorldPosition(new Vec3());
+        this.node.setWorldPosition(new Vec3(
+            player.node.getWorldPosition(new Vec3()).x - this.chaseResetDistance,
+            currentWorldPosition.y,
+            currentWorldPosition.z,
+        ));
+    }
+
     private getCatchUpExtraAdvantage(player: Player) {
         const maxExtra = Math.max(0, this.catchUpMaxExtraAdvantage);
         if (maxExtra <= 0) {
@@ -186,6 +314,10 @@ export class PoliceChaser extends Component {
 
     public triggerWatermelonPenalty() {
         if (this.isWatermelonInvulnerable || this.penaltyPhase !== WatermelonPenaltyPhase.None) {
+            return false;
+        }
+
+        if (this.bribeHoldPhase !== BribeHoldPhase.None) {
             return false;
         }
 
@@ -230,7 +362,7 @@ export class PoliceChaser extends Component {
         }, Math.max(0, this.maxRepelDuration));
     }
 
-    private beginResetTween(player: Player) {
+    private beginResetTween(player: Player, duration = this.resetTweenDuration, onComplete?: () => void) {
         this.repelVersion++;
         this.penaltyPhase = WatermelonPenaltyPhase.Resetting;
         this.movementSpeedMultiplier = 1;
@@ -244,10 +376,11 @@ export class PoliceChaser extends Component {
         );
 
         this.resetTween = tween(this.node)
-            .to(Math.max(0.05, this.resetTweenDuration), { worldPosition: targetWorldPosition }, { easing: 'quadOut' })
+            .to(Math.max(0.05, duration), { worldPosition: targetWorldPosition }, { easing: 'quadOut' })
             .call(() => {
                 this.resetTween = null;
                 this.finishWatermelonPenalty();
+                onComplete?.();
             })
             .start();
     }
@@ -292,8 +425,37 @@ export class PoliceChaser extends Component {
         return true;
     }
 
-    private getChaseDistance(player: Player) {
+    public getChaseDistance(player: Player) {
         return player.node.getWorldPosition(new Vec3()).x - this.node.getWorldPosition(new Vec3()).x;
+    }
+
+    public getChaseResetDistance() {
+        return Math.max(0, this.chaseResetDistance);
+    }
+
+    private refreshBribeThreatHud(player: Player | null) {
+        const label = this.bribeThreatLabel;
+        if (!label?.isValid) {
+            return;
+        }
+
+        const manager = GameManager.getInstance();
+        if (!player || !manager || !this.ensureChaseResetDistance()) {
+            label.node.active = false;
+            return;
+        }
+
+        const startDistance = Math.max(1, this.chaseResetDistance);
+        const threshold = startDistance * Math.max(0.05, Math.min(1, this.bribeThreatShowFraction));
+        const distance = this.getChaseDistance(player);
+        const show = distance > 0 && distance <= threshold
+            && this.bribeHoldPhase === BribeHoldPhase.None
+            && !BribeOverlay.isActive;
+
+        label.node.active = show;
+        if (show) {
+            label.string = `Взятка: ${manager.getNextBribePrice()}₽`;
+        }
     }
 
     private isOffScreen(player: Player) {

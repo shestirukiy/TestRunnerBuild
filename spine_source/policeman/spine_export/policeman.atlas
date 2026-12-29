@@ -1,0 +1,173 @@
+policeman.png
+size: 2048,1092
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+pol_marathon_torso
+  rotate: false
+  xy: 4, 4
+  size: 270, 380
+  orig: 270, 380
+  offset: 0, 0
+  index: -1
+pol_fat_torso
+  rotate: false
+  xy: 278, 4
+  size: 288, 374
+  orig: 288, 374
+  offset: 0, 0
+  index: -1
+pol_fat_head
+  rotate: false
+  xy: 570, 4
+  size: 257, 338
+  orig: 257, 338
+  offset: 0, 0
+  index: -1
+pol_fit_torso
+  rotate: false
+  xy: 831, 4
+  size: 263, 331
+  orig: 263, 331
+  offset: 0, 0
+  index: -1
+pol_fit_head
+  rotate: false
+  xy: 1098, 4
+  size: 259, 329
+  orig: 259, 329
+  offset: 0, 0
+  index: -1
+pol_marathon_head
+  rotate: false
+  xy: 1361, 4
+  size: 257, 329
+  orig: 257, 329
+  offset: 0, 0
+  index: -1
+pol_fat_arm_near
+  rotate: false
+  xy: 1622, 4
+  size: 229, 281
+  orig: 229, 281
+  offset: 0, 0
+  index: -1
+pol_fit_arm_near
+  rotate: false
+  xy: 4, 388
+  size: 221, 270
+  orig: 221, 270
+  offset: 0, 0
+  index: -1
+pol_marathon_arm_near
+  rotate: false
+  xy: 229, 388
+  size: 236, 270
+  orig: 236, 270
+  offset: 0, 0
+  index: -1
+pol_marathon_leg_near_front
+  rotate: false
+  xy: 469, 388
+  size: 301, 270
+  orig: 301, 270
+  offset: 0, 0
+  index: -1
+pol_marathon_leg_far_front
+  rotate: false
+  xy: 774, 388
+  size: 284, 270
+  orig: 284, 270
+  offset: 0, 0
+  index: -1
+pol_fit_leg_near_front
+  rotate: false
+  xy: 1062, 388
+  size: 300, 255
+  orig: 300, 255
+  offset: 0, 0
+  index: -1
+pol_fat_leg_near_front
+  rotate: false
+  xy: 1366, 388
+  size: 277, 253
+  orig: 277, 253
+  offset: 0, 0
+  index: -1
+pol_fit_leg_far_front
+  rotate: false
+  xy: 1647, 388
+  size: 282, 250
+  orig: 282, 250
+  offset: 0, 0
+  index: -1
+pol_fat_leg_far_front
+  rotate: false
+  xy: 4, 662
+  size: 266, 242
+  orig: 266, 242
+  offset: 0, 0
+  index: -1
+pol_fit_leg_near_back
+  rotate: false
+  xy: 274, 662
+  size: 337, 213
+  orig: 337, 213
+  offset: 0, 0
+  index: -1
+pol_fat_leg_near_back
+  rotate: false
+  xy: 615, 662
+  size: 345, 209
+  orig: 345, 209
+  offset: 0, 0
+  index: -1
+pol_fit_leg_far_back
+  rotate: false
+  xy: 964, 662
+  size: 340, 206
+  orig: 340, 206
+  offset: 0, 0
+  index: -1
+pol_fat_leg_far_back
+  rotate: false
+  xy: 1308, 662
+  size: 351, 198
+  orig: 351, 198
+  offset: 0, 0
+  index: -1
+pol_marathon_leg_far_back
+  rotate: false
+  xy: 1663, 662
+  size: 267, 189
+  orig: 267, 189
+  offset: 0, 0
+  index: -1
+pol_marathon_leg_near_back
+  rotate: false
+  xy: 4, 908
+  size: 257, 177
+  orig: 257, 177
+  offset: 0, 0
+  index: -1
+pol_fat_arm_far
+  rotate: false
+  xy: 265, 908
+  size: 209, 175
+  orig: 209, 175
+  offset: 0, 0
+  index: -1
+pol_fit_arm_far
+  rotate: false
+  xy: 478, 908
+  size: 204, 161
+  orig: 204, 161
+  offset: 0, 0
+  index: -1
+pol_marathon_arm_far
+  rotate: false
+  xy: 686, 908
+  size: 189, 159
+  orig: 189, 159
+  offset: 0, 0
+  index: -1

@@ -15,6 +15,7 @@ import {
 } from 'cc';
 import { GameManager, JUMP_UPGRADE_MAX } from './GameManager';
 import { ByeOverlay } from './ByeOverlay';
+import { BribeOverlay } from './BribeOverlay';
 import { LevelGenerator } from './LevelGenerator';
 import { PoliceChaser } from './PoliceChaser';
 
@@ -377,6 +378,7 @@ export class Seller extends Component {
 
         if (this.interacting) return;
         if (otherCollider.node.name !== 'Player') return;
+        if (BribeOverlay.isActive || GameManager.isGamePaused) return;
         if (!this.canActivateBuyOverlay()) return;
 
         const overlay = ByeOverlay.getInstance();

@@ -6,7 +6,9 @@ import { ScoreManager } from './ScoreManager';
 import { WinUI } from './WinUI';
 import { TutorialController } from './TutorialController';
 import { SellBonusOverlay } from './SellBonusOverlay';
+import { BribeOverlay } from './BribeOverlay';
 import { ByeOverlay } from './ByeOverlay';
+import { PoliceChaser } from './PoliceChaser';
 const { ccclass, property } = _decorator;
 
 const ANIMATIONS_GROUP = { name: 'Анимации', id: 'playerAnimations', displayOrder: 2 };
@@ -474,14 +476,28 @@ export class Player extends Component {
         const otherName = otherCollider.node.name;
 
         if (this.isNodeOrParentNamed(otherCollider.node, 'PoliceEnemy')) {
-            SellBonusOverlay.abortIfActive();
-            ByeOverlay.abortIfActive();
-            this.triggerGameOver();
+            if (SellBonusOverlay.isActive || ByeOverlay.isActive || BribeOverlay.isActive) {
+                SellBonusOverlay.abortIfActive();
+                ByeOverlay.abortIfActive();
+            }
+
+            if (BribeOverlay.isActive) {
+                return;
+            }
+
+            const chaser = otherCollider.node.getComponent(PoliceChaser)
+                ?? otherCollider.node.parent?.getComponent(PoliceChaser)
+                ?? null;
+            if (chaser?.isHoldingAfterBribe()) {
+                return;
+            }
+
+            void BribeOverlay.handlePoliceCatch(this.node);
             return;
         }
 
         if (this.isNodeOrParentNamed(otherCollider.node, 'ObstaclePit')) {
-            if (SellBonusOverlay.isActive || ByeOverlay.isActive) {
+            if (SellBonusOverlay.isActive || ByeOverlay.isActive || BribeOverlay.isActive) {
                 return;
             }
 
@@ -513,7 +529,7 @@ export class Player extends Component {
 
     public triggerSpeedPenaltyDamage(): boolean {
         if (this.isInvulnerable || this.isGameOver) return false;
-        if (SellBonusOverlay.isActive || ByeOverlay.isActive) return false;
+        if (SellBonusOverlay.isActive || ByeOverlay.isActive || BribeOverlay.isActive) return false;
 
         const restoreVersion = ++this.speedPenaltyVersion;
         const invulnerabilityVersion = ++this.invulnerabilityVersion;
@@ -725,6 +741,7 @@ export class Player extends Component {
     private gameOver() {
         SellBonusOverlay.abortIfActive();
         ByeOverlay.abortIfActive();
+        BribeOverlay.abortIfActive();
         GameTime.reset();
 
         this.isGameOver = true;
@@ -766,6 +783,7 @@ export class Player extends Component {
     private winScreen() {
         SellBonusOverlay.abortIfActive();
         ByeOverlay.abortIfActive();
+        BribeOverlay.abortIfActive();
         GameTime.reset();
 
         this.isGameOver = true;

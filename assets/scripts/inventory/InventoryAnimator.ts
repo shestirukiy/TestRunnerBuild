@@ -8,6 +8,7 @@ import {
     tween,
 } from 'cc';
 import type { ItemRecord } from '../ItemDatabase';
+import { PoliceChaser } from '../PoliceChaser';
 import { InventoryStore } from './InventoryStore';
 import type { InventoryChange, InventoryEntry, InventoryMove, InventorySaleChange } from './InventoryTypes';
 import type { InventoryIconView } from './InventoryIconView';
@@ -210,6 +211,7 @@ export class InventoryAnimator {
         itemNode.destroy();
         await this.playShiftChange(result.change);
         await this.playGroupingIfNeeded(result.entry.id);
+        PoliceChaser.notifyTheftCommitted();
     }
 
     private async runOverflowSequence(itemNode: Node, item: ItemRecord) {

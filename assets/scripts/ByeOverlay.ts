@@ -18,7 +18,7 @@ import {
 import { GameManager } from './GameManager';
 import { GameTime } from './GameTime';
 import { ScoreManager } from './ScoreManager';
-import { SELLER_PRODUCT_LABELS, type Seller, type SellerOfferKind } from './Seller';
+import { type Seller, type SellerOfferKind } from './Seller';
 
 const { ccclass, property } = _decorator;
 
@@ -53,20 +53,11 @@ export class ByeOverlay extends Component {
         return null;
     }
 
-    @property({ type: Label, group: OVERLAY_UI_GROUP, displayName: 'Title Label' })
-    titleLabel: Label | null = null;
-
     @property({ type: Label, group: OVERLAY_UI_GROUP, displayName: 'Price Label' })
     priceLabel: Label | null = null;
 
-    @property({ type: Label, group: OVERLAY_UI_GROUP, displayName: 'Status Label' })
-    statusLabel: Label | null = null;
-
     @property({ type: Button, group: OVERLAY_UI_GROUP, displayName: 'Buy Button' })
     buyButton: Button | null = null;
-
-    @property({ type: Node, group: OVERLAY_UI_GROUP, displayName: 'Tap Blocker' })
-    tapBlocker: Node | null = null;
 
     @property({
         type: Node,
@@ -189,8 +180,6 @@ export class ByeOverlay extends Component {
     onLoad() {
         ByeOverlay.instance = this;
         this.setOverlayNodeActive(false);
-        this.resolveReferences();
-        this.resetSellerPresentation();
         this.bindBuyButton();
     }
 
@@ -251,7 +240,7 @@ export class ByeOverlay extends Component {
 
             seller.beginBuyFeedbackSession();
             GameManager.getPlayer()?.clearSpeedPenaltyState();
-            this.resolveReferences();
+            this.bindBuyButton();
             this.syncOverlayPresentation();
             this.node.setPosition(0, 0, 0);
             this.showOverlayUi();
@@ -592,34 +581,10 @@ export class ByeOverlay extends Component {
 
     private refreshOfferView(seller: Seller) {
         const manager = GameManager.getInstance();
-        const offer = seller.getOfferKind();
-        const productLabel = SELLER_PRODUCT_LABELS[seller.getProduct()];
-        const price = manager ? this.getOfferPrice(manager, offer) : 0;
-        const level = offer === 'jump'
-            ? GameManager.getJumpUpgradeLevel()
-            : offer === 'inventory'
-                ? GameManager.getInventoryUpgradeLevel()
-                : offer === 'watermelon'
-                    ? GameManager.getWatermelonPurchaseLevel()
-                    : 0;
-
-        if (this.titleLabel) {
-            this.titleLabel.string = productLabel;
-        }
+        const price = manager ? this.getOfferPrice(manager, seller.getOfferKind()) : 0;
 
         if (this.priceLabel) {
             this.priceLabel.string = `${price}₽`;
-        }
-
-        if (this.statusLabel) {
-            if (offer === 'car') {
-                this.statusLabel.string = 'Побег от ментов';
-            } else if (offer === 'watermelon') {
-                this.statusLabel.string = `Арбуз: ${level} → ${level + 1}`;
-            } else {
-                const offerTitle = offer === 'jump' ? 'Прыжок' : 'Инвентарь';
-                this.statusLabel.string = `${offerTitle}: ур. ${level} → ${level + 1}`;
-            }
         }
 
         this.setBuyButtonEnabled(!this.purchasing);
@@ -659,73 +624,6 @@ export class ByeOverlay extends Component {
 
         this.buyButton.node.off(Button.EventType.CLICK, this.onBuyPressed, this);
         this.buyButton.node.on(Button.EventType.CLICK, this.onBuyPressed, this);
-    }
-
-    private resolveReferences() {
-        if (!this.node?.isValid) {
-            return;
-        }
-
-        if (!this.titleLabel) {
-            this.titleLabel = this.node.getChildByName('Title')?.getComponent(Label)
-                ?? this.findLabelByName('Title');
-        }
-
-        if (!this.priceLabel) {
-            this.priceLabel = this.node.getChildByName('Price')?.getComponent(Label)
-                ?? this.node.getChildByPath('ShopPriceBar/Price')?.getComponent(Label)
-                ?? this.node.getChildByPath('Overlay/Price')?.getComponent(Label)
-                ?? this.findLabelByName('Price');
-        }
-
-        if (!this.statusLabel) {
-            this.statusLabel = this.node.getChildByName('Status')?.getComponent(Label)
-                ?? this.findLabelByName('Status');
-        }
-
-        if (!this.buyButton) {
-            this.buyButton = this.node.getChildByName('BuyButton')?.getComponent(Button)
-                ?? this.node.getComponentInChildren(Button);
-        }
-
-        if (!this.tapBlocker) {
-            this.tapBlocker = this.node.getChildByName('TapBlocker') ?? this.node;
-        }
-
-        if (!this.watermelonSellerCharacter) {
-            this.watermelonSellerCharacter = this.node.getChildByName('WatermelonSellerChar');
-        }
-
-        if (!this.seedSellerCharacter) {
-            this.seedSellerCharacter = this.node.getChildByName('SeedSellerChar');
-        }
-
-        if (!this.bagSellerCharacter) {
-            this.bagSellerCharacter = this.node.getChildByName('BagSellerChar');
-        }
-
-        if (!this.watermelonProductIcon) {
-            this.watermelonProductIcon = this.node.getChildByName('WatermelonProductIcon');
-        }
-
-        if (!this.seedProductIcon) {
-            this.seedProductIcon = this.node.getChildByName('SeedProductIcon');
-        }
-
-        if (!this.bagProductIcon) {
-            this.bagProductIcon = this.node.getChildByName('BagProductIcon');
-        }
-
-        if (!this.carSellerCharacter) {
-            this.carSellerCharacter = this.node.getChildByName('CarSellerChar');
-        }
-
-        if (!this.carProductIcon) {
-            this.carProductIcon = this.node.getChildByName('IconCar')
-                ?? this.node.getChildByName('CarProductIcon');
-        }
-
-        this.bindBuyButton();
     }
 
     private getSellerPresentationEntries() {
@@ -824,20 +722,6 @@ export class ByeOverlay extends Component {
             const childPos = child.position;
             child.setPosition(childPos.x, childPos.y, 0);
         }
-    }
-
-    private findLabelByName(name: string) {
-        if (!this.node?.isValid) {
-            return null;
-        }
-
-        for (const label of this.node.getComponentsInChildren(Label)) {
-            if (label.node.name === name) {
-                return label;
-            }
-        }
-
-        return null;
     }
 
     private isDescendantOf(node: Node, ancestor: Node) {

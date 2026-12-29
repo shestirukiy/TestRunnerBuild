@@ -28,6 +28,8 @@ import { ItemCategoryOption, ITEM_CATEGORY_TO_VALUE } from './ItemDatabase';
 import { planMoneyBreakdown } from './MoneyBreakdown';
 import { ScoreManager } from './ScoreManager';
 import { SellBonusOverlay } from './SellBonusOverlay';
+import { BribeOverlay } from './BribeOverlay';
+import { GameManager } from './GameManager';
 
 const { ccclass, property } = _decorator;
 
@@ -343,6 +345,7 @@ export class Huckster extends Component {
 
         if (this.selling) return;
         if (otherCollider.node.name !== 'Player') return;
+        if (BribeOverlay.isActive || GameManager.isGamePaused) return;
 
         this.selling = true;
         const category = ITEM_CATEGORY_TO_VALUE[this.acceptedCategory];

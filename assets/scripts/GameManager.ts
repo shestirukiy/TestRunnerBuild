@@ -30,6 +30,7 @@ export class GameManager extends Component {
     public static jumpUpgradeLevel = 0;
     public static inventoryUpgradeLevel = 0;
     public static watermelonPurchaseLevel = 0;
+    public static bribeLevel = 0;
     public static carPurchased = false;
 
     @property({
@@ -83,7 +84,7 @@ export class GameManager extends Component {
         displayName: 'Inventory Upgrade Prices',
         tooltip: 'Цена каждой доп. ячейки по порядку',
     })
-    inventoryUpgradePrices: number[] = [300, 600, 1200, 2400];
+    inventoryUpgradePrices: number[] = [450, 900, 1800, 3600, 7200, 14400];
 
     @property({
         type: [CCInteger],
@@ -91,7 +92,7 @@ export class GameManager extends Component {
         displayName: 'Watermelon Prices',
         tooltip: 'Цена каждой покупки арбуза по порядку. После последней — повторяется финальная цена',
     })
-    watermelonPrices: number[] = [500, 1500, 4000, 8000];
+    watermelonPrices: number[] = [750, 1500, 3000, 6000, 12000, 24000];
 
     @property({
         type: CCInteger,
@@ -100,7 +101,33 @@ export class GameManager extends Component {
         tooltip: 'Единственная цена покупки автомобиля у продавца. После покупки — победа в игре',
         min: 0,
     })
-    carPrice = 25000;
+    carPrice = 60000;
+
+    @property({
+        type: [CCInteger],
+        group: { name: 'Police Bribe', id: 'policeBribe' },
+        displayName: 'Bribe Prices',
+        tooltip: 'Лестница взяток. После последней ступени цена растёт × Growth Factor бесконечно.',
+    })
+    bribePrices: number[] = [2000, 4000, 8000, 15000, 25000, 40000];
+
+    @property({
+        type: CCFloat,
+        group: { name: 'Police Bribe', id: 'policeBribe' },
+        displayName: 'Bribe Growth Factor',
+        tooltip: 'Множитель после конца массива Bribe Prices (2 = удвоение каждый раз)',
+        min: 1.1,
+    })
+    bribeGrowthFactor = 2;
+
+    @property({
+        type: CCInteger,
+        group: { name: 'Police Bribe', id: 'policeBribe' },
+        displayName: 'Bribe Level Start',
+        tooltip: 'Стартовый уровень взятки для теста в инспекторе',
+        min: 0,
+    })
+    bribeLevelStart = 0;
 
     @property({
         type: CCInteger,
@@ -224,6 +251,7 @@ export class GameManager extends Component {
         GameManager.jumpUpgradeLevel = this.clampJumpLevel(this.jumpUpgradeLevelStart);
         GameManager.inventoryUpgradeLevel = Math.max(0, Math.floor(this.inventoryUpgradeLevelStart));
         GameManager.watermelonPurchaseLevel = Math.max(0, Math.floor(this.watermelonPurchaseLevelStart));
+        GameManager.bribeLevel = Math.max(0, Math.floor(this.bribeLevelStart));
     }
 
     public applyRunUpgrades() {
@@ -251,6 +279,39 @@ export class GameManager extends Component {
 
     public static getWatermelonPurchaseLevel() {
         return GameManager.watermelonPurchaseLevel;
+    }
+
+    public static getBribeLevel() {
+        return GameManager.bribeLevel;
+    }
+
+    public getNextBribePrice(): number {
+        return this.resolveEscalatingPrice(
+            this.bribePrices,
+            GameManager.bribeLevel,
+            this.bribeGrowthFactor,
+        );
+    }
+
+    public canPayBribe(): boolean {
+        const price = this.getNextBribePrice();
+        return price > 0 && ScoreManager.instance?.canAfford(price) === true;
+    }
+
+    /** Списать взятку и поднять уровень. Инвентарь чистит вызывающий (оверлей). */
+    public tryPayBribe(): boolean {
+        const price = this.getNextBribePrice();
+        if (price <= 0 || !ScoreManager.instance?.spend(price)) {
+            return false;
+        }
+
+        GameManager.bribeLevel += 1;
+        return true;
+    }
+
+    public confiscateAllInventory() {
+        InventoryStore.clear();
+        void InventoryPanel.getInstance()?.forceResyncFromStoreAsync();
     }
 
     public getNextJumpUpgradePrice(): number {
@@ -363,6 +424,7 @@ export class GameManager extends Component {
         GameManager.jumpUpgradeLevel = 0;
         GameManager.inventoryUpgradeLevel = 0;
         GameManager.watermelonPurchaseLevel = 0;
+        GameManager.bribeLevel = 0;
         GameManager.carPurchased = false;
         GameManager.playerRuntimeTuning = null;
 
@@ -441,6 +503,26 @@ export class GameManager extends Component {
 
         const index = Math.max(0, Math.min(prices.length - 1, level));
         return Math.max(0, Math.floor(prices[index] ?? 0));
+    }
+
+    /** Ступени из массива, затем бесконечный рост × growthFactor (как mid/late «1024»). */
+    private resolveEscalatingPrice(prices: readonly number[], level: number, growthFactor: number) {
+        if (!prices.length) {
+            return 0;
+        }
+
+        const safeLevel = Math.max(0, Math.floor(level));
+        if (safeLevel < prices.length) {
+            return Math.max(0, Math.floor(prices[safeLevel] ?? 0));
+        }
+
+        let price = Math.max(0, Math.floor(prices[prices.length - 1] ?? 0));
+        const factor = Math.max(1.1, growthFactor);
+        for (let step = prices.length; step <= safeLevel; step += 1) {
+            price = Math.max(0, Math.floor(price * factor));
+        }
+
+        return price;
     }
 
     private clampJumpLevel(level: number) {

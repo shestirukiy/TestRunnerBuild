@@ -18,7 +18,7 @@ export class LootProgressionSettings extends Component {
         displayName: 'Sales Phase Thresholds',
         tooltip: 'Пороги суммарных продаж за забег для ускорения фазы',
     })
-    salesPhaseThresholds: number[] = [0, 3000, 10000, 22000];
+    salesPhaseThresholds: number[] = [0, 5000, 16000, 35000];
 
     @property({
         type: CCInteger,
@@ -108,11 +108,11 @@ export class LootProgressionSettings extends Component {
     @property({
         type: CCFloat,
         displayName: 'Single Sell Multiplier',
-        tooltip: 'Доля цены при продаже синглов (F3)',
+        tooltip: 'Множитель цены при продаже синглов/пар. 1 = как в подписи инвентаря.',
         min: 0.05,
         max: 1,
     })
-    singleSellMultiplier = 0.4;
+    singleSellMultiplier = 1;
 
     @property({
         type: CCFloat,
@@ -176,6 +176,7 @@ export class LootProgressionSettings extends Component {
 
     onLoad() {
         LootProgression.registerSettings(this);
+        this.warnIfGroundLaneUnused();
     }
 
     onDestroy() {
@@ -190,6 +191,24 @@ export class LootProgressionSettings extends Component {
             case 'rare': return this.rareHeightLane;
             case 'luxury': return this.luxuryHeightLane;
             case 'dangerous': return this.dangerousHeightLane;
+        }
+    }
+
+    private warnIfGroundLaneUnused() {
+        const usesL0 = [
+            this.cheapHeightLane,
+            this.normalHeightLane,
+            this.expensiveHeightLane,
+            this.rareHeightLane,
+            this.luxuryHeightLane,
+            this.dangerousHeightLane,
+        ].some((lane) => lane === 0);
+
+        if (!usesL0) {
+            console.warn(
+                '[LootProgressionSettings] Ни один тир не использует ItemsL0 (lane 0). '
+                + `Сейчас cheap=${this.cheapHeightLane}. Для лута на земле поставь Cheap Height Lane = 0.`,
+            );
         }
     }
 

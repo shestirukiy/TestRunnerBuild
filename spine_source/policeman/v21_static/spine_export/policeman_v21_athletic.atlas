@@ -1,0 +1,75 @@
+policeman_v21_athletic.png
+size: 2048,588
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+alt_p2_leg_far
+  rotate: false
+  xy: 4, 4
+  size: 390, 331
+  orig: 390, 331
+  offset: 0, 0
+  index: -1
+alt_p1_leg_near
+  rotate: false
+  xy: 398, 4
+  size: 395, 325
+  orig: 395, 325
+  offset: 0, 0
+  index: -1
+alt_torso
+  rotate: false
+  xy: 797, 4
+  size: 306, 307
+  orig: 306, 307
+  offset: 0, 0
+  index: -1
+alt_arm_near
+  rotate: false
+  xy: 1107, 4
+  size: 242, 296
+  orig: 242, 296
+  offset: 0, 0
+  index: -1
+alt_p2_leg_near
+  rotate: false
+  xy: 1353, 4
+  size: 318, 266
+  orig: 318, 266
+  offset: 0, 0
+  index: -1
+alt_head
+  rotate: false
+  xy: 1675, 4
+  size: 226, 262
+  orig: 226, 262
+  offset: 0, 0
+  index: -1
+alt_p1_leg_far
+  rotate: false
+  xy: 4, 339
+  size: 320, 245
+  orig: 320, 245
+  offset: 0, 0
+  index: -1
+alt_belt
+  rotate: false
+  xy: 328, 339
+  size: 315, 173
+  orig: 315, 173
+  offset: 0, 0
+  index: -1
+alt_arm_far
+  rotate: false
+  xy: 647, 339
+  size: 209, 171
+  orig: 209, 171
+  offset: 0, 0
+  index: -1
+alt_hat
+  rotate: false
+  xy: 860, 339
+  size: 257, 160
+  orig: 257, 160
+  offset: 0, 0
+  index: -1

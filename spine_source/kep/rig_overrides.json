@@ -1,0 +1,3417 @@
+{
+  "asset": "Кеп/spine_export/cap_all_poses.json",
+  "coordSpace": "rig_local_spine_y_up",
+  "rigs": {
+    "stand": {
+      "changedBones": [
+        "stand_body",
+        "stand_chest",
+        "stand_head",
+        "stand_leg_near",
+        "stand_leg_near_lower",
+        "stand_leg_near_foot",
+        "stand_leg_far",
+        "stand_leg_far_lower",
+        "stand_leg_far_foot",
+        "stand_arm_far",
+        "stand_arm_far_lower",
+        "stand_arm_far_part2",
+        "stand_arm_far_lower_part2",
+        "stand_chest_part2"
+      ],
+      "bones": {
+        "stand_body": {
+          "start": [
+            -64.3,
+            380.8
+          ],
+          "end": [
+            -68.2,
+            466.5
+          ]
+        },
+        "stand_chest": {
+          "start": [
+            -68.2,
+            466.5
+          ],
+          "end": [
+            -35.1,
+            569.7
+          ]
+        },
+        "stand_head": {
+          "start": [
+            -2,
+            672.8
+          ],
+          "end": [
+            21.4,
+            694.3
+          ]
+        },
+        "stand_leg_near": {
+          "start": [
+            -120.8,
+            373
+          ],
+          "end": [
+            -91.5,
+            215.4
+          ]
+        },
+        "stand_leg_near_lower": {
+          "start": [
+            -91.5,
+            215.4
+          ],
+          "end": [
+            -148,
+            55.7
+          ]
+        },
+        "stand_leg_near_foot": {
+          "start": [
+            -148,
+            55.7
+          ],
+          "end": [
+            -99.7,
+            24.9
+          ]
+        },
+        "stand_leg_far": {
+          "start": [
+            -8.1,
+            382.8
+          ],
+          "end": [
+            42.8,
+            221.2
+          ]
+        },
+        "stand_leg_far_lower": {
+          "start": [
+            42.8,
+            221.2
+          ],
+          "end": [
+            -5.9,
+            61.6
+          ]
+        },
+        "stand_leg_far_foot": {
+          "start": [
+            -5.9,
+            61.6
+          ],
+          "end": [
+            80.3,
+            46.5
+          ]
+        },
+        "stand_arm_far": {
+          "start": [
+            7.7,
+            661.2
+          ],
+          "end": [
+            21.4,
+            559.9
+          ]
+        },
+        "stand_arm_far_lower": {
+          "start": [
+            54.5,
+            466.5
+          ],
+          "end": [
+            103.1,
+            425.6
+          ]
+        },
+        "stand_arm_far_part2": {
+          "start": [
+            21.4,
+            559.9
+          ],
+          "end": [
+            54.5,
+            466.5
+          ],
+          "splitFrom": "stand_arm_far"
+        },
+        "stand_arm_far_lower_part2": {
+          "start": [
+            103.1,
+            425.6
+          ],
+          "end": [
+            146,
+            458.7
+          ],
+          "splitFrom": "stand_arm_far_lower"
+        },
+        "stand_chest_part2": {
+          "start": [
+            -35.1,
+            569.7
+          ],
+          "end": [
+            -2,
+            672.8
+          ],
+          "splitFrom": "stand_chest"
+        }
+      }
+    },
+    "crouch": {
+      "changedBones": [
+        "crouch_body",
+        "crouch_chest",
+        "crouch_head"
+      ],
+      "bones": {
+        "crouch_body": {
+          "start": [
+            -80.2,
+            127.1
+          ],
+          "end": [
+            -86.1,
+            306.4
+          ]
+        },
+        "crouch_chest": {
+          "start": [
+            -86.1,
+            306.4
+          ],
+          "end": [
+            -24,
+            505.6
+          ]
+        },
+        "crouch_head": {
+          "start": [
+            -24,
+            505.6
+          ],
+          "end": [
+            11.2,
+            541.9
+          ]
+        }
+      }
+    },
+    "run": {
+      "changedBones": [
+        "run_body",
+        "run_chest",
+        "run_head",
+        "run_leg_far",
+        "run_leg_far_lower",
+        "run_leg_far_foot",
+        "run_leg_near",
+        "run_leg_near_lower",
+        "run_leg_far_lower_part2",
+        "run_leg_near_lower_part2",
+        "run_leg_near_lower_part3"
+      ],
+      "bones": {
+        "run_body": {
+          "start": [
+            -10.5,
+            227
+          ],
+          "end": [
+            -5.7,
+            365.4
+          ]
+        },
+        "run_chest": {
+          "start": [
+            -5.7,
+            365.4
+          ],
+          "end": [
+            47.2,
+            502.8
+          ]
+        },
+        "run_head": {
+          "start": [
+            47.2,
+            502.8
+          ],
+          "end": [
+            138.7,
+            603.6
+          ]
+        },
+        "run_leg_far": {
+          "start": [
+            30.4,
+            210.3
+          ],
+          "end": [
+            120,
+            200.3
+          ]
+        },
+        "run_leg_far_lower": {
+          "start": [
+            120,
+            200.3
+          ],
+          "end": [
+            209.7,
+            142.4
+          ]
+        },
+        "run_leg_far_foot": {
+          "start": [
+            275,
+            56.5
+          ],
+          "end": [
+            352.8,
+            97.6
+          ]
+        },
+        "run_leg_near": {
+          "start": [
+            -21.9,
+            183.8
+          ],
+          "end": [
+            -91,
+            106.9
+          ]
+        },
+        "run_leg_near_lower": {
+          "start": [
+            -91,
+            106.9
+          ],
+          "end": [
+            -178.7,
+            80.8
+          ]
+        },
+        "run_leg_far_lower_part2": {
+          "start": [
+            209.7,
+            142.4
+          ],
+          "end": [
+            275,
+            56.5
+          ],
+          "splitFrom": "run_leg_far_lower"
+        },
+        "run_leg_near_lower_part2": {
+          "start": [
+            -178.7,
+            80.8
+          ],
+          "end": [
+            -275.8,
+            97.6
+          ],
+          "splitFrom": "run_leg_near_lower"
+        },
+        "run_leg_near_lower_part3": {
+          "start": [
+            -275.8,
+            97.6
+          ],
+          "end": [
+            -337.5,
+            43.4
+          ],
+          "splitFrom": "run_leg_near_lower_part2"
+        }
+      }
+    },
+    "run_phase2": {
+      "changedBones": [
+        "run_phase2_body",
+        "run_phase2_chest",
+        "run_phase2_head",
+        "run_phase2_leg_near",
+        "run_phase2_leg_near_lower",
+        "run_phase2_leg_near_lower_part2",
+        "run_phase2_leg_near_foot",
+        "run_phase2_leg_far",
+        "run_phase2_leg_far_lower",
+        "run_phase2_leg_far_lower_part2",
+        "run_phase2_leg_far_lower_part3"
+      ],
+      "bones": {
+        "run_phase2_body": {
+          "start": [
+            -34.75,
+            241.0
+          ],
+          "end": [
+            -29.35,
+            378.6
+          ]
+        },
+        "run_phase2_chest": {
+          "start": [
+            -29.35,
+            378.6
+          ],
+          "end": [
+            22.95,
+            516.8
+          ]
+        },
+        "run_phase2_head": {
+          "start": [
+            22.95,
+            516.8
+          ],
+          "end": [
+            114.45,
+            617.6
+          ]
+        },
+        "run_phase2_leg_near": {
+          "start": [
+            -59.25,
+            230.0
+          ],
+          "end": [
+            66.0,
+            206.0
+          ]
+        },
+        "run_phase2_leg_near_lower": {
+          "start": [
+            66.0,
+            206.0
+          ],
+          "end": [
+            185.0,
+            148.0
+          ]
+        },
+        "run_phase2_leg_near_lower_part2": {
+          "start": [
+            185.0,
+            148.0
+          ],
+          "end": [
+            265.0,
+            62.0
+          ],
+          "splitFrom": "run_phase2_leg_near_lower"
+        },
+        "run_phase2_leg_near_foot": {
+          "start": [
+            265.0,
+            62.0
+          ],
+          "end": [
+            345.0,
+            90.5
+          ]
+        },
+        "run_phase2_leg_far": {
+          "start": [
+            -0.25,
+            232.0
+          ],
+          "end": [
+            -76.0,
+            165.0
+          ]
+        },
+        "run_phase2_leg_far_lower": {
+          "start": [
+            -76.0,
+            165.0
+          ],
+          "end": [
+            -180.0,
+            118.5
+          ]
+        },
+        "run_phase2_leg_far_lower_part2": {
+          "start": [
+            -180.0,
+            118.5
+          ],
+          "end": [
+            -268.0,
+            132.0
+          ],
+          "splitFrom": "run_phase2_leg_far_lower"
+        },
+        "run_phase2_leg_far_lower_part3": {
+          "start": [
+            -268.0,
+            132.0
+          ],
+          "end": [
+            -340.0,
+            90.5
+          ],
+          "splitFrom": "run_phase2_leg_far_lower_part2"
+        }
+      }
+    },
+    "run_fast": {
+      "changedBones": [
+        "run_fast_body",
+        "run_fast_chest",
+        "run_fast_head",
+        "run_fast_leg_far",
+        "run_fast_leg_far_lower",
+        "run_fast_leg_far_lower_part2",
+        "run_fast_leg_near",
+        "run_fast_leg_near_lower",
+        "run_fast_arm_near",
+        "run_fast_arm_near_lower",
+        "run_fast_arm_far",
+        "run_fast_arm_far_lower",
+        "run_fast_arm_near_lower_part2",
+        "run_fast_arm_far_lower_part2"
+      ],
+      "bones": {
+        "run_fast_body": {
+          "start": [
+            10.8,
+            233.7
+          ],
+          "end": [
+            58.9,
+            328.5
+          ]
+        },
+        "run_fast_chest": {
+          "start": [
+            58.9,
+            328.5
+          ],
+          "end": [
+            110.3,
+            429.6
+          ]
+        },
+        "run_fast_head": {
+          "start": [
+            110.3,
+            429.6
+          ],
+          "end": [
+            148.9,
+            487.4
+          ]
+        },
+        "run_fast_leg_far": {
+          "start": [
+            57.3,
+            217.7
+          ],
+          "end": [
+            155.3,
+            192
+          ]
+        },
+        "run_fast_leg_far_lower": {
+          "start": [
+            155.3,
+            192
+          ],
+          "end": [
+            224.3,
+            143.8
+          ]
+        },
+        "run_fast_leg_far_lower_part2": {
+          "start": [
+            224.3,
+            143.8
+          ],
+          "end": [
+            273.5,
+            56.5
+          ]
+        },
+        "run_fast_leg_far_foot": {
+          "start": [
+            273.5,
+            56.5
+          ],
+          "end": [
+            351.3,
+            97.6
+          ]
+        },
+        "run_fast_leg_near": {
+          "start": [
+            -13.3,
+            200
+          ],
+          "end": [
+            -74.3,
+            127.8
+          ]
+        },
+        "run_fast_leg_near_lower": {
+          "start": [
+            -74.3,
+            127.8
+          ],
+          "end": [
+            -180.2,
+            80.8
+          ]
+        },
+        "run_fast_leg_near_lower_part2": {
+          "start": [
+            -180.2,
+            80.8
+          ],
+          "end": [
+            -277.3,
+            97.6
+          ]
+        },
+        "run_fast_leg_near_lower_part3": {
+          "start": [
+            -277.3,
+            97.6
+          ],
+          "end": [
+            -339,
+            43.4
+          ]
+        },
+        "run_fast_arm_near": {
+          "start": [
+            -16.5,
+            429.6
+          ],
+          "end": [
+            -92,
+            450.5
+          ]
+        },
+        "run_fast_arm_near_lower": {
+          "start": [
+            -92,
+            450.5
+          ],
+          "end": [
+            -175.4,
+            432.8
+          ]
+        },
+        "run_fast_arm_far": {
+          "start": [
+            137.6,
+            349.3
+          ],
+          "end": [
+            189,
+            293.1
+          ]
+        },
+        "run_fast_arm_far_lower": {
+          "start": [
+            189,
+            293.1
+          ],
+          "end": [
+            253.2,
+            265.9
+          ]
+        },
+        "run_fast_arm_near_lower_part2": {
+          "start": [
+            -175.4,
+            432.8
+          ],
+          "end": [
+            -247.7,
+            383
+          ],
+          "splitFrom": "run_fast_arm_near_lower"
+        },
+        "run_fast_arm_far_lower_part2": {
+          "start": [
+            253.2,
+            265.9
+          ],
+          "end": [
+            304.6,
+            304.4
+          ],
+          "splitFrom": "run_fast_arm_far_lower"
+        }
+      }
+    },
+    "djump_p1_a": {
+      "changedBones": [
+        "djump_p1_a_body",
+        "djump_p1_a_leg_far",
+        "djump_p1_a_leg_far_lower",
+        "djump_p1_a_leg_near",
+        "djump_p1_a_leg_near_lower",
+        "djump_p1_a_arm_far",
+        "djump_p1_a_arm_far_lower",
+        "djump_p1_a_leg_far_lower_part2",
+        "djump_p1_a_leg_near_lower_part2",
+        "djump_p1_a_arm_far_part2"
+      ],
+      "bones": {
+        "djump_p1_a_body": {
+          "start": [
+            -42.6,
+            371
+          ],
+          "end": [
+            -18.8,
+            468.1
+          ]
+        },
+        "djump_p1_a_chest": {
+          "start": [
+            -18.8,
+            468.1
+          ],
+          "end": [
+            35.3,
+            581.9
+          ]
+        },
+        "djump_p1_a_head": {
+          "start": [
+            35.3,
+            581.9
+          ],
+          "end": [
+            50.5,
+            876.5
+          ]
+        },
+        "djump_p1_a_leg_far": {
+          "start": [
+            160,
+            315.8
+          ],
+          "end": [
+            176.8,
+            207.9
+          ]
+        },
+        "djump_p1_a_leg_far_lower": {
+          "start": [
+            176.8,
+            207.9
+          ],
+          "end": [
+            100.6,
+            128.8
+          ]
+        },
+        "djump_p1_a_leg_near": {
+          "start": [
+            -13.6,
+            333.3
+          ],
+          "end": [
+            100.6,
+            451.6
+          ]
+        },
+        "djump_p1_a_leg_near_lower": {
+          "start": [
+            100.6,
+            451.6
+          ],
+          "end": [
+            86.8,
+            256.4
+          ]
+        },
+        "djump_p1_a_arm_near": {
+          "start": [
+            -125.7,
+            587.7
+          ],
+          "end": [
+            -189.4,
+            681.9
+          ]
+        },
+        "djump_p1_a_arm_near_lower": {
+          "start": [
+            -189.4,
+            681.9
+          ],
+          "end": [
+            -204.4,
+            801.1
+          ]
+        },
+        "djump_p1_a_arm_near_hand": {
+          "start": [
+            -204.4,
+            801.1
+          ],
+          "end": [
+            -137.9,
+            868.7
+          ]
+        },
+        "djump_p1_a_arm_far": {
+          "start": [
+            47.8,
+            681.8
+          ],
+          "end": [
+            151,
+            720
+          ]
+        },
+        "djump_p1_a_arm_far_lower": {
+          "start": [
+            194.3,
+            774.8
+          ],
+          "end": [
+            191.7,
+            858.9
+          ]
+        },
+        "djump_p1_a_leg_far_lower_part2": {
+          "start": [
+            100.6,
+            128.8
+          ],
+          "end": [
+            103.6,
+            46.6
+          ],
+          "splitFrom": "djump_p1_a_leg_far_lower"
+        },
+        "djump_p1_a_leg_near_lower_part2": {
+          "start": [
+            86.8,
+            256.4
+          ],
+          "end": [
+            134.3,
+            234.7
+          ],
+          "splitFrom": "djump_p1_a_leg_near_lower"
+        },
+        "djump_p1_a_arm_far_part2": {
+          "start": [
+            151,
+            720
+          ],
+          "end": [
+            194.3,
+            774.8
+          ],
+          "splitFrom": "djump_p1_a_arm_far"
+        }
+      }
+    },
+    "jump": {
+      "changedBones": [
+        "jump_body",
+        "jump_chest",
+        "jump_head",
+        "jump_arm_near",
+        "jump_arm_near_lower",
+        "jump_arm_near_hand",
+        "jump_arm_far",
+        "jump_arm_far_lower",
+        "jump_arm_far_hand",
+        "jump_head_part2"
+      ],
+      "bones": {
+        "jump_body": {
+          "start": [
+            -59,
+            335.4
+          ],
+          "end": [
+            -35.4,
+            466.6
+          ]
+        },
+        "jump_chest": {
+          "start": [
+            -35.4,
+            466.6
+          ],
+          "end": [
+            -14.8,
+            587.6
+          ]
+        },
+        "jump_head": {
+          "start": [
+            -14.8,
+            587.6
+          ],
+          "end": [
+            1.5,
+            628.8
+          ]
+        },
+        "jump_leg_far": {
+          "start": [
+            59.1,
+            350.6
+          ],
+          "end": [
+            146.4,
+            273.3
+          ]
+        },
+        "jump_leg_far_lower": {
+          "start": [
+            146.4,
+            273.3
+          ],
+          "end": [
+            69,
+            23.3
+          ]
+        },
+        "jump_leg_near": {
+          "start": [
+            40.7,
+            370.4
+          ],
+          "end": [
+            62.6,
+            265.1
+          ]
+        },
+        "jump_leg_near_lower": {
+          "start": [
+            62.6,
+            265.1
+          ],
+          "end": [
+            125.4,
+            225.5
+          ]
+        },
+        "jump_arm_near": {
+          "start": [
+            -113.9,
+            583.3
+          ],
+          "end": [
+            -198.7,
+            571.8
+          ]
+        },
+        "jump_arm_near_lower": {
+          "start": [
+            -198.7,
+            571.8
+          ],
+          "end": [
+            -304.1,
+            510.9
+          ]
+        },
+        "jump_arm_near_hand": {
+          "start": [
+            -304.1,
+            510.9
+          ],
+          "end": [
+            -366.7,
+            454.9
+          ]
+        },
+        "jump_arm_far": {
+          "start": [
+            97.2,
+            606
+          ],
+          "end": [
+            178.4,
+            627.8
+          ]
+        },
+        "jump_arm_far_lower": {
+          "start": [
+            178.4,
+            627.8
+          ],
+          "end": [
+            264.1,
+            635.2
+          ]
+        },
+        "jump_arm_far_hand": {
+          "start": [
+            264.1,
+            635.2
+          ],
+          "end": [
+            359.6,
+            634.4
+          ]
+        },
+        "jump_head_part2": {
+          "start": [
+            1.5,
+            628.8
+          ],
+          "end": [
+            125.4,
+            760.1
+          ],
+          "splitFrom": "jump_head"
+        }
+      }
+    },
+    "djump_p1_b": {
+      "changedBones": [
+        "djump_p1_b_body",
+        "djump_p1_b_chest",
+        "djump_p1_b_head",
+        "djump_p1_b_leg_far",
+        "djump_p1_b_leg_far_lower",
+        "djump_p1_b_leg_near",
+        "djump_p1_b_leg_near_lower",
+        "djump_p1_b_arm_near",
+        "djump_p1_b_arm_near_lower",
+        "djump_p1_b_arm_near_part2",
+        "djump_p1_b_head_part2",
+        "djump_p1_b_leg_near_lower_part2",
+        "djump_p1_b_leg_far_lower_part2"
+      ],
+      "bones": {
+        "djump_p1_b_body": {
+          "start": [
+            -59,
+            183.5
+          ],
+          "end": [
+            -31,
+            282.3
+          ]
+        },
+        "djump_p1_b_chest": {
+          "start": [
+            -31,
+            282.3
+          ],
+          "end": [
+            0,
+            416.5
+          ]
+        },
+        "djump_p1_b_head": {
+          "start": [
+            0,
+            416.5
+          ],
+          "end": [
+            22.1,
+            443
+          ]
+        },
+        "djump_p1_b_leg_far": {
+          "start": [
+            59,
+            167.2
+          ],
+          "end": [
+            175.5,
+            292.6
+          ]
+        },
+        "djump_p1_b_leg_far_lower": {
+          "start": [
+            175.5,
+            292.6
+          ],
+          "end": [
+            129.8,
+            108.2
+          ]
+        },
+        "djump_p1_b_leg_near": {
+          "start": [
+            -70.8,
+            151
+          ],
+          "end": [
+            36.9,
+            221.8
+          ]
+        },
+        "djump_p1_b_leg_near_lower": {
+          "start": [
+            36.9,
+            221.8
+          ],
+          "end": [
+            -4.4,
+            59.6
+          ]
+        },
+        "djump_p1_b_arm_near": {
+          "start": [
+            -66.4,
+            224.8
+          ],
+          "end": [
+            -171.1,
+            235.1
+          ]
+        },
+        "djump_p1_b_arm_near_lower": {
+          "start": [
+            -185.8,
+            325
+          ],
+          "end": [
+            -100.3,
+            367.8
+          ]
+        },
+        "djump_p1_b_arm_near_part2": {
+          "start": [
+            -171.1,
+            235.1
+          ],
+          "end": [
+            -185.8,
+            325
+          ],
+          "splitFrom": "djump_p1_b_arm_near"
+        },
+        "djump_p1_b_head_part2": {
+          "start": [
+            22.1,
+            443
+          ],
+          "end": [
+            116.5,
+            505
+          ],
+          "splitFrom": "djump_p1_b_head"
+        },
+        "djump_p1_b_leg_near_lower_part2": {
+          "start": [
+            -4.4,
+            59.6
+          ],
+          "end": [
+            38.3,
+            19.8
+          ],
+          "splitFrom": "djump_p1_b_leg_near_lower"
+        },
+        "djump_p1_b_leg_far_lower_part2": {
+          "start": [
+            129.8,
+            108.2
+          ],
+          "end": [
+            214.8,
+            76.3
+          ],
+          "splitFrom": "djump_p1_b_leg_far_lower"
+        }
+      }
+    },
+    "djump_p2_a": {
+      "changedBones": [
+        "djump_p2_a_body",
+        "djump_p2_a_chest",
+        "djump_p2_a_head",
+        "djump_p2_a_leg_far",
+        "djump_p2_a_leg_far_lower",
+        "djump_p2_a_leg_near",
+        "djump_p2_a_leg_near_lower",
+        "djump_p2_a_leg_near_foot",
+        "djump_p2_a_arm_near",
+        "djump_p2_a_arm_near_lower",
+        "djump_p2_a_arm_near_hand",
+        "djump_p2_a_arm_far",
+        "djump_p2_a_arm_far_lower",
+        "djump_p2_a_leg_far_lower_part2",
+        "djump_p2_a_leg_far_part2",
+        "djump_p2_a_leg_near_lower_part2",
+        "djump_p2_a_arm_far_lower_part2",
+        "djump_p2_a_head_part2"
+      ],
+      "bones": {
+        "djump_p2_a_body": {
+          "start": [
+            -17.7,
+            387
+          ],
+          "end": [
+            -32.5,
+            515.3
+          ]
+        },
+        "djump_p2_a_chest": {
+          "start": [
+            -32.5,
+            515.3
+          ],
+          "end": [
+            -31,
+            634.7
+          ]
+        },
+        "djump_p2_a_head": {
+          "start": [
+            -31,
+            634.7
+          ],
+          "end": [
+            0,
+            668.7
+          ]
+        },
+        "djump_p2_a_leg_far": {
+          "start": [
+            36.9,
+            375.7
+          ],
+          "end": [
+            91.4,
+            276.4
+          ]
+        },
+        "djump_p2_a_leg_far_lower": {
+          "start": [
+            63.4,
+            179
+          ],
+          "end": [
+            0,
+            106.8
+          ]
+        },
+        "djump_p2_a_leg_near": {
+          "start": [
+            -76.7,
+            345.7
+          ],
+          "end": [
+            41.3,
+            320.6
+          ]
+        },
+        "djump_p2_a_leg_near_lower": {
+          "start": [
+            41.3,
+            320.6
+          ],
+          "end": [
+            187.3,
+            307.3
+          ]
+        },
+        "djump_p2_a_leg_near_foot": {
+          "start": [
+            324.4,
+            301.4
+          ],
+          "end": [
+            349.5,
+            400.3
+          ]
+        },
+        "djump_p2_a_arm_near": {
+          "start": [
+            -127.3,
+            595.1
+          ],
+          "end": [
+            -218.3,
+            596.4
+          ]
+        },
+        "djump_p2_a_arm_near_lower": {
+          "start": [
+            -218.3,
+            596.4
+          ],
+          "end": [
+            -323,
+            515.3
+          ]
+        },
+        "djump_p2_a_arm_near_hand": {
+          "start": [
+            -323,
+            515.3
+          ],
+          "end": [
+            -337.7,
+            443
+          ]
+        },
+        "djump_p2_a_arm_far": {
+          "start": [
+            36.9,
+            605.2
+          ],
+          "end": [
+            147.5,
+            651
+          ]
+        },
+        "djump_p2_a_arm_far_lower": {
+          "start": [
+            147.5,
+            651
+          ],
+          "end": [
+            227.1,
+            681.9
+          ]
+        },
+        "djump_p2_a_leg_far_lower_part2": {
+          "start": [
+            0,
+            106.8
+          ],
+          "end": [
+            28,
+            34.5
+          ],
+          "splitFrom": "djump_p2_a_leg_far_lower"
+        },
+        "djump_p2_a_leg_far_part2": {
+          "start": [
+            91.4,
+            276.4
+          ],
+          "end": [
+            63.4,
+            179
+          ],
+          "splitFrom": "djump_p2_a_leg_far"
+        },
+        "djump_p2_a_leg_near_lower_part2": {
+          "start": [
+            187.3,
+            307.3
+          ],
+          "end": [
+            324.4,
+            301.4
+          ],
+          "splitFrom": "djump_p2_a_leg_near_lower"
+        },
+        "djump_p2_a_arm_far_lower_part2": {
+          "start": [
+            227.1,
+            681.9
+          ],
+          "end": [
+            250.7,
+            751.3
+          ],
+          "splitFrom": "djump_p2_a_arm_far_lower"
+        },
+        "djump_p2_a_head_part2": {
+          "start": [
+            0,
+            668.7
+          ],
+          "end": [
+            103.2,
+            802.9
+          ],
+          "splitFrom": "djump_p2_a_head"
+        }
+      }
+    },
+    "djump_p2_b": {
+      "changedBones": [
+        "djump_p2_b_body",
+        "djump_p2_b_chest",
+        "djump_p2_b_head",
+        "djump_p2_b_leg_near",
+        "djump_p2_b_leg_near_lower",
+        "djump_p2_b_leg_near_foot",
+        "djump_p2_b_leg_far",
+        "djump_p2_b_leg_far_lower",
+        "djump_p2_b_leg_far_foot",
+        "djump_p2_b_arm_near",
+        "djump_p2_b_arm_near_lower",
+        "djump_p2_b_arm_near_hand",
+        "djump_p2_b_head_part2"
+      ],
+      "bones": {
+        "djump_p2_b_body": {
+          "start": [
+            -20.7,
+            422.4
+          ],
+          "end": [
+            -29.5,
+            543.3
+          ]
+        },
+        "djump_p2_b_chest": {
+          "start": [
+            -29.5,
+            543.3
+          ],
+          "end": [
+            -19.2,
+            696.7
+          ]
+        },
+        "djump_p2_b_head": {
+          "start": [
+            -19.2,
+            696.7
+          ],
+          "end": [
+            0,
+            733.6
+          ]
+        },
+        "djump_p2_b_leg_near": {
+          "start": [
+            -83.2,
+            376.2
+          ],
+          "end": [
+            -70.8,
+            199.7
+          ]
+        },
+        "djump_p2_b_leg_near_lower": {
+          "start": [
+            -70.8,
+            199.7
+          ],
+          "end": [
+            -88.5,
+            64
+          ]
+        },
+        "djump_p2_b_leg_near_foot": {
+          "start": [
+            -88.5,
+            64
+          ],
+          "end": [
+            -42.9,
+            23.8
+          ]
+        },
+        "djump_p2_b_leg_far": {
+          "start": [
+            19.2,
+            394.4
+          ],
+          "end": [
+            16.2,
+            224.8
+          ]
+        },
+        "djump_p2_b_leg_far_lower": {
+          "start": [
+            16.2,
+            224.8
+          ],
+          "end": [
+            2.9,
+            92
+          ]
+        },
+        "djump_p2_b_leg_far_foot": {
+          "start": [
+            2.9,
+            92
+          ],
+          "end": [
+            82.5,
+            66
+          ]
+        },
+        "djump_p2_b_arm_near": {
+          "start": [
+            -116.5,
+            683.4
+          ],
+          "end": [
+            -137.2,
+            608.2
+          ]
+        },
+        "djump_p2_b_arm_near_lower": {
+          "start": [
+            -137.2,
+            608.2
+          ],
+          "end": [
+            -144.5,
+            499.1
+          ]
+        },
+        "djump_p2_b_arm_near_hand": {
+          "start": [
+            -144.5,
+            499.1
+          ],
+          "end": [
+            -134.2,
+            416.5
+          ]
+        },
+        "djump_p2_b_head_part2": {
+          "start": [
+            0,
+            733.6
+          ],
+          "end": [
+            110.6,
+            931.2
+          ],
+          "splitFrom": "djump_p2_b_head"
+        }
+      }
+    },
+    "djump_p2_c": {
+      "changedBones": [
+        "djump_p2_c_body",
+        "djump_p2_c_chest",
+        "djump_p2_c_head",
+        "djump_p2_c_leg_far",
+        "djump_p2_c_leg_far_lower",
+        "djump_p2_c_leg_far_foot",
+        "djump_p2_c_leg_near",
+        "djump_p2_c_leg_near_lower",
+        "djump_p2_c_arm_near",
+        "djump_p2_c_arm_near_lower",
+        "djump_p2_c_hood",
+        "djump_p2_c_head_part2"
+      ],
+      "bones": {
+        "djump_p2_c_body": {
+          "start": [
+            -42.8,
+            223.3
+          ],
+          "end": [
+            -162.2,
+            319.1
+          ]
+        },
+        "djump_p2_c_chest": {
+          "start": [
+            -162.2,
+            319.1
+          ],
+          "end": [
+            -252.2,
+            357.5
+          ]
+        },
+        "djump_p2_c_head": {
+          "start": [
+            -252.2,
+            357.5
+          ],
+          "end": [
+            -250.7,
+            400.3
+          ]
+        },
+        "djump_p2_c_leg_far": {
+          "start": [
+            -17.7,
+            258.7
+          ],
+          "end": [
+            112.1,
+            279.3
+          ]
+        },
+        "djump_p2_c_leg_far_lower": {
+          "start": [
+            112.1,
+            279.3
+          ],
+          "end": [
+            258.1,
+            313.2
+          ]
+        },
+        "djump_p2_c_leg_far_foot": {
+          "start": [
+            258.1,
+            313.2
+          ],
+          "end": [
+            368.7,
+            364.9
+          ]
+        },
+        "djump_p2_c_leg_near": {
+          "start": [
+            -56,
+            180.5
+          ],
+          "end": [
+            91.4,
+            127.4
+          ]
+        },
+        "djump_p2_c_leg_near_lower": {
+          "start": [
+            91.4,
+            127.4
+          ],
+          "end": [
+            265.5,
+            106.8
+          ]
+        },
+        "djump_p2_c_arm_near": {
+          "start": [
+            -227.1,
+            257.2
+          ],
+          "end": [
+            -13.3,
+            286.7
+          ]
+        },
+        "djump_p2_c_arm_near_lower": {
+          "start": [
+            -13.3,
+            286.7
+          ],
+          "end": [
+            -88.5,
+            435.6
+          ]
+        },
+        "djump_p2_c_hood": {
+          "start": [
+            -227.1,
+            257.2
+          ],
+          "end": [
+            -287.6,
+            34.5
+          ]
+        },
+        "djump_p2_c_head_part2": {
+          "start": [
+            -250.7,
+            400.3
+          ],
+          "end": [
+            -281.7,
+            662.8
+          ],
+          "splitFrom": "djump_p2_c_head"
+        }
+      }
+    },
+    "glide": {
+      "changedBones": [
+        "glide_body",
+        "glide_chest",
+        "glide_head",
+        "glide_leg_far",
+        "glide_leg_far_lower",
+        "glide_leg_near",
+        "glide_leg_near_lower",
+        "glide_leg_near_foot",
+        "glide_arm_near",
+        "glide_arm_near_lower",
+        "glide_dome",
+        "glide_leg_near_part2",
+        "glide_leg_far_part2",
+        "glide_arm_near_lower_part2",
+        "glide_head_part2"
+      ],
+      "bones": {
+        "glide_body": {
+          "start": [
+            -101.6,
+            253.8
+          ],
+          "end": [
+            -100.1,
+            359.4
+          ]
+        },
+        "glide_chest": {
+          "start": [
+            -100.1,
+            359.4
+          ],
+          "end": [
+            -24.1,
+            432.3
+          ]
+        },
+        "glide_head": {
+          "start": [
+            -24.1,
+            432.3
+          ],
+          "end": [
+            1.7,
+            451.2
+          ]
+        },
+        "glide_leg_far": {
+          "start": [
+            -49.8,
+            266.6
+          ],
+          "end": [
+            69.7,
+            252.4
+          ]
+        },
+        "glide_leg_far_lower": {
+          "start": [
+            161.6,
+            183.7
+          ],
+          "end": [
+            198.9,
+            86.1
+          ]
+        },
+        "glide_leg_far_foot": {
+          "start": [
+            198.9,
+            86.1
+          ],
+          "end": [
+            297.5,
+            57.8
+          ]
+        },
+        "glide_leg_near": {
+          "start": [
+            -141,
+            222.5
+          ],
+          "end": [
+            -17.7,
+            212.8
+          ]
+        },
+        "glide_leg_near_lower": {
+          "start": [
+            106.3,
+            144.8
+          ],
+          "end": [
+            140.7,
+            35.8
+          ]
+        },
+        "glide_leg_near_foot": {
+          "start": [
+            140.7,
+            35.8
+          ],
+          "end": [
+            239.3,
+            30.2
+          ]
+        },
+        "glide_arm_near": {
+          "start": [
+            -191.2,
+            324.4
+          ],
+          "end": [
+            -249.6,
+            394.3
+          ]
+        },
+        "glide_arm_near_lower": {
+          "start": [
+            -249.6,
+            394.3
+          ],
+          "end": [
+            -199.5,
+            468.7
+          ]
+        },
+        "glide_arm_far": {
+          "start": [
+            -10.8,
+            337.7
+          ],
+          "end": [
+            -93.5,
+            378
+          ]
+        },
+        "glide_arm_far_lower": {
+          "start": [
+            -93.5,
+            378
+          ],
+          "end": [
+            -179.6,
+            425.3
+          ]
+        },
+        "glide_arm_far_hand": {
+          "start": [
+            -179.6,
+            425.3
+          ],
+          "end": [
+            -260.1,
+            428.3
+          ]
+        },
+        "glide_dome": {
+          "start": [
+            -76.2,
+            337.6
+          ],
+          "end": [
+            -191.2,
+            719.6
+          ]
+        },
+        "glide_leg_near_part2": {
+          "start": [
+            -17.7,
+            212.8
+          ],
+          "end": [
+            106.3,
+            144.8
+          ],
+          "splitFrom": "glide_leg_near"
+        },
+        "glide_leg_far_part2": {
+          "start": [
+            69.7,
+            252.4
+          ],
+          "end": [
+            161.6,
+            183.7
+          ],
+          "splitFrom": "glide_leg_far"
+        },
+        "glide_arm_near_lower_part2": {
+          "start": [
+            -199.5,
+            468.7
+          ],
+          "end": [
+            -81.1,
+            459.3
+          ],
+          "splitFrom": "glide_arm_near_lower"
+        },
+        "glide_head_part2": {
+          "start": [
+            1.7,
+            451.2
+          ],
+          "end": [
+            114,
+            579.6
+          ],
+          "splitFrom": "glide_head"
+        }
+      }
+    },
+    "seeds_1": {
+      "changedBones": [
+        "seeds_1_body",
+        "seeds_1_chest",
+        "seeds_1_head",
+        "seeds_1_leg_near",
+        "seeds_1_leg_near_lower",
+        "seeds_1_leg_near_foot",
+        "seeds_1_leg_far",
+        "seeds_1_leg_far_lower",
+        "seeds_1_leg_far_foot",
+        "seeds_1_arm_near",
+        "seeds_1_arm_near_lower",
+        "seeds_1_arm_far",
+        "seeds_1_arm_far_lower",
+        "seeds_1_arm_far_hand",
+        "seeds_1_arm_far_part2",
+        "seeds_1_arm_near_part2",
+        "seeds_1_head_part2",
+        "seeds_1_leg_far_lower_part2",
+        "seeds_1_leg_near_lower_part2"
+      ],
+      "bones": {
+        "seeds_1_body": {
+          "start": [
+            -74,
+            385.9
+          ],
+          "end": [
+            -69.1,
+            512.1
+          ]
+        },
+        "seeds_1_chest": {
+          "start": [
+            -69.1,
+            512.1
+          ],
+          "end": [
+            -79,
+            645.7
+          ]
+        },
+        "seeds_1_head": {
+          "start": [
+            -79,
+            645.7
+          ],
+          "end": [
+            -34.1,
+            718.2
+          ]
+        },
+        "seeds_1_leg_near": {
+          "start": [
+            -125.8,
+            366.4
+          ],
+          "end": [
+            -101,
+            252.6
+          ]
+        },
+        "seeds_1_leg_near_lower": {
+          "start": [
+            -101,
+            252.6
+          ],
+          "end": [
+            -120.9,
+            157
+          ]
+        },
+        "seeds_1_leg_near_foot": {
+          "start": [
+            -156.8,
+            59.5
+          ],
+          "end": [
+            -112.7,
+            24.9
+          ]
+        },
+        "seeds_1_leg_far": {
+          "start": [
+            -21.1,
+            382.8
+          ],
+          "end": [
+            20.4,
+            272.5
+          ]
+        },
+        "seeds_1_leg_far_lower": {
+          "start": [
+            20.4,
+            272.5
+          ],
+          "end": [
+            20.4,
+            161
+          ]
+        },
+        "seeds_1_leg_far_foot": {
+          "start": [
+            -13.4,
+            71.4
+          ],
+          "end": [
+            67.3,
+            46.5
+          ]
+        },
+        "seeds_1_arm_near": {
+          "start": [
+            -155.2,
+            638.2
+          ],
+          "end": [
+            -250.2,
+            608.2
+          ]
+        },
+        "seeds_1_arm_near_lower": {
+          "start": [
+            -296.4,
+            507.1
+          ],
+          "end": [
+            -238.6,
+            460.7
+          ]
+        },
+        "seeds_1_arm_near_hand": {
+          "start": [
+            -238.6,
+            460.7
+          ],
+          "end": [
+            -141.3,
+            447.3
+          ]
+        },
+        "seeds_1_arm_far": {
+          "start": [
+            54.4,
+            571.5
+          ],
+          "end": [
+            104.6,
+            527.1
+          ]
+        },
+        "seeds_1_arm_far_lower": {
+          "start": [
+            175.8,
+            534.5
+          ],
+          "end": [
+            220.7,
+            587
+          ]
+        },
+        "seeds_1_arm_far_hand": {
+          "start": [
+            220.7,
+            587
+          ],
+          "end": [
+            253.2,
+            768.1
+          ]
+        },
+        "seeds_1_arm_far_part2": {
+          "start": [
+            104.6,
+            527.1
+          ],
+          "end": [
+            175.8,
+            534.5
+          ],
+          "splitFrom": "seeds_1_arm_far"
+        },
+        "seeds_1_arm_near_part2": {
+          "start": [
+            -250.2,
+            608.2
+          ],
+          "end": [
+            -296.4,
+            507.1
+          ],
+          "splitFrom": "seeds_1_arm_near"
+        },
+        "seeds_1_head_part2": {
+          "start": [
+            -34.1,
+            718.2
+          ],
+          "end": [
+            9,
+            916.5
+          ],
+          "splitFrom": "seeds_1_head"
+        },
+        "seeds_1_leg_far_lower_part2": {
+          "start": [
+            20.4,
+            161
+          ],
+          "end": [
+            -13.4,
+            71.4
+          ],
+          "splitFrom": "seeds_1_leg_far_lower"
+        },
+        "seeds_1_leg_near_lower_part2": {
+          "start": [
+            -120.9,
+            157
+          ],
+          "end": [
+            -156.8,
+            59.5
+          ],
+          "splitFrom": "seeds_1_leg_near_lower"
+        }
+      }
+    },
+    "seeds_2": {
+      "changedBones": [
+        "seeds_2_chest",
+        "seeds_2_head",
+        "seeds_2_leg_near",
+        "seeds_2_leg_near_lower",
+        "seeds_2_leg_near_foot",
+        "seeds_2_leg_far",
+        "seeds_2_leg_far_lower",
+        "seeds_2_leg_far_foot",
+        "seeds_2_arm_near_hand",
+        "seeds_2_arm_far",
+        "seeds_2_arm_far_lower",
+        "seeds_2_chest_part2",
+        "seeds_2_arm_far_part2",
+        "seeds_2_arm_far_lower_part2",
+        "seeds_2_leg_far_lower_part2",
+        "seeds_2_leg_near_lower_part2"
+      ],
+      "bones": {
+        "seeds_2_body": {
+          "start": [
+            5.7,
+            425
+          ],
+          "end": [
+            -52.4,
+            540.4
+          ]
+        },
+        "seeds_2_chest": {
+          "start": [
+            -52.4,
+            540.4
+          ],
+          "end": [
+            -71.2,
+            644.8
+          ]
+        },
+        "seeds_2_head": {
+          "start": [
+            -99,
+            712.4
+          ],
+          "end": [
+            -218.5,
+            831.9
+          ]
+        },
+        "seeds_2_leg_near": {
+          "start": [
+            -12.3,
+            366.4
+          ],
+          "end": [
+            6.5,
+            266.5
+          ]
+        },
+        "seeds_2_leg_near_lower": {
+          "start": [
+            6.5,
+            266.5
+          ],
+          "end": [
+            -7.4,
+            163
+          ]
+        },
+        "seeds_2_leg_near_foot": {
+          "start": [
+            -43.3,
+            65.4
+          ],
+          "end": [
+            0.8,
+            24.9
+          ]
+        },
+        "seeds_2_leg_far": {
+          "start": [
+            92.4,
+            382.8
+          ],
+          "end": [
+            127.9,
+            280.4
+          ]
+        },
+        "seeds_2_leg_far_lower": {
+          "start": [
+            127.9,
+            280.4
+          ],
+          "end": [
+            129.9,
+            174.9
+          ]
+        },
+        "seeds_2_leg_far_foot": {
+          "start": [
+            100.1,
+            73.4
+          ],
+          "end": [
+            180.8,
+            46.5
+          ]
+        },
+        "seeds_2_arm_near": {
+          "start": [
+            -155.6,
+            549.3
+          ],
+          "end": [
+            -217.3,
+            456
+          ]
+        },
+        "seeds_2_arm_near_lower": {
+          "start": [
+            -217.3,
+            456
+          ],
+          "end": [
+            -218.9,
+            336.7
+          ]
+        },
+        "seeds_2_arm_near_hand": {
+          "start": [
+            -218.9,
+            336.7
+          ],
+          "end": [
+            -178.7,
+            270.5
+          ]
+        },
+        "seeds_2_arm_far": {
+          "start": [
+            16.4,
+            626.8
+          ],
+          "end": [
+            92.1,
+            585
+          ]
+        },
+        "seeds_2_arm_far_lower": {
+          "start": [
+            169.7,
+            595
+          ],
+          "end": [
+            239.4,
+            680.6
+          ]
+        },
+        "seeds_2_prop_cloud": {
+          "start": [
+            210,
+            960
+          ],
+          "end": [
+            150,
+            1020
+          ]
+        },
+        "seeds_2_chest_part2": {
+          "start": [
+            -71.2,
+            644.8
+          ],
+          "end": [
+            -99,
+            712.4
+          ],
+          "splitFrom": "seeds_2_chest"
+        },
+        "seeds_2_arm_far_part2": {
+          "start": [
+            92.1,
+            585
+          ],
+          "end": [
+            169.7,
+            595
+          ],
+          "splitFrom": "seeds_2_arm_far"
+        },
+        "seeds_2_arm_far_lower_part2": {
+          "start": [
+            239.4,
+            680.6
+          ],
+          "end": [
+            215.5,
+            827.9
+          ],
+          "splitFrom": "seeds_2_arm_far_lower"
+        },
+        "seeds_2_leg_far_lower_part2": {
+          "start": [
+            129.9,
+            174.9
+          ],
+          "end": [
+            100.1,
+            73.4
+          ],
+          "splitFrom": "seeds_2_leg_far_lower"
+        },
+        "seeds_2_leg_near_lower_part2": {
+          "start": [
+            -7.4,
+            163
+          ],
+          "end": [
+            -43.3,
+            65.4
+          ],
+          "splitFrom": "seeds_2_leg_near_lower"
+        }
+      }
+    },
+    "seeds_3": {
+      "changedBones": [
+        "seeds_3_body",
+        "seeds_3_chest",
+        "seeds_3_head",
+        "seeds_3_leg_near",
+        "seeds_3_leg_near_lower",
+        "seeds_3_leg_near_foot",
+        "seeds_3_leg_far",
+        "seeds_3_leg_far_lower",
+        "seeds_3_leg_far_foot",
+        "seeds_3_arm_near",
+        "seeds_3_arm_near_lower",
+        "seeds_3_arm_near_hand",
+        "seeds_3_arm_far",
+        "seeds_3_arm_far_lower",
+        "seeds_3_leg_far_lower_part2",
+        "seeds_3_leg_near_lower_part2",
+        "seeds_3_head_part2",
+        "seeds_3_arm_near_part2",
+        "seeds_3_arm_far_part2",
+        "seeds_3_arm_far_part3"
+      ],
+      "bones": {
+        "seeds_3_body": {
+          "start": [
+            14.8,
+            423.8
+          ],
+          "end": [
+            30.4,
+            592.3
+          ]
+        },
+        "seeds_3_chest": {
+          "start": [
+            30.4,
+            592.3
+          ],
+          "end": [
+            38.9,
+            692.9
+          ]
+        },
+        "seeds_3_head": {
+          "start": [
+            38.9,
+            692.9
+          ],
+          "end": [
+            87,
+            748.2
+          ]
+        },
+        "seeds_3_leg_near": {
+          "start": [
+            -30.5,
+            394
+          ],
+          "end": [
+            -6.5,
+            284.9
+          ]
+        },
+        "seeds_3_leg_near_lower": {
+          "start": [
+            -6.5,
+            284.9
+          ],
+          "end": [
+            -10.7,
+            160.3
+          ]
+        },
+        "seeds_3_leg_near_foot": {
+          "start": [
+            -51.2,
+            49.5
+          ],
+          "end": [
+            -5.7,
+            24.9
+          ]
+        },
+        "seeds_3_leg_far": {
+          "start": [
+            57.3,
+            402.5
+          ],
+          "end": [
+            118.2,
+            294.8
+          ]
+        },
+        "seeds_3_leg_far_lower": {
+          "start": [
+            118.2,
+            294.8
+          ],
+          "end": [
+            139.5,
+            182.9
+          ]
+        },
+        "seeds_3_leg_far_foot": {
+          "start": [
+            94.1,
+            65.4
+          ],
+          "end": [
+            174.3,
+            46.5
+          ]
+        },
+        "seeds_3_arm_near": {
+          "start": [
+            -56,
+            663.2
+          ],
+          "end": [
+            -150.9,
+            663.2
+          ]
+        },
+        "seeds_3_arm_near_lower": {
+          "start": [
+            -228.9,
+            607.9
+          ],
+          "end": [
+            -277,
+            548.4
+          ]
+        },
+        "seeds_3_arm_near_hand": {
+          "start": [
+            -277,
+            548.4
+          ],
+          "end": [
+            -288.4,
+            467.7
+          ]
+        },
+        "seeds_3_arm_far": {
+          "start": [
+            114,
+            643.3
+          ],
+          "end": [
+            247.1,
+            674.5
+          ]
+        },
+        "seeds_3_arm_far_lower": {
+          "start": [
+            259.9,
+            544.2
+          ],
+          "end": [
+            244.3,
+            479
+          ]
+        },
+        "seeds_3_cheek": {
+          "start": [
+            124,
+            742
+          ],
+          "end": [
+            56,
+            736
+          ]
+        },
+        "seeds_3_leg_far_lower_part2": {
+          "start": [
+            139.5,
+            182.9
+          ],
+          "end": [
+            94.1,
+            65.4
+          ],
+          "splitFrom": "seeds_3_leg_far_lower"
+        },
+        "seeds_3_leg_near_lower_part2": {
+          "start": [
+            -10.7,
+            160.3
+          ],
+          "end": [
+            -51.2,
+            49.5
+          ],
+          "splitFrom": "seeds_3_leg_near_lower"
+        },
+        "seeds_3_head_part2": {
+          "start": [
+            87,
+            748.2
+          ],
+          "end": [
+            126,
+            962
+          ],
+          "splitFrom": "seeds_3_head"
+        },
+        "seeds_3_arm_near_part2": {
+          "start": [
+            -150.9,
+            663.2
+          ],
+          "end": [
+            -228.9,
+            607.9
+          ],
+          "splitFrom": "seeds_3_arm_near"
+        },
+        "seeds_3_arm_far_part2": {
+          "start": [
+            247.1,
+            674.5
+          ],
+          "end": [
+            286.8,
+            622.1
+          ],
+          "splitFrom": "seeds_3_arm_far"
+        },
+        "seeds_3_arm_far_part3": {
+          "start": [
+            286.8,
+            622.1
+          ],
+          "end": [
+            259.9,
+            544.2
+          ],
+          "splitFrom": "seeds_3_arm_far_part2"
+        }
+      }
+    },
+    "bag_1": {
+      "changedBones": [
+        "bag_1_body",
+        "bag_1_chest",
+        "bag_1_head",
+        "bag_1_leg_near",
+        "bag_1_leg_near_lower",
+        "bag_1_leg_near_foot",
+        "bag_1_leg_far",
+        "bag_1_leg_far_lower",
+        "bag_1_leg_far_foot",
+        "bag_1_arm_near",
+        "bag_1_arm_near_lower",
+        "bag_1_arm_near_hand",
+        "bag_1_arm_far",
+        "bag_1_arm_far_lower",
+        "bag_1_arm_far_hand",
+        "bag_1_chest_part2",
+        "bag_1_arm_far_part2",
+        "bag_1_arm_near_part2",
+        "bag_1_leg_far_lower_part2",
+        "bag_1_leg_near_lower_part2"
+      ],
+      "bones": {
+        "bag_1_body": {
+          "start": [
+            -64.8,
+            387.6
+          ],
+          "end": [
+            -57.5,
+            512.7
+          ]
+        },
+        "bag_1_chest": {
+          "start": [
+            -57.5,
+            512.7
+          ],
+          "end": [
+            -64.5,
+            670.4
+          ]
+        },
+        "bag_1_head": {
+          "start": [
+            -35.5,
+            704.9
+          ],
+          "end": [
+            7.5,
+            925.5
+          ]
+        },
+        "bag_1_leg_near": {
+          "start": [
+            -127.3,
+            366.4
+          ],
+          "end": [
+            -103.1,
+            271.6
+          ]
+        },
+        "bag_1_leg_near_lower": {
+          "start": [
+            -103.1,
+            271.6
+          ],
+          "end": [
+            -124.1,
+            159.3
+          ]
+        },
+        "bag_1_leg_near_foot": {
+          "start": [
+            -162.5,
+            57.1
+          ],
+          "end": [
+            -114.2,
+            24.9
+          ]
+        },
+        "bag_1_leg_far": {
+          "start": [
+            -22.6,
+            382.8
+          ],
+          "end": [
+            21.9,
+            275.3
+          ]
+        },
+        "bag_1_leg_far_lower": {
+          "start": [
+            21.9,
+            275.3
+          ],
+          "end": [
+            21,
+            181.3
+          ]
+        },
+        "bag_1_leg_far_foot": {
+          "start": [
+            -13.7,
+            69.9
+          ],
+          "end": [
+            65.8,
+            46.5
+          ]
+        },
+        "bag_1_arm_near": {
+          "start": [
+            -168,
+            635
+          ],
+          "end": [
+            -262,
+            603.3
+          ]
+        },
+        "bag_1_arm_near_lower": {
+          "start": [
+            -298,
+            513.6
+          ],
+          "end": [
+            -246.3,
+            451.8
+          ]
+        },
+        "bag_1_arm_near_hand": {
+          "start": [
+            -246.3,
+            451.8
+          ],
+          "end": [
+            -155,
+            465
+          ]
+        },
+        "bag_1_arm_far": {
+          "start": [
+            12,
+            612
+          ],
+          "end": [
+            86,
+            517.1
+          ]
+        },
+        "bag_1_arm_far_lower": {
+          "start": [
+            150.9,
+            527.4
+          ],
+          "end": [
+            195.1,
+            578.5
+          ]
+        },
+        "bag_1_arm_far_hand": {
+          "start": [
+            195.1,
+            578.5
+          ],
+          "end": [
+            251.7,
+            708.3
+          ]
+        },
+        "bag_1_prop_bag": {
+          "start": [
+            215,
+            743.7
+          ],
+          "end": [
+            215,
+            599.3
+          ]
+        },
+        "bag_1_chest_part2": {
+          "start": [
+            -64.5,
+            670.4
+          ],
+          "end": [
+            -35.5,
+            704.9
+          ],
+          "splitFrom": "bag_1_chest"
+        },
+        "bag_1_arm_far_part2": {
+          "start": [
+            86,
+            517.1
+          ],
+          "end": [
+            150.9,
+            527.4
+          ],
+          "splitFrom": "bag_1_arm_far"
+        },
+        "bag_1_arm_near_part2": {
+          "start": [
+            -262,
+            603.3
+          ],
+          "end": [
+            -298,
+            513.6
+          ],
+          "splitFrom": "bag_1_arm_near"
+        },
+        "bag_1_leg_far_lower_part2": {
+          "start": [
+            21,
+            181.3
+          ],
+          "end": [
+            -13.7,
+            69.9
+          ],
+          "splitFrom": "bag_1_leg_far_lower"
+        },
+        "bag_1_leg_near_lower_part2": {
+          "start": [
+            -124.1,
+            159.3
+          ],
+          "end": [
+            -162.5,
+            57.1
+          ],
+          "splitFrom": "bag_1_leg_near_lower"
+        }
+      }
+    },
+    "bag_2": {
+      "changedBones": [
+        "bag_2_chest",
+        "bag_2_head",
+        "bag_2_leg_near_lower",
+        "bag_2_leg_near_foot",
+        "bag_2_leg_far_lower",
+        "bag_2_leg_far_foot",
+        "bag_2_arm_far",
+        "bag_2_arm_far_lower",
+        "bag_2_arm_far_lower_part2",
+        "bag_2_leg_far_lower_part2",
+        "bag_2_leg_near_lower_part2",
+        "bag_2_chest_part2"
+      ],
+      "bones": {
+        "bag_2_body": {
+          "start": [
+            24.5,
+            433
+          ],
+          "end": [
+            51,
+            526.7
+          ]
+        },
+        "bag_2_chest": {
+          "start": [
+            51,
+            526.7
+          ],
+          "end": [
+            73.2,
+            669
+          ]
+        },
+        "bag_2_head": {
+          "start": [
+            110.8,
+            702.8
+          ],
+          "end": [
+            130.5,
+            953.5
+          ]
+        },
+        "bag_2_leg_near": {
+          "start": [
+            -31.8,
+            366.4
+          ],
+          "end": [
+            -15.4,
+            245.4
+          ]
+        },
+        "bag_2_leg_near_lower": {
+          "start": [
+            -15.4,
+            245.4
+          ],
+          "end": [
+            -28.2,
+            136.4
+          ]
+        },
+        "bag_2_leg_near_foot": {
+          "start": [
+            -64.5,
+            50.6
+          ],
+          "end": [
+            -18.7,
+            24.9
+          ]
+        },
+        "bag_2_leg_far": {
+          "start": [
+            72.9,
+            382.8
+          ],
+          "end": [
+            115.5,
+            255.2
+          ]
+        },
+        "bag_2_leg_far_lower": {
+          "start": [
+            115.5,
+            255.2
+          ],
+          "end": [
+            110.8,
+            154.5
+          ]
+        },
+        "bag_2_leg_far_foot": {
+          "start": [
+            74.5,
+            64.9
+          ],
+          "end": [
+            161.3,
+            46.5
+          ]
+        },
+        "bag_2_arm_near": {
+          "start": [
+            -45,
+            695
+          ],
+          "end": [
+            -155,
+            635
+          ]
+        },
+        "bag_2_arm_near_lower": {
+          "start": [
+            -155,
+            635
+          ],
+          "end": [
+            -222,
+            555
+          ]
+        },
+        "bag_2_arm_near_hand": {
+          "start": [
+            -222,
+            555
+          ],
+          "end": [
+            -210,
+            415
+          ]
+        },
+        "bag_2_arm_far": {
+          "start": [
+            197.9,
+            658.6
+          ],
+          "end": [
+            235.6,
+            570.3
+          ]
+        },
+        "bag_2_arm_far_lower": {
+          "start": [
+            235.6,
+            570.3
+          ],
+          "end": [
+            190.1,
+            492.3
+          ]
+        },
+        "bag_2_prop_bag": {
+          "start": [
+            -26.5,
+            640.7
+          ],
+          "end": [
+            -26.5,
+            496.3
+          ]
+        },
+        "bag_2_arm_far_lower_part2": {
+          "start": [
+            190.1,
+            492.3
+          ],
+          "end": [
+            107,
+            515.7
+          ],
+          "splitFrom": "bag_2_arm_far_lower"
+        },
+        "bag_2_leg_far_lower_part2": {
+          "start": [
+            110.8,
+            154.5
+          ],
+          "end": [
+            74.5,
+            64.9
+          ],
+          "splitFrom": "bag_2_leg_far_lower"
+        },
+        "bag_2_leg_near_lower_part2": {
+          "start": [
+            -28.2,
+            136.4
+          ],
+          "end": [
+            -64.5,
+            50.6
+          ],
+          "splitFrom": "bag_2_leg_near_lower"
+        },
+        "bag_2_chest_part2": {
+          "start": [
+            73.2,
+            669
+          ],
+          "end": [
+            110.8,
+            702.8
+          ],
+          "splitFrom": "bag_2_chest"
+        }
+      }
+    },
+    "bag_3": {
+      "changedBones": [
+        "bag_3_body",
+        "bag_3_chest",
+        "bag_3_head",
+        "bag_3_leg_near_lower",
+        "bag_3_leg_near_foot",
+        "bag_3_leg_far",
+        "bag_3_leg_far_lower",
+        "bag_3_leg_far_foot",
+        "bag_3_arm_near",
+        "bag_3_arm_near_lower",
+        "bag_3_arm_near_hand",
+        "bag_3_leg_far_lower_part2",
+        "bag_3_leg_near_lower_part2",
+        "bag_3_arm_near_part2",
+        "bag_3_chest_part2"
+      ],
+      "bones": {
+        "bag_3_body": {
+          "start": [
+            -51.1,
+            422.4
+          ],
+          "end": [
+            -40.3,
+            550.4
+          ]
+        },
+        "bag_3_chest": {
+          "start": [
+            -40.3,
+            550.4
+          ],
+          "end": [
+            14.5,
+            641.9
+          ]
+        },
+        "bag_3_head": {
+          "start": [
+            58.7,
+            685
+          ],
+          "end": [
+            97.5,
+            909
+          ]
+        },
+        "bag_3_leg_near": {
+          "start": [
+            -91.8,
+            366.4
+          ],
+          "end": [
+            -75.4,
+            245.4
+          ]
+        },
+        "bag_3_leg_near_lower": {
+          "start": [
+            -75.4,
+            245.4
+          ],
+          "end": [
+            -90.9,
+            134.4
+          ]
+        },
+        "bag_3_leg_near_foot": {
+          "start": [
+            -128.9,
+            47.1
+          ],
+          "end": [
+            -78.7,
+            24.9
+          ]
+        },
+        "bag_3_leg_far": {
+          "start": [
+            12.9,
+            382.8
+          ],
+          "end": [
+            56.1,
+            264.4
+          ]
+        },
+        "bag_3_leg_far_lower": {
+          "start": [
+            56.1,
+            264.4
+          ],
+          "end": [
+            52.3,
+            140.1
+          ]
+        },
+        "bag_3_leg_far_foot": {
+          "start": [
+            18.2,
+            66.1
+          ],
+          "end": [
+            101.3,
+            46.5
+          ]
+        },
+        "bag_3_arm_near": {
+          "start": [
+            -68,
+            665
+          ],
+          "end": [
+            -150.7,
+            623
+          ]
+        },
+        "bag_3_arm_near_lower": {
+          "start": [
+            -202.9,
+            516.7
+          ],
+          "end": [
+            -130.8,
+            449.4
+          ]
+        },
+        "bag_3_arm_near_hand": {
+          "start": [
+            -130.8,
+            449.4
+          ],
+          "end": [
+            -48,
+            478
+          ]
+        },
+        "bag_3_arm_far": {
+          "start": [
+            112,
+            608
+          ],
+          "end": [
+            112,
+            488
+          ]
+        },
+        "bag_3_arm_far_lower": {
+          "start": [
+            112,
+            488
+          ],
+          "end": [
+            -55,
+            522
+          ]
+        },
+        "bag_3_leg_far_lower_part2": {
+          "start": [
+            52.3,
+            140.1
+          ],
+          "end": [
+            18.2,
+            66.1
+          ],
+          "splitFrom": "bag_3_leg_far_lower"
+        },
+        "bag_3_leg_near_lower_part2": {
+          "start": [
+            -90.9,
+            134.4
+          ],
+          "end": [
+            -128.9,
+            47.1
+          ],
+          "splitFrom": "bag_3_leg_near_lower"
+        },
+        "bag_3_arm_near_part2": {
+          "start": [
+            -150.7,
+            623
+          ],
+          "end": [
+            -202.9,
+            516.7
+          ],
+          "splitFrom": "bag_3_arm_near"
+        },
+        "bag_3_chest_part2": {
+          "start": [
+            14.5,
+            641.9
+          ],
+          "end": [
+            58.7,
+            685
+          ],
+          "splitFrom": "bag_3_chest"
+        }
+      }
+    },
+    "muscle": {
+      "changedBones": [
+        "muscle_chest",
+        "muscle_head",
+        "muscle_leg_near",
+        "muscle_leg_near_lower",
+        "muscle_leg_near_foot",
+        "muscle_leg_far",
+        "muscle_leg_far_lower",
+        "muscle_leg_far_foot",
+        "muscle_arm_near",
+        "muscle_arm_near_lower",
+        "muscle_arm_far",
+        "muscle_arm_far_lower",
+        "muscle_head_part2",
+        "muscle_arm_far_lower_part2",
+        "muscle_arm_near_lower_part2",
+        "muscle_arm_far_part2",
+        "muscle_arm_near_part2"
+      ],
+      "bones": {
+        "muscle_body": {
+          "start": [
+            16.6,
+            479
+          ],
+          "end": [
+            28.3,
+            586.3
+          ]
+        },
+        "muscle_chest": {
+          "start": [
+            28.3,
+            586.3
+          ],
+          "end": [
+            14.9,
+            740.4
+          ]
+        },
+        "muscle_head": {
+          "start": [
+            14.9,
+            740.4
+          ],
+          "end": [
+            39.8,
+            772.1
+          ]
+        },
+        "muscle_leg_near": {
+          "start": [
+            -62.9,
+            414
+          ],
+          "end": [
+            -85.8,
+            246.7
+          ]
+        },
+        "muscle_leg_near_lower": {
+          "start": [
+            -85.8,
+            246.7
+          ],
+          "end": [
+            -124,
+            55.4
+          ]
+        },
+        "muscle_leg_near_foot": {
+          "start": [
+            -124,
+            55.4
+          ],
+          "end": [
+            -170.9,
+            26.6
+          ]
+        },
+        "muscle_leg_far": {
+          "start": [
+            73.9,
+            417.6
+          ],
+          "end": [
+            111.1,
+            250.9
+          ]
+        },
+        "muscle_leg_far_lower": {
+          "start": [
+            111.1,
+            250.9
+          ],
+          "end": [
+            143.7,
+            65.4
+          ]
+        },
+        "muscle_leg_far_foot": {
+          "start": [
+            143.7,
+            65.4
+          ],
+          "end": [
+            221.5,
+            38.9
+          ]
+        },
+        "muscle_arm_near": {
+          "start": [
+            -104.2,
+            714.2
+          ],
+          "end": [
+            -210.4,
+            685.8
+          ]
+        },
+        "muscle_arm_near_lower": {
+          "start": [
+            -288.4,
+            719.8
+          ],
+          "end": [
+            -262.9,
+            858.7
+          ]
+        },
+        "muscle_arm_far": {
+          "start": [
+            123.9,
+            722.7
+          ],
+          "end": [
+            203.2,
+            694.3
+          ]
+        },
+        "muscle_arm_far_lower": {
+          "start": [
+            296.7,
+            714.2
+          ],
+          "end": [
+            265.5,
+            861.5
+          ]
+        },
+        "muscle_head_part2": {
+          "start": [
+            39.8,
+            772.1
+          ],
+          "end": [
+            68.5,
+            1014
+          ],
+          "splitFrom": "muscle_head"
+        },
+        "muscle_arm_far_lower_part2": {
+          "start": [
+            265.5,
+            861.5
+          ],
+          "end": [
+            201.8,
+            891.2
+          ],
+          "splitFrom": "muscle_arm_far_lower"
+        },
+        "muscle_arm_near_lower_part2": {
+          "start": [
+            -262.9,
+            858.7
+          ],
+          "end": [
+            -181.3,
+            868.5
+          ],
+          "splitFrom": "muscle_arm_near_lower"
+        },
+        "muscle_arm_far_part2": {
+          "start": [
+            203.2,
+            694.3
+          ],
+          "end": [
+            296.7,
+            714.2
+          ],
+          "splitFrom": "muscle_arm_far"
+        },
+        "muscle_arm_near_part2": {
+          "start": [
+            -210.4,
+            685.8
+          ],
+          "end": [
+            -288.4,
+            719.8
+          ],
+          "splitFrom": "muscle_arm_near"
+        }
+      }
+    }
+  }
+}

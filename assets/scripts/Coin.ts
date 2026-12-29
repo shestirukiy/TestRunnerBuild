@@ -8,6 +8,7 @@ import { GameManager } from './GameManager';
 import { IconOutlineCopies } from './IconOutlineCopies';
 import { LevelGenerator } from './LevelGenerator';
 import { MoneyFlyToScoreboard } from './MoneyFlyToScoreboard';
+import { PoliceChaser } from './PoliceChaser';
 import { applySpritePreservingSize } from './MoneySpawnUtils';
 
 const { ccclass, property } = _decorator;
@@ -301,6 +302,7 @@ export class Coin extends Component {
         }
 
         InventoryStore.addItem(record);
+        PoliceChaser.notifyTheftCommitted();
         this.node.destroy();
     }
 

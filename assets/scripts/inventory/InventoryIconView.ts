@@ -261,8 +261,9 @@ export class InventoryIconView {
 
     public static isStrayInventoryVisual(node: Node) {
         const name = node.name;
+        // IconOutlineCopies_* — живые сиблинги обводки, ими владеет IconOutlineCopies.
+        // Их нельзя чистить здесь: sync после сбора сносит обводку на несколько кадров.
         return name.startsWith('Icon_')
-            || name.startsWith('IconOutlineCopies_')
             || name.includes('_BonusClone')
             || name === 'OverflowDropVisual';
     }
@@ -305,8 +306,8 @@ export class InventoryIconView {
         visual.price = entry.price;
         visual.count = entry.count;
         visual.isMoving = false;
-        this.applyOutline(visual, entry);
         await this.applySprite(visual, entry, cachedSpriteFrame);
+        this.applyOutline(visual, entry);
         this.placeIconAtSlot(visual, entry.slotIndex, false);
         this.notifyChanged();
         return visual;

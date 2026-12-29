@@ -6,12 +6,11 @@ import { isSellerOfferAvailable, resolveSellerOfferFromPrefab } from './Seller';
 
 const { ccclass, property } = _decorator;
 
-export type EndlessChunkCategoryId = 'item' | 'money' | 'obstacle' | 'huckster' | 'seller';
+export type EndlessChunkCategoryId = 'item' | 'money' | 'huckster' | 'seller';
 
 const ENDLESS_CATEGORY_IDS: EndlessChunkCategoryId[] = [
     'item',
     'money',
-    'obstacle',
     'huckster',
     'seller',
 ];
@@ -152,14 +151,6 @@ export class LevelGenerator extends Component {
 
     @property({
         type: EndlessChunkCategoryConfig,
-        displayName: 'Obstacle',
-        tooltip: 'Чанки с препятствиями',
-        group: { name: 'Endless Categories', id: 'endlessCategories' },
-    })
-    private obstacleCategory = createCategoryConfig(2, 0, 1, true);
-
-    @property({
-        type: EndlessChunkCategoryConfig,
         displayName: 'Huckster',
         tooltip: 'Чанки со скупщиками',
         group: { name: 'Endless Categories', id: 'endlessCategories' },
@@ -173,6 +164,53 @@ export class LevelGenerator extends Component {
         group: { name: 'Endless Categories', id: 'endlessCategories' },
     })
     private sellerCategory = createCategoryConfig(1.5, 8, 2, true);
+
+    @property({
+        type: [WeightedChunk],
+        displayName: 'Feature Chunks',
+        tooltip: 'Параллельная лента: ямы, трамплины и др. Накладывается на gameplay, не вытесняет лут/NPC.',
+        group: { name: 'Parallel Features', id: 'parallelFeatures' },
+    })
+    private featureChunks: WeightedChunk[] = [];
+
+    @property({
+        displayName: 'Feature Min Gap',
+        tooltip: 'Минимум пустоты (world X) после фичи до следующей.',
+        min: 0,
+        group: { name: 'Parallel Features', id: 'parallelFeatures' },
+    })
+    private featureMinGap = 1800;
+
+    @property({
+        displayName: 'Feature Max Gap',
+        tooltip: 'Максимум пустоты после фичи. Если ≤ Min Gap — всегда Min Gap.',
+        min: 0,
+        group: { name: 'Parallel Features', id: 'parallelFeatures' },
+    })
+    private featureMaxGap = 3600;
+
+    @property({
+        displayName: 'Feature First Spawn Delay',
+        tooltip: 'Отступ от правого края экрана (+ spawn buffer) до первой фичи.',
+        min: 0,
+        group: { name: 'Parallel Features', id: 'parallelFeatures' },
+    })
+    private featureFirstSpawnDelay = 600;
+
+    @property({
+        displayName: 'Feature Avoid Same In A Row',
+        tooltip: 'Не ставить тот же префаб подряд, если есть другой вариант.',
+        group: { name: 'Parallel Features', id: 'parallelFeatures' },
+    })
+    private featureAvoidSameInARow = true;
+
+    @property({
+        type: Node,
+        displayName: 'Feature Container',
+        tooltip: 'Куда класть фичи параллельной ленты. Если пусто — тот же Gameplay Container.',
+        group: { name: 'Parallel Features', id: 'parallelFeatures' },
+    })
+    private featureContainer: Node | null = null;
 
     @property({
         type: [Prefab],
@@ -254,12 +292,17 @@ export class LevelGenerator extends Component {
     private nextCloneIndex = 1;
     private spawnedBackgroundChunkCount = 0;
     private nextBackgroundCloneIndex = 1;
+    private nextFeatureCloneIndex = 1;
     private activeGameplayChunks: Node[] = [];
     private activeBackgroundChunks: Node[] = [];
+    private activeFeatureChunks: Node[] = [];
+    private featureLaneInitialized = false;
+    private featureLaneEmptyWarned = false;
+    private nextFeatureSpawnX = 0;
+    private lastFeaturePrefab: Prefab | null = null;
     private readonly categoryRuntime: Record<EndlessChunkCategoryId, CategoryRuntimeState> = {
         item: { chunksSinceLast: Number.POSITIVE_INFINITY, lastPrefab: null },
         money: { chunksSinceLast: Number.POSITIVE_INFINITY, lastPrefab: null },
-        obstacle: { chunksSinceLast: Number.POSITIVE_INFINITY, lastPrefab: null },
         huckster: { chunksSinceLast: Number.POSITIVE_INFINITY, lastPrefab: null },
         seller: { chunksSinceLast: Number.POSITIVE_INFINITY, lastPrefab: null },
     };
@@ -349,12 +392,30 @@ export class LevelGenerator extends Component {
     update() {
         this.ensureForwardBackgroundChunks();
         this.ensureForwardChunks();
+        this.ensureForwardFeatureChunks();
         this.cleanupFarLeftChunks();
         this.cleanupFarLeftBackgroundChunks();
+        this.cleanupFarLeftFeatureChunks();
     }
 
     private initializeChunks() {
-        if (this.initialChunk && this.initialChunk.isValid) {
+        const sharedInitial = !!(
+            this.initialChunk
+            && this.initialBackgroundChunk
+            && this.initialChunk === this.initialBackgroundChunk
+        );
+
+        if (this.initialBackgroundChunk?.isValid) {
+            const parent = this.resolveBackgroundContainer(this.initialBackgroundChunk);
+            if (parent) {
+                this.reparentKeepingWorldPosition(this.initialBackgroundChunk, parent);
+            }
+
+            this.registerBackgroundChunk(this.initialBackgroundChunk);
+            this.spawnedBackgroundChunkCount = 1;
+        }
+
+        if (!sharedInitial && this.initialChunk?.isValid) {
             const parent = this.resolveGameplayContainer(this.initialChunk);
             if (parent) {
                 this.reparentKeepingWorldPosition(this.initialChunk, parent);
@@ -363,17 +424,43 @@ export class LevelGenerator extends Component {
             this.templateChunk = this.initialChunk;
             this.registerGameplayChunk(this.initialChunk);
             this.spawnedChunkCount = 1;
+            return;
         }
 
-        if (this.initialBackgroundChunk && this.initialBackgroundChunk.isValid) {
-            const parent = this.resolveBackgroundContainer(this.initialChunk ?? this.templateChunk);
-            if (parent) {
-                this.reparentKeepingWorldPosition(this.initialBackgroundChunk, parent);
-            }
+        // Scene often points Initial Chunk + Initial Background at the same LevelChunk_Back.
+        // Keep it as background and seed the first gameplay chunk beside it.
+        this.seedFirstGameplayChunk(this.initialBackgroundChunk);
+    }
 
-            this.registerBackgroundChunk(this.initialBackgroundChunk);
-            this.spawnedBackgroundChunkCount = 1;
+    private seedFirstGameplayChunk(alignTo: Node | null) {
+        const itemPrefab = this.getValidWeightedChunks(this.itemCategory.chunks)[0]?.prefab ?? null;
+        const useTutorial = TutorialController.isJumpTutorialEnabledForRun() && !!this.tutorialChunks[0];
+        const source = (useTutorial ? this.tutorialChunks[0] : null)
+            ?? itemPrefab
+            ?? this.fallbackChunkPrefab
+            ?? null;
+        if (!source) {
+            console.warn('[LevelGenerator] No prefab to seed first gameplay chunk.');
+            return;
         }
+
+        const chunk = instantiate(source);
+        chunk.name = this.makeSpawnedChunkName(chunk.name);
+
+        const parent = this.resolveGameplayContainer(alignTo);
+        if (!parent) {
+            chunk.destroy();
+            return;
+        }
+
+        parent.addChild(chunk);
+        if (alignTo?.isValid) {
+            chunk.setWorldPosition(alignTo.getWorldPosition(new Vec3()));
+        }
+
+        this.templateChunk = chunk;
+        this.registerGameplayChunk(chunk);
+        this.spawnedChunkCount = 1;
     }
 
     private ensureForwardChunks() {
@@ -461,6 +548,132 @@ export class LevelGenerator extends Component {
         }
 
         this.activeBackgroundChunks = this.activeBackgroundChunks.filter((chunk) => chunk && chunk.isValid);
+    }
+
+    private ensureForwardFeatureChunks() {
+        const validChunks = this.getValidWeightedChunks(this.featureChunks);
+        if (validChunks.length === 0) {
+            if (!this.featureLaneEmptyWarned) {
+                this.featureLaneEmptyWarned = true;
+                console.warn('[LevelGenerator] Feature Chunks empty — assign LevelChunk_1Pit (etc.) in Parallel Features.');
+            }
+            return;
+        }
+
+        if (!this.featureLaneInitialized) {
+            this.initializeFeatureLaneCursor();
+        }
+
+        const spawnHorizonWorldX = this.getSpawnHorizonWorldX();
+        let safety = 0;
+
+        while (this.nextFeatureSpawnX < spawnHorizonWorldX) {
+            const candidates = this.getFeatureLaneCandidates();
+            if (candidates.length === 0) {
+                break;
+            }
+
+            const prefab = this.pickWeightedPrefab(candidates);
+            if (!prefab) {
+                break;
+            }
+
+            const spawned = this.spawnFeatureChunk(prefab, this.nextFeatureSpawnX);
+            if (!spawned) {
+                break;
+            }
+
+            this.lastFeaturePrefab = prefab;
+            this.nextFeatureSpawnX = this.getWorldRightEdge(spawned, false) + this.rollFeatureGap();
+            safety += 1;
+            if (safety >= 32) {
+                console.warn('[LevelGenerator] Reached forward feature spawn safety limit.');
+                break;
+            }
+        }
+    }
+
+    private cleanupFarLeftFeatureChunks() {
+        const chunks = this.getFeatureChunksSorted();
+        if (chunks.length === 0) {
+            return;
+        }
+
+        const despawnWorldX = this.getDespawnHorizonWorldX();
+
+        for (const chunk of chunks) {
+            if (!chunk || !chunk.isValid) continue;
+
+            if (this.getWorldRightEdge(chunk, false) < despawnWorldX) {
+                chunk.destroy();
+            }
+        }
+
+        this.activeFeatureChunks = this.activeFeatureChunks.filter((chunk) => chunk && chunk.isValid);
+    }
+
+    private initializeFeatureLaneCursor() {
+        // From the visible right edge + delay — independent of already-filled gameplay horizon.
+        const delay = Math.max(0, this.featureFirstSpawnDelay);
+        this.nextFeatureSpawnX = this.getCameraWorldX() + this.getCameraHalfWidth() + delay;
+        this.featureLaneInitialized = true;
+        console.log(
+            `[LevelGenerator] Feature lane ready: ${this.getValidWeightedChunks(this.featureChunks).length} chunk(s), `
+            + `first at x≈${this.nextFeatureSpawnX.toFixed(0)}`,
+        );
+    }
+
+    private getFeatureLaneCandidates() {
+        let entries = this.getValidWeightedChunks(this.featureChunks);
+        if (
+            this.featureAvoidSameInARow
+            && this.lastFeaturePrefab
+            && entries.length > 1
+        ) {
+            const filtered = entries.filter((entry) => entry.prefab !== this.lastFeaturePrefab);
+            if (filtered.length > 0) {
+                entries = filtered;
+            }
+        }
+
+        return entries;
+    }
+
+    private rollFeatureGap() {
+        const minGap = Math.max(0, this.featureMinGap);
+        const maxGap = Math.max(minGap, this.featureMaxGap);
+        if (maxGap <= minGap) {
+            return minGap;
+        }
+
+        return minGap + Math.random() * (maxGap - minGap);
+    }
+
+    private spawnFeatureChunk(prefab: Prefab, leftEdgeWorldX: number) {
+        const chunk = instantiate(prefab);
+        chunk.name = `Feature_${chunk.name}_${this.nextFeatureCloneIndex++}`;
+
+        const referenceChunk = this.getChunksSorted()[0] ?? this.initialChunk ?? this.templateChunk;
+        const parent = this.resolveFeatureContainer(referenceChunk);
+        if (!parent) {
+            chunk.destroy();
+            return null;
+        }
+
+        parent.addChild(chunk);
+        // Draw above overlapping gameplay chunks so pit visuals aren't buried under ground sprites.
+        chunk.setSiblingIndex(parent.children.length - 1);
+
+        const width = Math.max(1, this.getChunkWidth(chunk, false));
+        const worldPosition = referenceChunk?.getWorldPosition(new Vec3()) ?? new Vec3();
+        worldPosition.x = leftEdgeWorldX + width * 0.5;
+        chunk.setWorldPosition(worldPosition);
+
+        this.registerFeatureChunk(chunk);
+        if (this.nextFeatureCloneIndex <= 2) {
+            console.log(`[LevelGenerator] Spawned feature "${chunk.name}" at x=${worldPosition.x.toFixed(0)}`);
+        }
+        return chunk;
     }
 
     private spawnNextChunk(previousChunk: Node) {
@@ -624,8 +837,6 @@ export class LevelGenerator extends Component {
                 return this.itemCategory;
             case 'money':
                 return this.moneyCategory;
-            case 'obstacle':
-                return this.obstacleCategory;
             case 'huckster':
                 return this.hucksterCategory;
             case 'seller':
@@ -778,10 +989,25 @@ export class LevelGenerator extends Component {
         }
     }
 
+    private registerFeatureChunk(chunk: Node) {
+        if (!this.activeFeatureChunks.includes(chunk)) {
+            this.activeFeatureChunks.push(chunk);
+        }
+    }
+
+    private getFeatureChunksSorted() {
+        return this.getActiveChunksSorted(this.activeFeatureChunks);
+    }
+
     private resolveGameplayContainer(referenceChunk: Node | null) {
         return this.gameplayContainer
             ?? referenceChunk?.parent
             ?? find('Canvas');
+    }
+
+    private resolveFeatureContainer(referenceChunk: Node | null) {
+        return this.featureContainer
+            ?? this.resolveGameplayContainer(referenceChunk);
     }
 
     private resolveBackgroundContainer(referenceChunk: Node | null) {
@@ -832,7 +1058,7 @@ export class LevelGenerator extends Component {
         return bestChunk;
     }
 
-    private getChunkWidth(chunk: Node) {
+    private getChunkWidth(chunk: Node, enforceMinWidth = true) {
         const uiTransform = chunk.getComponent(UITransform);
         let measured = uiTransform?.contentSize.width ?? 0;
 
@@ -843,10 +1069,10 @@ export class LevelGenerator extends Component {
         }
 
         if (measured <= 0) {
-            measured = this.minChunkWidth;
+            measured = enforceMinWidth ? this.minChunkWidth : 1;
         }
 
-        return Math.max(this.minChunkWidth, measured);
+        return enforceMinWidth ? Math.max(this.minChunkWidth, measured) : Math.max(1, measured);
     }
 
     private warnIfChunkLooksUnscrollable(chunk: Node) {
@@ -873,8 +1099,8 @@ export class LevelGenerator extends Component {
         return this.getCameraWorldX() - this.getCameraHalfWidth() - this.despawnBehindDistance;
     }
 
-    private getWorldRightEdge(chunk: Node) {
-        return chunk.worldPosition.x + this.getChunkWidth(chunk) * 0.5;
+    private getWorldRightEdge(chunk: Node, enforceMinWidth = true) {
+        return chunk.worldPosition.x + this.getChunkWidth(chunk, enforceMinWidth) * 0.5;
     }
 
     private getCameraNode() {

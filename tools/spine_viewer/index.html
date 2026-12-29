@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spine 3.8 Viewer — Все анимации зацикленно</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #121318;
+      --panel: #1b1d25;
+      --card: #181a22;
+      --border: #2c303d;
+      --text: #eef1f7;
+      --muted: #9aa3b5;
+      --accent: #4f8cff;
+      --accent-hover: #6aa0ff;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .title { font-weight: 700; font-size: 15px; margin-right: 8px; white-space: nowrap; }
+    select, button {
+      background: #252834;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    select:hover, button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.edit-active {
+      background: #e05a2b;
+      border-color: #ff7a4d;
+      color: #fff;
+      font-weight: 600;
+    }
+    button.edit-active:hover { background: #f06a3b; }
+    button.copy-ok {
+      background: #238636 !important;
+      border-color: #2ea043 !important;
+      color: #fff !important;
+    }
+    button.danger {
+      color: #ff8e8e;
+      border-color: #5a2d32;
+    }
+    button.danger:hover { border-color: #ff6b6b; background: #331d22; }
+    .edit-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #221d1a;
+      border: 1px solid #59392a;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .edit-bar.show { display: flex; }
+    .edit-info {
+      color: #ffd3b6;
+      font-variant-numeric: tabular-nums;
+      min-width: 220px;
+    }
+    .edit-hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    .seg {
+      display: inline-flex;
+      background: #14161d;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    label.chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .spacer { flex: 1; }
+    .status { font-size: 12px; color: var(--muted); }
+    main {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .empty {
+      margin: auto;
+      text-align: center;
+      max-width: 520px;
+      padding: 36px 28px;
+      background: var(--panel);
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .empty strong { color: var(--text); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color .15s, transform .15s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .card-canvas-wrap {
+      position: relative;
+      height: 260px;
+      background: radial-gradient(circle at 50% 60%, #262a36 0%, #15171e 75%);
+    }
+    .card-hover-hint {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(18, 19, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      pointer-events: none;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .card.is-hovered .card-hover-hint {
+      background: rgba(79, 140, 255, 0.25);
+      border-color: var(--accent);
+      color: #dbe8ff;
+    }
+    .card canvas { width: 100%; height: 100%; display: block; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      background: var(--panel);
+    }
+    .card-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-meta { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; margin-left: 8px; }
+
+    .single-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .single-stage {
+      position: relative;
+      height: calc(100vh - 170px);
+      min-height: 420px;
+      background: radial-gradient(circle at 50% 60%, #262a36 0%, #15171e 75%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .single-wrap.editing .single-stage {
+      height: calc(100vh - 226px);
+    }
+    .single-stage canvas { width: 100%; height: 100%; display: block; }
+    .single-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .single-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(79, 140, 255, 0.18);
+      border: 3px dashed var(--accent);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .drop-overlay.show { display: flex; }
+    .validator-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #1f2430;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .validator-btn.ok { border-color: rgba(46, 204, 113, 0.55); color: #7ef0aa; background: rgba(46, 204, 113, 0.12); }
+    .validator-btn.warn { border-color: rgba(255, 190, 60, 0.65); color: #ffd477; background: rgba(255, 190, 60, 0.12); }
+    .validator-btn.err { border-color: rgba(255, 85, 85, 0.75); color: #ff9494; background: rgba(255, 85, 85, 0.16); }
+    .validator-panel {
+      position: fixed;
+      top: 56px;
+      right: 16px;
+      width: min(440px, calc(100vw - 32px));
+      max-height: calc(100vh - 80px);
+      overflow: auto;
+      background: rgba(22, 25, 34, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      padding: 12px 14px;
+      z-index: 60;
+      display: none;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .validator-panel.show { display: block; }
+    .validator-panel h3 { margin: 0 0 8px; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; }
+    .v-item { padding: 6px 8px; border-radius: 8px; margin-bottom: 6px; border-left: 3px solid var(--border); background: rgba(255,255,255,0.03); }
+    .v-item.err { border-left-color: #ff5a5a; background: rgba(255, 85, 85, 0.09); }
+    .v-item.warn { border-left-color: #ffbe3c; background: rgba(255, 190, 60, 0.08); }
+    .v-item.info { border-left-color: #5ea8ff; background: rgba(94, 168, 255, 0.08); }
+    .v-empty { color: #7ef0aa; padding: 6px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="title">Spine 3.8 Viewer</span>
+    <select id="assetSelect" title="Выберите JSON скелета"></select>
+    <button id="refreshBtn" title="Пересканировать папку Кеп и assets">Обновить список</button>
+    <div class="seg" id="catSeg" style="display:none" title="Переключение между анимациями и ключевыми позами">
+      <button id="catAnimsBtn" class="active">Анимации</button>
+      <button id="catPosesBtn">Ключевые позы</button>
+    </div>
+    <button id="modeBtn" class="primary">Режим: Сетка (все)</button>
+    <button id="playBtn">Пауза</button>
+    <select id="speedSelect" title="Скорость воспроизведения">
+      <option value="0.25">0.25×</option>
+      <option value="0.5">0.5×</option>
+      <option value="1" selected>1×</option>
+      <option value="1.5">1.5×</option>
+      <option value="2">2×</option>
+    </select>
+    <select id="skinSelect" title="Скин" style="display:none"></select>
+    <label class="chk"><input type="checkbox" id="bonesChk"> Кости</label>
+    <label class="chk" title="Показывать цели IK и замки стоп (foot_lock)"><input type="checkbox" id="ikChk" checked> IK</label>
+    <button id="editBonesBtn" title="Режим перетаскивания точек костей поверх персонажа">Правка костей</button>
+    <button id="copyConfigBtn" class="primary" title="Скопировать JSON-конфиг исправленных точек костей в буфер обмена">Копировать конфиг</button>
+    <button id="validatorBtn" class="validator-btn" title="Живая проверка рига: разрывы костей, IK на щиколотке, роли foot/hand">Риг: —</button>
+    <label class="chk"><input type="checkbox" id="pmaChk"> PMA</label>
+    <span class="spacer"></span>
+    <span class="status" id="status">Загрузка списка…</span>
+  </header>
+
+  <main id="main">
+    <div class="empty" id="emptyBox" style="display:none">
+      <p><strong>Spine JSON-файлы пока не найдены</strong></p>
+      <p>Как только появятся экспортированные пары <code>.json</code> + <code>.atlas</code> + <code>.png</code> в папке <code>Кеп/</code> или <code>assets/</code>, нажмите <strong>Обновить список</strong>.</p>
+      <p>Или перетащите (Drag &amp; Drop) файлы <code>.json</code>, <code>.atlas</code> и <code>.png</code> прямо в это окно.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="single-wrap" id="singleWrap" style="display:none">
+      <div class="edit-bar" id="editBar">
+        <span class="edit-info" id="editInfo">Наведите на точку кости и перетащите</span>
+        <button id="undoBoneBtn" title="Отменить последнее перемещение (Ctrl+Z)">↶ Отменить</button>
+        <button id="resetRigBtn" class="danger" title="Сбросить правки текущей позы">Сбросить позу</button>
+        <button id="resetAllBtn" class="danger" title="Сбросить правки всех поз">Сбросить всё</button>
+        <span class="spacer"></span>
+        <span class="edit-hint">ЛКМ по точке — двигать · «+» или двойной клик — разделить · «×» / ПКМ / Del по добавленной — удалить · Пустое место — панорама</span>
+      </div>
+      <div class="single-stage">
+        <canvas id="singleCanvas"></canvas>
+      </div>
+      <div class="single-bar">
+        <button id="backGridBtn">← К сетке</button>
+        <select id="singleAnimSelect"></select>
+        <input type="range" id="timelineRange" min="0" max="1" step="0.001" value="0">
+        <span id="timeLabel" class="card-meta">0.00 / 0.00 s</span>
+      </div>
+    </div>
+  </main>
+
+  <div class="drop-overlay" id="dropOverlay">Отпустите .json, .atlas и .png для просмотра</div>
+  <div class="validator-panel" id="validatorPanel">
+    <h3><span>Проверка рига</span><button id="validatorCloseBtn" style="padding:2px 8px;font-size:12px;">×</button></h3>
+    <div id="validatorBody"></div>
+  </div>
+
+  <script src="./spine-core.js"></script>
+  <script>
+    const statusEl = document.getElementById('status');
+    const assetSelect = document.getElementById('assetSelect');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const catSeg = document.getElementById('catSeg');
+    const catAnimsBtn = document.getElementById('catAnimsBtn');
+    const catPosesBtn = document.getElementById('catPosesBtn');
+    const modeBtn = document.getElementById('modeBtn');
+    const playBtn = document.getElementById('playBtn');
+    const speedSelect = document.getElementById('speedSelect');
+    const skinSelect = document.getElementById('skinSelect');
+    const bonesChk = document.getElementById('bonesChk');
+    const ikChk = document.getElementById('ikChk');
+    const editBonesBtn = document.getElementById('editBonesBtn');
+    const copyConfigBtn = document.getElementById('copyConfigBtn');
+    const validatorBtn = document.getElementById('validatorBtn');
+    const validatorPanel = document.getElementById('validatorPanel');
+    const validatorCloseBtn = document.getElementById('validatorCloseBtn');
+    const validatorBody = document.getElementById('validatorBody');
+    const pmaChk = document.getElementById('pmaChk');
+    const emptyBox = document.getElementById('emptyBox');
+    const gridEl = document.getElementById('grid');
+    const singleWrap = document.getElementById('singleWrap');
+    const editBar = document.getElementById('editBar');
+    const editInfo = document.getElementById('editInfo');
+    const undoBoneBtn = document.getElementById('undoBoneBtn');
+    const resetRigBtn = document.getElementById('resetRigBtn');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+    const singleCanvas = document.getElementById('singleCanvas');
+    const singleAnimSelect = document.getElementById('singleAnimSelect');
+    const timelineRange = document.getElementById('timelineRange');
+    const timeLabel = document.getElementById('timeLabel');
+    const backGridBtn = document.getElementById('backGridBtn');
+    const dropOverlay = document.getElementById('dropOverlay');
+
+    let state = {
+      assets: [],
+      assetLabel: '',
+      skeletonData: null,
+      atlas: null,
+      images: {},
+      mode: 'grid', // 'grid' | 'single'
+      category: 'anims', // 'anims' | 'poses'
+      playing: true,
+      speed: 1,
+      showBones: false,
+      showIk: true,
+      editBones: false,
+      lastValidatorSig: '',
+      pma: false,
+      selectedAnim: null,
+      cards: [],
+      singleRunner: null,
+      camZoom: 1,
+      camPanX: 0,
+      camPanY: 0,
+      bounds: { x: -200, y: 0, w: 400, h: 500 },
+      // Правки точек костей: { [rigName]: { [boneName]: { start: [x, y], end?: [x, y], origStart: [x, y], origEnd?: [x, y] } } }
+      boneEdits: {},
+      editHistory: [],
+      hoveredHandle: null,
+      hoveredSegment: null,
+      dragHandle: null,
+      lastMouseScreen: null,
+      isScrubbing: false,
+    };
+
+    // Простой 2D-рендерер на Canvas2D с аффинной текстурной отрисовкой треугольников.
+    // Для десятка карточек одновременно Canvas2D не упирается в лимит WebGL-контекстов браузера (обычно 8-16).
+    function drawTexturedTriangle(ctx, img, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2) {
+      const iw = img.width, ih = img.height;
+      const sx0 = u0 * iw, sy0 = v0 * ih;
+      const sx1 = u1 * iw, sy1 = v1 * ih;
+      const sx2 = u2 * iw, sy2 = v2 * ih;
+
+      const denom = (sx0 - sx2) * (sy1 - sy2) - (sx1 - sx2) * (sy0 - sy2);
+      if (Math.abs(denom) < 1e-6) return;
+
+      const m11 = ((x0 - x2) * (sy1 - sy2) - (x1 - x2) * (sy0 - sy2)) / denom;
+      const m12 = ((y0 - y2) * (sy1 - sy2) - (y1 - y2) * (sy0 - sy2)) / denom;
+      const m21 = ((sx0 - sx2) * (x1 - x2) - (sx1 - sx2) * (x0 - x2)) / denom;
+      const m22 = ((sx0 - sx2) * (y1 - y2) - (sx1 - sx2) * (y0 - y2)) / denom;
+      const dx  = x2 - m11 * sx2 - m21 * sy2;
+      const dy  = y2 - m12 * sx2 - m22 * sy2;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.transform(m11, m12, m21, m22, dx, dy);
+      ctx.drawImage(img, 0, 0);
+      ctx.restore();
+    }
+
+    let tempVerts = new Float32Array(4096);
+    function ensureTempVerts(len) {
+      if (tempVerts.length < len) tempVerts = new Float32Array(Math.max(len, tempVerts.length * 2));
+    }
+
+    function round1(v) {
+      return Math.round(v * 10) / 10;
+    }
+
+    function getCameraTransform(canvas, bounds, camZoom = 1, panX = 0, panY = 0) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const pad = 0.84;
+      const bw = Math.max(50, bounds.w);
+      const bh = Math.max(50, bounds.h);
+      const scale = Math.min((w * pad) / bw, (h * pad) / bh) * camZoom;
+      const cx = bounds.x + bw * 0.5;
+      const cy = bounds.y + bh * 0.5;
+      return { w, h, bw, bh, scale, cx, cy, panX, panY };
+    }
+
+    function worldToScreen(wx, wy, cam) {
+      return {
+        x: (wx - cam.cx) * cam.scale + cam.w * 0.5 + cam.panX,
+        y: -(wy - cam.cy) * cam.scale + cam.h * 0.5 + cam.panY,
+      };
+    }
+
+    function screenToWorld(sx, sy, cam) {
+      return {
+        x: (sx - cam.w * 0.5 - cam.panX) / cam.scale + cam.cx,
+        y: -(sy - cam.h * 0.5 - cam.panY) / cam.scale + cam.cy,
+      };
+    }
+
+    function getStorageKey() {
+      return 'spine_viewer_bone_edits_v1::' + (state.assetLabel || 'default');
+    }
+
+    function saveEditsToStorage() {
+      try {
+        localStorage.setItem(getStorageKey(), JSON.stringify(state.boneEdits));
+      } catch (e) {}
+      updateEditUiBadges();
+    }
+
+    function loadEditsFromStorage() {
+      state.boneEdits = {};
+      state.editHistory = [];
+      try {
+        const raw = localStorage.getItem(getStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') state.boneEdits = parsed;
+        }
+      } catch (e) {}
+      updateEditUiBadges();
+    }
+
+    function isBoneChanged(entry) {
+      if (!entry) return false;
+      if (entry.deleted) return true;
+      if (entry.isSplit) return true;
+      const dStart = Math.hypot(entry.start[0] - entry.origStart[0], entry.start[1] - entry.origStart[1]);
+      if (dStart > 0.15) return true;
+      if (entry.end && entry.origEnd) {
+        const dEnd = Math.hypot(entry.end[0] - entry.origEnd[0], entry.end[1] - entry.origEnd[1]);
+        if (dEnd > 0.15) return true;
+      }
+      return false;
+    }
+
+    function isPartBoneName(name) {
+      return /_part\d+$/.test(name || '');
+    }
+
+    function getEditedRigNames() {
+      const names = [];
+      for (const rigName of Object.keys(state.boneEdits)) {
+        const map = state.boneEdits[rigName];
+        if (map && Object.values(map).some(isBoneChanged)) {
+          names.push(rigName);
+        }
+      }
+      return names;
+    }
+
+    function updateEditUiBadges() {
+      const editedRigs = getEditedRigNames();
+      const cnt = editedRigs.length;
+      copyConfigBtn.innerHTML = cnt > 0
+        ? `Копировать конфиг <span class="badge">${cnt}</span>`
+        : 'Копировать конфиг';
+      undoBoneBtn.disabled = state.editHistory.length === 0;
+    }
+
+    function collectActiveRigAndBones(skeleton) {
+      const drawOrder = skeleton.drawOrder;
+      const activeBones = new Set();
+      const activeRigs = new Set();
+      let rigBone = null;
+
+      for (let i = 0; i < drawOrder.length; i++) {
+        const slot = drawOrder[i];
+        const att = slot.getAttachment();
+        if (!att) continue;
+        let cur = slot.bone;
+        while (cur) {
+          activeBones.add(cur);
+          if (cur.parent && cur.parent.data.name === 'root') {
+            activeRigs.add(cur.data.name);
+            if (!rigBone) rigBone = cur;
+          }
+          cur = cur.parent;
+        }
+        if (att instanceof spine.MeshAttachment && att.bones) {
+          const bm = att.bones;
+          for (let k = 0; k < bm.length; ) {
+            const cnt = bm[k++];
+            for (let j = 0; j < cnt; j++) {
+              const wb = skeleton.bones[bm[k++]];
+              if (wb) activeBones.add(wb);
+            }
+          }
+        }
+      }
+
+      const rigName = rigBone ? rigBone.data.name : 'root';
+      const rigX = rigBone ? rigBone.worldX : 0;
+      const rigY = rigBone ? rigBone.worldY : 0;
+      const visibleBones = [];
+      for (let i = 0; i < skeleton.bones.length; i++) {
+        const b = skeleton.bones[i];
+        const bname = b.data.name;
+        if (bname === 'root' || activeRigs.has(bname)) continue;
+        if (activeBones.size > 0 && !activeBones.has(b)) continue;
+        visibleBones.push(b);
+      }
+      return { rigName, rigBone, rigX, rigY, activeRigs, visibleBones };
+    }
+
+    function getBoneCoordsRigLocal(rigName, b, rigX, rigY, useSavedEdits = true) {
+      const origStart = [b.worldX - rigX, b.worldY - rigY];
+      const len = b.data.length || 0;
+      const origEnd = len > 1 ? [b.worldX + len * b.a - rigX, b.worldY + len * b.c - rigY] : null;
+      if (useSavedEdits) {
+        const rigMap = state.boneEdits[rigName];
+        const saved = rigMap && rigMap[b.data.name];
+        if (saved) {
+          return {
+            start: saved.start,
+            end: origEnd ? (saved.end || origEnd) : null,
+            origStart,
+            origEnd,
+            edited: isBoneChanged(saved),
+          };
+        }
+      }
+      return { start: origStart, end: origEnd, origStart, origEnd, edited: false };
+    }
+
+    function ensureRigSnapshot(skeleton) {
+      const info = collectActiveRigAndBones(skeleton);
+      if (!state.boneEdits[info.rigName]) {
+        state.boneEdits[info.rigName] = {};
+      }
+      const rigMap = state.boneEdits[info.rigName];
+      for (const b of info.visibleBones) {
+        const bname = b.data.name;
+        if (!rigMap[bname]) {
+          const origStart = [round1(b.worldX - info.rigX), round1(b.worldY - info.rigY)];
+          const len = b.data.length || 0;
+          const origEnd = len > 1
+            ? [round1(b.worldX + len * b.a - info.rigX), round1(b.worldY + len * b.c - info.rigY)]
+            : null;
+          rigMap[bname] = {
+            start: [origStart[0], origStart[1]],
+            origStart: [origStart[0], origStart[1]],
+            ...(origEnd ? { end: [origEnd[0], origEnd[1]], origEnd: [origEnd[0], origEnd[1]] } : {}),
+          };
+        }
+      }
+      return info;
+    }
+
+    function shouldUseSavedBoneEdits(isSingle = true) {
+      if (!isSingle || !state.editBones || state.playing || state.isScrubbing) return false;
+      if (!state.singleRunner) return true;
+      const entry = state.singleRunner.animState.getCurrent(0);
+      if (!entry || !entry.animation) return true;
+      const dur = entry.animation.duration || 0;
+      return dur === 0 || (entry.trackTime % dur) < 0.001;
+    }
+
+    function getRigBoneItems(skeleton, useSavedEdits = true) {
+      const info = collectActiveRigAndBones(skeleton);
+      const items = [];
+      const seen = new Set();
+      const rigMap = useSavedEdits ? state.boneEdits[info.rigName] : null;
+
+      function resolveLiveParent(b) {
+        let p = b && b.parent;
+        while (p && p.data.name !== 'root' && !info.activeRigs.has(p.data.name)) {
+          const pname = p.data.name;
+          if (!rigMap || !rigMap[pname] || !rigMap[pname].deleted) {
+            return pname;
+          }
+          p = p.parent;
+        }
+        return null;
+      }
+
+      for (const b of info.visibleBones) {
+        const name = b.data.name;
+        seen.add(name);
+        if (rigMap && rigMap[name] && rigMap[name].deleted) continue;
+        const parentName = resolveLiveParent(b);
+        items.push({
+          name,
+          parentName,
+          bone: b,
+          coords: getBoneCoordsRigLocal(info.rigName, b, info.rigX, info.rigY, useSavedEdits),
+          isSplit: false,
+          isDeletable: isPartBoneName(name),
+        });
+      }
+
+      if (rigMap) {
+        for (const name of Object.keys(rigMap)) {
+          if (seen.has(name)) continue;
+          const entry = rigMap[name];
+          if (!entry || entry.deleted || !entry.start) continue;
+          items.push({
+            name,
+            parentName: entry.splitFrom || null,
+            bone: null,
+            coords: {
+              start: entry.start,
+              end: entry.end || null,
+              origStart: entry.origStart || entry.start,
+              origEnd: entry.origEnd || entry.end || null,
+              edited: true,
+            },
+            isSplit: true,
+            isDeletable: true,
+          });
+        }
+      }
+      return { info, items };
+    }
+
+    function buildEditHandles(skeleton) {
+      const { info, items } = getRigBoneItems(skeleton);
+      const handles = [];
+      const mergeTol = 3.0;
+
+      function addBinding(boneName, kind, lx, ly) {
+        const wx = lx + info.rigX;
+        const wy = ly + info.rigY;
+        for (const h of handles) {
+          if (Math.hypot(h.wx - wx, h.wy - wy) <= mergeTol) {
+            h.bindings.push({ boneName, kind });
+            if (kind === 'start') {
+              h.type = 'joint';
+              if (!h.primaryBone || h.primaryKind !== 'start') {
+                h.primaryBone = boneName;
+                h.primaryKind = 'start';
+              }
+            }
+            return;
+          }
+        }
+        handles.push({
+          rigName: info.rigName,
+          rigX: info.rigX,
+          rigY: info.rigY,
+          wx,
+          wy,
+          lx,
+          ly,
+          type: kind === 'start' ? 'joint' : 'tip',
+          primaryBone: boneName,
+          primaryKind: kind,
+          bindings: [{ boneName, kind }],
+        });
+      }
+
+      for (const item of items) {
+        const c = item.coords;
+        addBinding(item.name, 'start', c.start[0], c.start[1]);
+        if (c.end) {
+          addBinding(item.name, 'end', c.end[0], c.end[1]);
+        }
+      }
+      return { info, handles };
+    }
+
+    function distPointToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      if (len2 < 1e-6) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function hitTestSegment(skeleton, canvas, screenX, screenY) {
+      const cam = getCameraTransform(canvas, state.bounds, state.camZoom, state.camPanX, state.camPanY);
+      const { info, items } = getRigBoneItems(skeleton);
+      let best = null;
+      let bestDist = 11; // px от отрезка
+
+      for (const item of items) {
+        const c = item.coords;
+        if (!c.end) continue;
+        const p1 = worldToScreen(c.start[0] + info.rigX, c.start[1] + info.rigY, cam);
+        const p2 = worldToScreen(c.end[0] + info.rigX, c.end[1] + info.rigY, cam);
+        const minLen = item.isDeletable ? 8 : 18;
+        if (Math.hypot(p2.x - p1.x, p2.y - p1.y) < minLen) continue;
+        const d = distPointToSegment(screenX, screenY, p1.x, p1.y, p2.x, p2.y);
+        const midSx = (p1.x + p2.x) * 0.5;
+        const midSy = (p1.y + p2.y) * 0.5;
+        const plusSx = item.isDeletable ? midSx - 13 : midSx;
+        const plusSy = midSy;
+        const delSx = midSx + 13;
+        const delSy = midSy;
+        const dPlus = Math.hypot(screenX - plusSx, screenY - plusSy);
+        const dDel = item.isDeletable ? Math.hypot(screenX - delSx, screenY - delSy) : Infinity;
+        const onPlus = dPlus <= (item.isDeletable ? 11 : 12);
+        const onDelete = item.isDeletable && dDel <= 11;
+        if (d < bestDist || onPlus || onDelete) {
+          const effDist = (onPlus || onDelete) ? -1 : d;
+          if (effDist < bestDist || !best) {
+            bestDist = Math.min(effDist, bestDist);
+            best = {
+              rigName: info.rigName,
+              rigX: info.rigX,
+              rigY: info.rigY,
+              boneName: item.name,
+              parentName: item.parentName,
+              isDeletable: item.isDeletable,
+              midLx: round1((c.start[0] + c.end[0]) * 0.5),
+              midLy: round1((c.start[1] + c.end[1]) * 0.5),
+              midWx: (c.start[0] + c.end[0]) * 0.5 + info.rigX,
+              midWy: (c.start[1] + c.end[1]) * 0.5 + info.rigY,
+              midSx,
+              midSy,
+              plusSx,
+              plusSy,
+              delSx,
+              delSy,
+              onPlus,
+              onDelete,
+            };
+          }
+        }
+      }
+      return best;
+    }
+
+    function splitBoneAtMidpoint(skeleton, boneName) {
+      const info = ensureRigSnapshot(skeleton);
+      const rigMap = state.boneEdits[info.rigName];
+      const entry = rigMap && rigMap[boneName];
+      if (!entry || entry.deleted || !entry.end) return null;
+
+      pushUndoSnapshot(info.rigName);
+
+      const p0 = [entry.start[0], entry.start[1]];
+      const p2 = [entry.end[0], entry.end[1]];
+      const mid = [round1((p0[0] + p2[0]) * 0.5), round1((p0[1] + p2[1]) * 0.5)];
+
+      // Уникальное имя для второй половинки (сохраняем базовый префикс, чтобы остался цвет и принадлежность)
+      const base = boneName.replace(/_part\d+$/, '');
+      let partIdx = 2;
+      let newName = `${base}_part${partIdx}`;
+      while (rigMap[newName] && !rigMap[newName].deleted) {
+        partIdx++;
+        newName = `${base}_part${partIdx}`;
+      }
+
+      // Первая половинка: start -> mid
+      entry.end = [mid[0], mid[1]];
+
+      // Вторая половинка: mid -> end
+      rigMap[newName] = {
+        start: [mid[0], mid[1]],
+        end: [p2[0], p2[1]],
+        origStart: [mid[0], mid[1]],
+        origEnd: [p2[0], p2[1]],
+        isSplit: true,
+        splitFrom: boneName,
+      };
+
+      state.hoveredSegment = null;
+      saveEditsToStorage();
+      editInfo.textContent = `Кость ${boneName} разделена → добавлена ${newName} [${mid[0]}, ${mid[1]}]`;
+      return newName;
+    }
+
+    function deleteAddedBone(skeleton, boneName) {
+      const info = ensureRigSnapshot(skeleton);
+      const rigMap = state.boneEdits[info.rigName];
+      const entry = rigMap && rigMap[boneName];
+      if (!entry || entry.deleted) return false;
+      if (!entry.isSplit && !isPartBoneName(boneName)) return false;
+
+      pushUndoSnapshot(info.rigName);
+
+      // Находим ближайшего живого родителя, чтобы склеить цепочку обратно без разрыва
+      let parentName = entry.splitFrom || null;
+      if (!parentName) {
+        const skBone = skeleton.bones.find((b) => b.data.name === boneName);
+        let p = skBone && skBone.parent;
+        while (p && p.data.name !== 'root' && !info.activeRigs.has(p.data.name)) {
+          const pname = p.data.name;
+          if (!rigMap[pname] || !rigMap[pname].deleted) {
+            parentName = pname;
+            break;
+          }
+          p = p.parent;
+        }
+      } else {
+        while (parentName && rigMap[parentName] && rigMap[parentName].deleted) {
+          parentName = rigMap[parentName].splitFrom || null;
+        }
+      }
+
+      if (parentName && rigMap[parentName] && !rigMap[parentName].deleted && entry.end) {
+        rigMap[parentName].end = [entry.end[0], entry.end[1]];
+      }
+
+      // Перепривязываем дочерние split-кости (если удаляется промежуточный сегмент)
+      for (const otherName of Object.keys(rigMap)) {
+        const other = rigMap[otherName];
+        if (other && other.splitFrom === boneName) {
+          other.splitFrom = parentName || null;
+        }
+      }
+
+      if (entry.isSplit) {
+        delete rigMap[boneName];
+      } else {
+        entry.deleted = true;
+      }
+
+      state.hoveredSegment = null;
+      state.hoveredHandle = null;
+      saveEditsToStorage();
+      editInfo.textContent = parentName
+        ? `Удалена кость ${boneName} (склеена с ${parentName})`
+        : `Удалена добавленная кость ${boneName}`;
+      return true;
+    }
+
+    function hitTestHandle(skeleton, canvas, screenX, screenY) {
+      const cam = getCameraTransform(canvas, state.bounds, state.camZoom, state.camPanX, state.camPanY);
+      const { handles } = buildEditHandles(skeleton);
+      let best = null;
+      let bestDist = 14; // px на экране
+      for (const h of handles) {
+        const sp = worldToScreen(h.wx, h.wy, cam);
+        const d = Math.hypot(sp.x - screenX, sp.y - screenY);
+        if (d < bestDist) {
+          bestDist = d;
+          best = h;
+        }
+      }
+      return best;
+    }
+
+    function renderSkeleton(ctx, canvas, skeleton, bounds, camZoom = 1, panX = 0, panY = 0, isSingle = false) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const cam = getCameraTransform(canvas, bounds, camZoom, panX, panY);
+      const { bw, scale, cx, cy } = cam;
+
+      ctx.save();
+      ctx.translate(w * 0.5 + panX, h * 0.5 + panY);
+      ctx.scale(scale, -scale); // Spine Y вверх
+      ctx.translate(-cx, -cy);
+
+      // Линия земли y = 0
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1.5 / scale;
+      ctx.beginPath();
+      ctx.moveTo(cx - bw, 0);
+      ctx.lineTo(cx + bw, 0);
+      ctx.stroke();
+
+      const drawOrder = skeleton.drawOrder;
+      for (let i = 0; i < drawOrder.length; i++) {
+        const slot = drawOrder[i];
+        const att = slot.getAttachment();
+        if (!att) continue;
+        const alpha = skeleton.color.a * slot.color.a * (att.color ? att.color.a : 1);
+        if (alpha <= 0.001) continue;
+
+        if (att instanceof spine.RegionAttachment) {
+          const region = att.region;
+          const img = region && region.page && region.page.texture && region.page.texture.getImage();
+          if (!img || !img.complete) continue;
+          const b = slot.bone;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.transform(b.a, b.c, b.b, b.d, b.worldX, b.worldY);
+          ctx.translate(att.x, att.y);
+          if (att.rotation) ctx.rotate((att.rotation * Math.PI) / 180);
+          ctx.scale(att.scaleX, -att.scaleY);
+          ctx.drawImage(
+            img,
+            region.x, region.y, region.width, region.height,
+            -att.width * 0.5, -att.height * 0.5, att.width, att.height
+          );
+          ctx.restore();
+        } else if (att instanceof spine.MeshAttachment) {
+          const region = att.region;
+          const img = region && region.page && region.page.texture && region.page.texture.getImage();
+          if (!img || !img.complete) continue;
+          const len = att.worldVerticesLength;
+          ensureTempVerts(len);
+          att.computeWorldVertices(slot, 0, len, tempVerts, 0, 2);
+          const uvs = att.uvs;
+          const tris = att.triangles;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          for (let t = 0; t < tris.length; t += 3) {
+            const i0 = tris[t] * 2;
+            const i1 = tris[t + 1] * 2;
+            const i2 = tris[t + 2] * 2;
+            drawTexturedTriangle(
+              ctx, img,
+              tempVerts[i0], tempVerts[i0 + 1], tempVerts[i1], tempVerts[i1 + 1], tempVerts[i2], tempVerts[i2 + 1],
+              uvs[i0], uvs[i0 + 1], uvs[i1], uvs[i1 + 1], uvs[i2], uvs[i2 + 1]
+            );
+          }
+          ctx.restore();
+        }
+      }
+
+      let tooltipHandle = null;
+      let plusSegment = null;
+      const gapMarkers = [];
+      const ikMarkers = [];
+      if (state.showBones || (isSingle && state.editBones)) {
+        const useSavedEdits = shouldUseSavedBoneEdits(isSingle);
+        const { info, items } = getRigBoneItems(skeleton, useSavedEdits);
+        const { rigX, rigY, activeRigs } = info;
+        const editingNow = isSingle && state.editBones && useSavedEdits;
+        const coordByName = {};
+        for (const item of items) {
+          coordByName[item.name] = item.coords;
+        }
+
+        // Сначала пунктирный «призрак» исходных костей (только для изменённых)
+        if (editingNow) {
+          ctx.save();
+          ctx.setLineDash([4 / scale, 4 / scale]);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.lineWidth = 1.6 / scale;
+          for (const item of items) {
+            if (item.isSplit) continue;
+            const c = item.coords;
+            if (!c.edited || !c.origEnd) continue;
+            ctx.beginPath();
+            ctx.moveTo(c.origStart[0] + rigX, c.origStart[1] + rigY);
+            ctx.lineTo(c.origEnd[0] + rigX, c.origEnd[1] + rigY);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        const hoveredSeg = (editingNow && !state.dragHandle && !state.hoveredHandle) ? state.hoveredSegment : null;
+
+        for (const item of items) {
+          const bname = item.name;
+          const c = item.coords;
+          const x = c.start[0] + rigX;
+          const y = c.start[1] + rigY;
+          const isLeg = bname.includes('_leg_');
+          const isArm = bname.includes('_arm_');
+          const isProp = bname.includes('_dome') || bname.includes('_hood') || bname.includes('_prop_');
+          const col = isLeg ? 'rgba(80, 255, 160, 0.94)'
+                    : isArm ? 'rgba(255, 200, 70, 0.96)'
+                    : isProp ? 'rgba(220, 120, 255, 0.94)'
+                    : 'rgba(80, 225, 255, 0.96)';
+
+          // Тонкая связь с родителем + детектор разрывов внутри одной цепи конечностей
+          if (item.parentName && coordByName[item.parentName]) {
+            const pc = coordByName[item.parentName];
+            const px = pc.start[0] + rigX;
+            const py = pc.start[1] + rigY;
+            const sameLimbChain = (
+              (isLeg && item.parentName.includes('_leg_')) ||
+              (isArm && item.parentName.includes('_arm_'))
+            ) && !bname.endsWith('_ik');
+            if (sameLimbChain && pc.end) {
+              const pex = pc.end[0] + rigX;
+              const pey = pc.end[1] + rigY;
+              const gap = Math.hypot(x - pex, y - pey);
+              if (gap > 1.5) {
+                ctx.save();
+                ctx.setLineDash([5 / scale, 4 / scale]);
+                ctx.strokeStyle = 'rgba(255, 72, 72, 0.98)';
+                ctx.lineWidth = 3.2 / scale;
+                ctx.beginPath();
+                ctx.moveTo(pex, pey);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                ctx.restore();
+                gapMarkers.push({ wx: (pex + x) * 0.5, wy: (pey + y) * 0.5, gap });
+              }
+            }
+            ctx.strokeStyle = 'rgba(200, 210, 230, 0.35)';
+            ctx.lineWidth = 1.4 / scale;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+          }
+
+          // Отрисовка самой кости
+          if (c.end) {
+            const tx = c.end[0] + rigX;
+            const ty = c.end[1] + rigY;
+            const isSegHovered = hoveredSeg && hoveredSeg.boneName === bname;
+            if (isSegHovered) {
+              plusSegment = {
+                boneName: bname,
+                midWx: (x + tx) * 0.5,
+                midWy: (y + ty) * 0.5,
+                isDeletable: item.isDeletable,
+                onPlus: hoveredSeg.onPlus,
+                onDelete: hoveredSeg.onDelete,
+              };
+            }
+            ctx.strokeStyle = isSegHovered ? '#ffffff' : col;
+            ctx.lineWidth = (isSegHovered ? 4.2 : (c.edited ? 3.2 : 2.6)) / scale;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+            if (!editingNow) {
+              ctx.fillStyle = col;
+              ctx.beginPath();
+              ctx.arc(tx, ty, 2.5 / scale, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          if (!editingNow) {
+            // Сустав (красная точка)
+            ctx.fillStyle = 'rgba(255, 72, 72, 0.96)';
+            ctx.beginPath();
+            ctx.arc(x, y, 4 / scale, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Отображение IK-целей и замков стоп (foot_lock)
+        if (state.showIk && skeleton.ikConstraints && skeleton.ikConstraints.length) {
+          const lockedTargets = new Set();
+          if (skeleton.transformConstraints) {
+            for (const tc of skeleton.transformConstraints) {
+              if (tc.target && tc.rotateMix > 0.01) lockedTargets.add(tc.target.data.name);
+            }
+          }
+          for (const ik of skeleton.ikConstraints) {
+            const tgt = ik.target;
+            if (!tgt) continue;
+            const tname = tgt.data.name;
+            // Показываем IK только для активных ригов
+            let belongs = false;
+            for (const rn of activeRigs) {
+              if (tname.startsWith(rn + '_') || (ik.bones && ik.bones.some(b => b.data.name.startsWith(rn + '_')))) {
+                belongs = true; break;
+              }
+            }
+            if (!belongs) continue;
+            const ix = tgt.worldX;
+            const iy = tgt.worldY;
+            const isLocked = lockedTargets.has(tname);
+            // Проверяем, сидит ли IK ноги на щиколотке (*_foot.start)
+            let misplaced = false;
+            let footDist = 0;
+            if (ik.bones && ik.bones.length >= 2) {
+              const firstName = ik.bones[0].data.name;
+              const footBone = skeleton.findBone(firstName + '_foot');
+              if (footBone) {
+                footDist = Math.hypot(ix - footBone.worldX, iy - footBone.worldY);
+                if (footDist > 15) misplaced = true;
+              }
+            }
+            const r = 10 / scale;
+            ctx.save();
+            ctx.strokeStyle = misplaced ? '#ff8822' : '#ff44dd';
+            ctx.lineWidth = 2.6 / scale;
+            ctx.beginPath();
+            ctx.moveTo(ix - r, iy); ctx.lineTo(ix + r, iy);
+            ctx.moveTo(ix, iy - r); ctx.lineTo(ix, iy + r);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(ix, iy + r * 0.85);
+            ctx.lineTo(ix + r * 0.85, iy);
+            ctx.lineTo(ix, iy - r * 0.85);
+            ctx.lineTo(ix - r * 0.85, iy);
+            ctx.closePath();
+            ctx.stroke();
+            // Пунктир от конца 2-й кости IK к цели (если есть расхождение)
+            if (ik.bones && ik.bones.length >= 2) {
+              const b2 = ik.bones[1];
+              const b2x = b2.worldX + (b2.data.length || 0) * b2.a;
+              const b2y = b2.worldY + (b2.data.length || 0) * b2.c;
+              if (Math.hypot(ix - b2x, iy - b2y) > 4) {
+                ctx.setLineDash([4 / scale, 3 / scale]);
+                ctx.lineWidth = 1.6 / scale;
+                ctx.beginPath();
+                ctx.moveTo(b2x, b2y);
+                ctx.lineTo(ix, iy);
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+            ikMarkers.push({
+              wx: ix, wy: iy,
+              label: misplaced ? `⚠ IK ${Math.round(footDist)}px` : (isLocked ? 'IK+lock' : 'IK'),
+              misplaced,
+            });
+          }
+        }
+
+        // Обновляем живой валидатор в одиночном режиме
+        if (isSingle) {
+          updateValidatorFromSkeleton(skeleton, info, items, useSavedEdits);
+        }
+
+        // В режиме правки рисуем интерактивные ручки поверх всех костей
+        if (editingNow) {
+          const { handles } = buildEditHandles(skeleton);
+          const activeH = state.dragHandle || state.hoveredHandle;
+          for (const h of handles) {
+            const isSelected = activeH
+              && activeH.primaryBone === h.primaryBone
+              && activeH.primaryKind === h.primaryKind;
+            const r = (isSelected ? 7.5 : (h.type === 'joint' ? 6 : 5)) / scale;
+            if (isSelected) tooltipHandle = h;
+
+            ctx.beginPath();
+            if (h.type === 'joint') {
+              ctx.arc(h.wx, h.wy, r, 0, Math.PI * 2);
+              ctx.fillStyle = isSelected ? '#ffdd44' : 'rgba(255, 72, 72, 0.98)';
+            } else {
+              // Кончик (tip) — ромб, чтобы легко отличать от сустава
+              ctx.moveTo(h.wx, h.wy + r * 1.15);
+              ctx.lineTo(h.wx + r * 1.15, h.wy);
+              ctx.lineTo(h.wx, h.wy - r * 1.15);
+              ctx.lineTo(h.wx - r * 1.15, h.wy);
+              ctx.closePath();
+              ctx.fillStyle = isSelected ? '#ffdd44' : 'rgba(90, 225, 255, 0.98)';
+            }
+            ctx.fill();
+            ctx.lineWidth = (isSelected ? 2.4 : 1.6) / scale;
+            ctx.strokeStyle = isSelected ? '#ffffff' : 'rgba(255, 255, 255, 0.88)';
+            ctx.stroke();
+          }
+        }
+      }
+
+      ctx.restore();
+
+      // Экранные метки разрывов костей (GAP)
+      if (gapMarkers.length && (isSingle || state.showBones)) {
+        ctx.save();
+        ctx.font = '700 11px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+        for (const gm of gapMarkers) {
+          const sp = worldToScreen(gm.wx, gm.wy, cam);
+          const lbl = `GAP ${Math.round(gm.gap)}px`;
+          const tw = ctx.measureText(lbl).width;
+          ctx.fillStyle = 'rgba(85, 10, 14, 0.92)';
+          ctx.strokeStyle = '#ff5a5a';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(sp.x - tw * 0.5 - 5, sp.y - 19, tw + 10, 17, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffd2d2';
+          ctx.fillText(lbl, sp.x - tw * 0.5, sp.y - 7);
+        }
+        ctx.restore();
+      }
+
+      // Экранные метки IK-целей и замков стоп
+      if (ikMarkers.length && isSingle) {
+        ctx.save();
+        ctx.font = '600 10.5px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+        for (const im of ikMarkers) {
+          const sp = worldToScreen(im.wx, im.wy, cam);
+          const tw = ctx.measureText(im.label).width;
+          const bx = sp.x + 11;
+          const by = sp.y - 8;
+          ctx.fillStyle = im.misplaced ? 'rgba(66, 28, 4, 0.92)' : 'rgba(54, 12, 50, 0.9)';
+          ctx.strokeStyle = im.misplaced ? '#ff8822' : '#ff55dd';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, tw + 8, 16, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = im.misplaced ? '#ffd09c' : '#ffc2f5';
+          ctx.fillText(im.label, bx + 4, by + 11.5);
+        }
+        ctx.restore();
+      }
+
+      // Кнопки «+» (разделить) и «×» (удалить добавленную кость) посередине наведённого отрезка
+      if (plusSegment) {
+        const sp = worldToScreen(plusSegment.midWx, plusSegment.midWy, cam);
+        const plusX = plusSegment.isDeletable ? sp.x - 13 : sp.x;
+        const plusY = sp.y;
+        const plusRad = plusSegment.onPlus ? 11 : 9;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(plusX, plusY, plusRad, 0, Math.PI * 2);
+        ctx.fillStyle = plusSegment.onPlus ? '#2ea043' : 'rgba(35, 134, 54, 0.92)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(plusX - 4.5, plusY);
+        ctx.lineTo(plusX + 4.5, plusY);
+        ctx.moveTo(plusX, plusY - 4.5);
+        ctx.lineTo(plusX, plusY + 4.5);
+        ctx.stroke();
+
+        if (plusSegment.isDeletable) {
+          const delX = sp.x + 13;
+          const delY = sp.y;
+          const delRad = plusSegment.onDelete ? 11 : 9;
+          ctx.beginPath();
+          ctx.arc(delX, delY, delRad, 0, Math.PI * 2);
+          ctx.fillStyle = plusSegment.onDelete ? '#f85149' : 'rgba(218, 54, 51, 0.94)';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(delX - 3.8, delY - 3.8);
+          ctx.lineTo(delX + 3.8, delY + 3.8);
+          ctx.moveTo(delX + 3.8, delY - 3.8);
+          ctx.lineTo(delX - 3.8, delY + 3.8);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Экранная подпись (tooltip) для наведённой/перетаскиваемой точки
+      if (tooltipHandle) {
+        const sp = worldToScreen(tooltipHandle.wx, tooltipHandle.wy, cam);
+        const label = tooltipHandle.type === 'joint'
+          ? `${tooltipHandle.primaryBone}  [${round1(tooltipHandle.lx)}, ${round1(tooltipHandle.ly)}]`
+          : `${tooltipHandle.primaryBone} (конец)  [${round1(tooltipHandle.lx)}, ${round1(tooltipHandle.ly)}]`;
+        ctx.save();
+        ctx.font = '600 12px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+        const tw = ctx.measureText(label).width;
+        const padX = 8, boxH = 24;
+        let bx = sp.x + 12;
+        let by = sp.y - 28;
+        if (bx + tw + padX * 2 > w - 8) bx = sp.x - tw - padX * 2 - 12;
+        if (by < 8) by = sp.y + 14;
+        ctx.fillStyle = 'rgba(18, 20, 28, 0.92)';
+        ctx.strokeStyle = 'rgba(255, 221, 68, 0.85)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw + padX * 2, boxH, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff5cc';
+        ctx.fillText(label, bx + padX, by + 16);
+        ctx.restore();
+      }
+    }
+
+    function computeSkeletonBounds(skeletonData) {
+      const sk = new spine.Skeleton(skeletonData);
+      sk.setToSetupPose();
+      sk.updateWorldTransform();
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+      function expandFromSkeleton(s) {
+        const drawOrder = s.drawOrder;
+        for (let i = 0; i < drawOrder.length; i++) {
+          const slot = drawOrder[i];
+          const att = slot.getAttachment();
+          if (!att) continue;
+          let count = 0;
+          if (att instanceof spine.RegionAttachment) {
+            att.computeWorldVertices(slot.bone, tempVerts, 0, 2);
+            count = 8;
+          } else if (att instanceof spine.MeshAttachment) {
+            count = att.worldVerticesLength;
+            ensureTempVerts(count);
+            att.computeWorldVertices(slot, 0, count, tempVerts, 0, 2);
+          }
+          for (let j = 0; j < count; j += 2) {
+            const x = tempVerts[j], y = tempVerts[j + 1];
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (skeletonData.animations.length === 0) {
+        expandFromSkeleton(sk);
+      } else {
+        for (const anim of skeletonData.animations) {
+          sk.setToSetupPose();
+          anim.apply(sk, 0, 0, false, null, 1, spine.MixBlend.first, spine.MixDirection.in);
+          sk.updateWorldTransform();
+          expandFromSkeleton(sk);
+        }
+      }
+      if (!isFinite(minX)) return { x: -200, y: 0, w: 400, h: 500 };
+      return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+    }
+
+    function buildRunner(animName) {
+      const sk = new spine.Skeleton(state.skeletonData);
+      if (skinSelect.value && skinSelect.value !== 'default') {
+        sk.setSkinByName(skinSelect.value);
+      }
+      sk.setToSetupPose();
+      const animState = new spine.AnimationState(new spine.AnimationStateData(state.skeletonData));
+      animState.setAnimation(0, animName, true);
+      animState.apply(sk);
+      sk.updateWorldTransform();
+      return { sk, animState, animName };
+    }
+
+    function getFilteredAnims() {
+      if (!state.skeletonData) return [];
+      const all = state.skeletonData.animations;
+      const hasPoses = all.some(a => a.name.startsWith('pose_'));
+      const hasAnims = all.some(a => !a.name.startsWith('pose_'));
+      if (!hasPoses || !hasAnims) return all;
+      if (state.category === 'poses') return all.filter(a => a.name.startsWith('pose_'));
+      return all.filter(a => !a.name.startsWith('pose_'));
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      catAnimsBtn.classList.toggle('active', cat === 'anims');
+      catPosesBtn.classList.toggle('active', cat === 'poses');
+      rebuildViews();
+    }
+
+    function rebuildViews() {
+      gridEl.innerHTML = '';
+      state.cards = [];
+      state.singleRunner = null;
+      singleAnimSelect.innerHTML = '';
+
+      if (!state.skeletonData) {
+        emptyBox.style.display = 'block';
+        gridEl.style.display = 'none';
+        singleWrap.style.display = 'none';
+        catSeg.style.display = 'none';
+        return;
+      }
+      emptyBox.style.display = 'none';
+
+      const allAnims = state.skeletonData.animations;
+      const hasPoses = allAnims.some(a => a.name.startsWith('pose_'));
+      const hasAnims = allAnims.some(a => !a.name.startsWith('pose_'));
+      catSeg.style.display = (hasPoses && hasAnims) ? 'inline-flex' : 'none';
+      if (hasPoses && hasAnims) {
+        const animCount = allAnims.filter(a => !a.name.startsWith('pose_')).length;
+        const poseCount = allAnims.filter(a => a.name.startsWith('pose_')).length;
+        catAnimsBtn.textContent = `Анимации (${animCount})`;
+        catPosesBtn.textContent = `Ключевые позы (${poseCount})`;
+      }
+
+      const anims = getFilteredAnims();
+      if (!state.selectedAnim || !anims.some(a => a.name === state.selectedAnim)) {
+        state.selectedAnim = anims.length ? anims[0].name : null;
+      }
+
+      for (const anim of anims) {
+        const displayName = anim.name.startsWith('pose_') ? anim.name.slice(5) : anim.name;
+        const opt = document.createElement('option');
+        opt.value = anim.name;
+        opt.textContent = anim.duration > 0 ? `${displayName} (${anim.duration.toFixed(2)}s)` : `${displayName} (поза, 0s)`;
+        singleAnimSelect.appendChild(opt);
+
+        const card = document.createElement('div');
+        card.className = 'card' + (anim.name === state.selectedAnim ? ' active' : '');
+        const wrap = document.createElement('div');
+        wrap.className = 'card-canvas-wrap';
+        const canvas = document.createElement('canvas');
+        wrap.appendChild(canvas);
+
+        let hintSpan = null;
+        if (anim.duration > 0) {
+          hintSpan = document.createElement('span');
+          hintSpan.className = 'card-hover-hint';
+          hintSpan.textContent = '▶ hover';
+          wrap.appendChild(hintSpan);
+        }
+
+        const footer = document.createElement('div');
+        footer.className = 'card-footer';
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'card-name';
+        nameSpan.textContent = displayName;
+        const metaSpan = document.createElement('span');
+        metaSpan.className = 'card-meta';
+        metaSpan.textContent = anim.duration > 0 ? `${anim.duration.toFixed(2)}s · loop` : 'pose';
+        footer.appendChild(nameSpan);
+        footer.appendChild(metaSpan);
+
+        card.appendChild(wrap);
+        card.appendChild(footer);
+        card.addEventListener('click', () => {
+          state.selectedAnim = anim.name;
+          setMode('single');
+        });
+        gridEl.appendChild(card);
+
+        const cardObj = {
+          card,
+          canvas,
+          ctx: canvas.getContext('2d'),
+          runner: buildRunner(anim.name),
+          duration: anim.duration,
+          hovered: false,
+          needsDraw: true,
+          hintSpan,
+        };
+        card.addEventListener('mouseenter', () => {
+          cardObj.hovered = true;
+          card.classList.add('is-hovered');
+          if (hintSpan) hintSpan.textContent = '● play';
+        });
+        card.addEventListener('mouseleave', () => {
+          cardObj.hovered = false;
+          card.classList.remove('is-hovered');
+          cardObj.needsDraw = true;
+          if (hintSpan) hintSpan.textContent = '▶ hover';
+        });
+        state.cards.push(cardObj);
+      }
+
+      if (state.selectedAnim) {
+        singleAnimSelect.value = state.selectedAnim;
+        state.singleRunner = buildRunner(state.selectedAnim);
+        syncTimelineUi(0);
+      }
+
+      setMode(state.mode);
+    }
+
+    function findAnimForPose(poseName) {
+      if (!state.skeletonData) return null;
+      const playable = state.skeletonData.animations.filter(a => !a.name.startsWith('pose_') && a.duration > 0);
+      if (!playable.length) return null;
+      if (!poseName) return playable[0].name;
+      const base = poseName.startsWith('pose_') ? poseName.slice(5) : poseName;
+      const exact = playable.find(a => a.name === base);
+      if (exact) return exact.name;
+      if (base === 'stand') {
+        const idle = playable.find(a => a.name === 'idle' || a.name === 'stand_idle');
+        if (idle) return idle.name;
+      }
+      const stripped = base.replace(/(_phase\d+|_\d+|_[a-c])$/, '');
+      const byStripped = playable.find(a => a.name === stripped);
+      if (byStripped) return byStripped.name;
+      const byPrefix = playable.find(a => base.startsWith(a.name) || a.name.startsWith(stripped));
+      return byPrefix ? byPrefix.name : playable[0].name;
+    }
+
+    function ensurePlayableAnimForSingle() {
+      if (!state.skeletonData) return false;
+      const curEntry = state.singleRunner && state.singleRunner.animState.getCurrent(0);
+      if (curEntry && curEntry.animation && curEntry.animation.duration > 0) return true;
+      const targetAnim = findAnimForPose(state.selectedAnim);
+      if (!targetAnim) return false;
+      state.selectedAnim = targetAnim;
+      if (state.category !== 'anims') {
+        state.category = 'anims';
+        catAnimsBtn.classList.toggle('active', true);
+        catPosesBtn.classList.toggle('active', false);
+        rebuildViews();
+      } else {
+        singleAnimSelect.value = targetAnim;
+        state.singleRunner = buildRunner(targetAnim);
+      }
+      statusEl.textContent = `Переключено на анимацию «${targetAnim}» (у ключевых поз длительность 0s)`;
+      return true;
+    }
+
+    function syncTimelineUi(explicitTime = null) {
+      if (!state.singleRunner) {
+        timelineRange.value = '0';
+        timelineRange.disabled = true;
+        timeLabel.textContent = '0.00 / 0.00 s';
+        return;
+      }
+      const entry = state.singleRunner.animState.getCurrent(0);
+      const dur = (entry && entry.animation) ? (entry.animation.duration || 0) : 0;
+      const hasPlayable = state.skeletonData && state.skeletonData.animations.some(a => a.duration > 0);
+      timelineRange.disabled = dur <= 0 && !hasPlayable;
+      if (dur <= 0) {
+        timelineRange.value = '0';
+        timeLabel.textContent = '0.00 / 0.00 s';
+        return;
+      }
+      const t = explicitTime !== null
+        ? Math.max(0, Math.min(dur, explicitTime))
+        : (entry.trackTime >= dur && !state.playing ? dur : ((entry.trackTime % dur) + dur) % dur);
+      timelineRange.value = String(t / dur);
+      timeLabel.textContent = `${t.toFixed(2)} / ${dur.toFixed(2)} s`;
+    }
+
+    function seekSingleRunner(timeSec) {
+      if (!state.singleRunner) return;
+      const r = state.singleRunner;
+      const entry = r.animState.getCurrent(0);
+      if (!entry || !entry.animation) return;
+      const dur = entry.animation.duration || 0;
+      const clamped = dur > 0 ? Math.max(0, Math.min(dur, timeSec)) : 0;
+      entry.trackTime = clamped;
+      entry.animationLast = -1;
+      r.sk.setToSetupPose();
+      if (skinSelect.value && skinSelect.value !== 'default') {
+        r.sk.setSkinByName(skinSelect.value);
+      }
+      r.sk.setSlotsToSetupPose();
+      r.animState.apply(r.sk);
+      r.sk.updateWorldTransform();
+      syncTimelineUi(clamped);
+      renderSkeleton(singleCanvas.getContext('2d'), singleCanvas, r.sk, state.bounds, state.camZoom, state.camPanX, state.camPanY, true);
+    }
+
+    function markGridDirty() {
+      for (const c of state.cards) {
+        c.needsDraw = true;
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      if (mode === 'grid') {
+        modeBtn.textContent = 'Режим: Сетка (все)';
+        gridEl.style.display = 'grid';
+        singleWrap.style.display = 'none';
+        markGridDirty();
+      } else {
+        modeBtn.textContent = 'Режим: Один крупно';
+        gridEl.style.display = 'none';
+        singleWrap.style.display = 'flex';
+        if (state.selectedAnim) {
+          singleAnimSelect.value = state.selectedAnim;
+          state.singleRunner = buildRunner(state.selectedAnim);
+          syncTimelineUi(0);
+        }
+      }
+    }
+
+    async function loadSpineFromTexts(jsonText, atlasText, imageResolver, label) {
+      try {
+        statusEl.textContent = `Загрузка ${label}…`;
+        const jsonObj = JSON.parse(jsonText);
+        if (jsonObj.skeleton && jsonObj.skeleton.spine === '3.8.75') {
+          jsonObj.skeleton.spine = '3.8.99';
+        }
+
+        // Сначала предзагружаем все PNG-страницы из .atlas, чтобы к моменту создания
+        // spine.TextureAtlas у всех img уже были реальные width/height (критично для UV мешей!).
+        const pageNames = [];
+        const atlasLines = atlasText.split(/\r?\n/);
+        for (let i = 0; i < atlasLines.length; i++) {
+          const line = atlasLines[i].trim();
+          if (line && /\.(png|webp|jpg|jpeg)$/i.test(line) && !line.includes(':')) {
+            if (!pageNames.includes(line)) pageNames.push(line);
+          }
+        }
+        const loadedImages = {};
+        await Promise.all(pageNames.map((p) => new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => { loadedImages[p] = img; resolve(img); };
+          img.onerror = () => reject(new Error('Не загружена картинка: ' + p));
+          img.src = imageResolver(p);
+        })));
+
+        const atlas = new spine.TextureAtlas(atlasText, (path) => {
+          const img = loadedImages[path];
+          return {
+            getImage: () => img,
+            setFilters: () => {},
+            setWraps: () => {},
+            dispose: () => {},
+          };
+        });
+
+        const loader = new spine.AtlasAttachmentLoader(atlas);
+        const skeletonJson = new spine.SkeletonJson(loader);
+        const skeletonData = skeletonJson.readSkeletonData(jsonObj);
+
+        state.assetLabel = label;
+        state.atlas = atlas;
+        state.skeletonData = skeletonData;
+        state.bounds = computeSkeletonBounds(skeletonData);
+        state.camZoom = 1;
+        state.camPanX = 0;
+        state.camPanY = 0;
+        loadEditsFromStorage();
+
+        skinSelect.innerHTML = '';
+        if (skeletonData.skins && skeletonData.skins.length > 1) {
+          for (const s of skeletonData.skins) {
+            const opt = document.createElement('option');
+            opt.value = s.name;
+            opt.textContent = `Скин: ${s.name}`;
+            skinSelect.appendChild(opt);
+          }
+          skinSelect.style.display = 'inline-block';
+        } else {
+          skinSelect.style.display = 'none';
+        }
+
+        statusEl.textContent = `${label} · анимаций: ${skeletonData.animations.length}`;
+        state.lastValidatorSig = '';
+        state.globalIssues = validateSkeletonData(skeletonData);
+        renderValidatorUi(state.globalIssues, null);
+        rebuildViews();
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Ошибка: ' + err.message;
+      }
+    }
+
+    async function loadAssetByIndex(idx) {
+      const item = state.assets[idx];
+      if (!item) return;
+      const [jsonRes, atlasRes] = await Promise.all([
+        fetch(item.jsonUrl),
+        fetch(item.atlasUrl),
+      ]);
+      const jsonText = await jsonRes.text();
+      const atlasText = await atlasRes.text();
+      const baseDir = item.atlasUrl.substring(0, item.atlasUrl.lastIndexOf('/') + 1);
+      await loadSpineFromTexts(jsonText, atlasText, (path) => baseDir + encodeURIComponent(path), item.label);
+    }
+
+    async function refreshList() {
+      try {
+        const res = await fetch('/api/list');
+        const list = await res.json();
+        state.assets = list;
+        assetSelect.innerHTML = '';
+        if (!list.length) {
+          statusEl.textContent = 'Нет Spine JSON в Кеп/ и assets/';
+          state.skeletonData = null;
+          rebuildViews();
+          return;
+        }
+        list.forEach((item, i) => {
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = item.label;
+          assetSelect.appendChild(opt);
+        });
+        await loadAssetByIndex(0);
+      } catch (e) {
+        statusEl.textContent = 'Сервер /api/list недоступен (используйте Drag & Drop)';
+        rebuildViews();
+      }
+    }
+
+    // Drag & Drop поддержка для локальных файлов
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropOverlay.classList.add('show');
+    });
+    window.addEventListener('dragleave', (e) => {
+      if (e.relatedTarget === null) dropOverlay.classList.remove('show');
+    });
+    window.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      dropOverlay.classList.remove('show');
+      const files = Array.from(e.dataTransfer.files || []);
+      const jsonFile = files.find(f => f.name.toLowerCase().endsWith('.json'));
+      const atlasFile = files.find(f => f.name.toLowerCase().endsWith('.atlas') || f.name.toLowerCase().endsWith('.atlas.txt'));
+      if (!jsonFile || !atlasFile) {
+        statusEl.textContent = 'Перетащите вместе .json, .atlas и .png файлы';
+        return;
+      }
+      const pngMap = {};
+      for (const f of files) {
+        if (/\.(png|webp|jpg|jpeg)$/i.test(f.name)) {
+          pngMap[f.name] = URL.createObjectURL(f);
+        }
+      }
+      const [jsonText, atlasText] = await Promise.all([jsonFile.text(), atlasFile.text()]);
+      await loadSpineFromTexts(jsonText, atlasText, (p) => pngMap[p] || '', jsonFile.name);
+    });
+
+    function setEditBones(enabled) {
+      state.editBones = !!enabled;
+      editBonesBtn.classList.toggle('edit-active', state.editBones);
+      editBonesBtn.textContent = state.editBones ? 'Правка костей: ВКЛ' : 'Правка костей';
+      editBar.classList.toggle('show', state.editBones);
+      singleWrap.classList.toggle('editing', state.editBones);
+      state.hoveredHandle = null;
+      state.dragHandle = null;
+
+      if (state.editBones && state.skeletonData) {
+        state.showBones = true;
+        bonesChk.checked = true;
+        state.playing = false;
+        playBtn.textContent = 'Играть';
+
+        if (state.mode !== 'single') {
+          setMode('single');
+        }
+        if (state.singleRunner) {
+          state.singleRunner.animState.apply(state.singleRunner.sk);
+          state.singleRunner.sk.updateWorldTransform();
+          const info = collectActiveRigAndBones(state.singleRunner.sk);
+          editInfo.textContent = `Риг: ${info.rigName} · тяните точки суставов или двигайте бегунок таймлайна`;
+        }
+      } else {
+        singleCanvas.style.cursor = 'default';
+      }
+      updateEditUiBadges();
+    }
+
+    function pushUndoSnapshot(rigName) {
+      const prev = state.boneEdits[rigName]
+        ? JSON.parse(JSON.stringify(state.boneEdits[rigName]))
+        : null;
+      state.editHistory.push({ rigName, prev });
+      if (state.editHistory.length > 80) state.editHistory.shift();
+      updateEditUiBadges();
+    }
+
+    function undoBoneEdit() {
+      const item = state.editHistory.pop();
+      if (!item) return;
+      if (item.prev) {
+        state.boneEdits[item.rigName] = item.prev;
+      } else {
+        delete state.boneEdits[item.rigName];
+      }
+      saveEditsToStorage();
+      editInfo.textContent = `Отменено изменение в позе: ${item.rigName}`;
+    }
+
+    function buildConfigJson() {
+      const editedRigs = getEditedRigNames();
+      const targetRigs = {};
+
+      if (editedRigs.length > 0) {
+        for (const rigName of editedRigs) {
+          const map = state.boneEdits[rigName];
+          const changedBones = [];
+          const bonesOut = {};
+          for (const bname of Object.keys(map)) {
+            const entry = map[bname];
+            if (!entry || entry.deleted) continue;
+            if (isBoneChanged(entry)) changedBones.push(bname);
+            const obj = entry.end
+              ? { start: [round1(entry.start[0]), round1(entry.start[1])], end: [round1(entry.end[0]), round1(entry.end[1])] }
+              : { start: [round1(entry.start[0]), round1(entry.start[1])] };
+            if (entry.isSplit && entry.splitFrom) obj.splitFrom = entry.splitFrom;
+            bonesOut[bname] = obj;
+          }
+          targetRigs[rigName] = { changedBones, bones: bonesOut };
+        }
+      } else if (state.singleRunner) {
+        const info = collectActiveRigAndBones(state.singleRunner.sk);
+        const bonesOut = {};
+        for (const b of info.visibleBones) {
+          const c = getBoneCoordsRigLocal(info.rigName, b, info.rigX, info.rigY);
+          bonesOut[b.data.name] = c.end
+            ? { start: [round1(c.start[0]), round1(c.start[1])], end: [round1(c.end[0]), round1(c.end[1])] }
+            : { start: [round1(c.start[0]), round1(c.start[1])] };
+        }
+        targetRigs[info.rigName] = { changedBones: [], bones: bonesOut };
+      }
+
+      const payload = {
+        asset: state.assetLabel || 'unknown',
+        coordSpace: 'rig_local_spine_y_up',
+        rigs: targetRigs,
+      };
+
+      // Компактное форматирование: каждая кость в одну строку, удобно вставлять в чат
+      const lines = ['{'];
+      lines.push(`  "asset": ${JSON.stringify(payload.asset)},`);
+      lines.push(`  "coordSpace": ${JSON.stringify(payload.coordSpace)},`);
+      lines.push('  "rigs": {');
+      const rigKeys = Object.keys(payload.rigs);
+      rigKeys.forEach((rk, ri) => {
+        const r = payload.rigs[rk];
+        lines.push(`    ${JSON.stringify(rk)}: {`);
+        lines.push(`      "changedBones": ${JSON.stringify(r.changedBones)},`);
+        lines.push('      "bones": {');
+        const bKeys = Object.keys(r.bones);
+        bKeys.forEach((bk, bi) => {
+          const comma = bi < bKeys.length - 1 ? ',' : '';
+          lines.push(`        ${JSON.stringify(bk)}: ${JSON.stringify(r.bones[bk])}${comma}`);
+        });
+        lines.push('      }');
+        lines.push(`    }${ri < rigKeys.length - 1 ? ',' : ''}`);
+      });
+      lines.push('  }');
+      lines.push('}');
+      return { text: lines.join('\n'), rigCount: rigKeys.length, editedCount: editedRigs.length };
+    }
+
+    async function copyConfigToClipboard() {
+      if (!state.skeletonData) {
+        statusEl.textContent = 'Сначала загрузите скелет';
+        return;
+      }
+      const { text, rigCount, editedCount } = buildConfigJson();
+      if (rigCount === 0) {
+        statusEl.textContent = 'Откройте позу или поправьте кости, чтобы скопировать конфиг';
+        return;
+      }
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (e) {}
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      if (ok) {
+        const prevHtml = copyConfigBtn.innerHTML;
+        copyConfigBtn.classList.add('copy-ok');
+        copyConfigBtn.textContent = 'Скопировано! ✅';
+        statusEl.textContent = editedCount > 0
+          ? `Конфиг скопирован (изменено поз: ${editedCount})`
+          : `Конфиг текущей позы скопирован`;
+        setTimeout(() => {
+          copyConfigBtn.classList.remove('copy-ok');
+          copyConfigBtn.innerHTML = prevHtml;
+          updateEditUiBadges();
+        }, 1800);
+      } else {
+        window.prompt('Скопируйте конфиг вручную (Ctrl+C):', text);
+      }
+    }
+
+    function validateSkeletonData(skeletonData) {
+      const issues = [];
+      if (!skeletonData) return issues;
+      const sk = new spine.Skeleton(skeletonData);
+      sk.setToSetupPose();
+      sk.updateWorldTransform();
+      const byName = {};
+      for (const b of sk.bones) byName[b.data.name] = b;
+
+      // 1. Разрывы между соседними костями одной конечности
+      for (const b of sk.bones) {
+        const bn = b.data.name;
+        const p = b.parent;
+        if (!p || bn.endsWith('_ik')) continue;
+        const pn = p.data.name;
+        const sameChain = (bn.includes('_leg_') && pn.includes('_leg_')) || (bn.includes('_arm_') && pn.includes('_arm_'));
+        if (!sameChain) continue;
+        const plen = p.data.length || 0;
+        if (plen <= 1) continue;
+        const pex = p.worldX + plen * p.a;
+        const pey = p.worldY + plen * p.c;
+        const gap = Math.hypot(b.worldX - pex, b.worldY - pey);
+        if (gap > 1.5) {
+          issues.push({ level: 'err', rig: pn.split('_')[0], code: 'gap', msg: `Разрыв ${gap.toFixed(1)} px: ${pn} → ${bn}` });
+        }
+      }
+
+      // 2. Положение IK-целей относительно щиколотки (*_foot)
+      if (sk.ikConstraints) {
+        for (const ik of sk.ikConstraints) {
+          if (!ik.target || !ik.bones || ik.bones.length < 2) continue;
+          const first = ik.bones[0].data.name;
+          if (!first.includes('_leg_')) continue;
+          const foot = byName[first + '_foot'];
+          if (!foot) {
+            issues.push({ level: 'warn', rig: first.split('_')[0], code: 'ik_no_foot', msg: `IK ${ik.data.name}: нет кости ${first}_foot (роль стопы потеряна)` });
+            continue;
+          }
+          const dist = Math.hypot(ik.target.worldX - foot.worldX, ik.target.worldY - foot.worldY);
+          if (dist > 15) {
+            const chainNames = ik.bones.map(b => b.data.name).join(' → ');
+            issues.push({ level: 'err', rig: first.split('_')[0], code: 'ik_offset', msg: `IK ${ik.data.name} уехал от щиколотки на ${Math.round(dist)} px (сидит на: ${chainNames})` });
+          }
+        }
+      }
+
+      // 3. Потерянные роли foot/hand на конце конечностей и сплит головы
+      const children = {};
+      for (const b of sk.bones) {
+        if (b.parent) (children[b.parent.data.name] = children[b.parent.data.name] || []).push(b.data.name);
+      }
+      for (const b of sk.bones) {
+        const bn = b.data.name;
+        if (/_head_part\d+$/.test(bn)) {
+          issues.push({ level: 'info', rig: bn.split('_')[0], code: 'head_split', msg: `Голова разделена (${bn}) — лучше заложить отдельную кость neck` });
+        }
+        if (/_(leg|arm)_(near|far)_lower_part\d+$/.test(bn) && !children[bn]) {
+          const isLeg = bn.includes('_leg_');
+          issues.push({ level: 'warn', rig: bn.split('_')[0], code: 'role', msg: `Концевая кость ${bn} не названа ${isLeg ? 'foot' : 'hand'}` });
+        }
+      }
+
+      const order = { err: 0, warn: 1, info: 2 };
+      issues.sort((a, b) => (order[a.level] ?? 9) - (order[b.level] ?? 9));
+      return issues;
+    }
+
+    function renderValidatorUi(globalIssues, liveIssues) {
+      const all = (globalIssues || []).concat(liveIssues || []);
+      const errs = all.filter(i => i.level === 'err').length;
+      const warns = all.filter(i => i.level === 'warn').length;
+      const infos = all.filter(i => i.level === 'info').length;
+      validatorBtn.classList.remove('ok', 'warn', 'err');
+      if (errs > 0) {
+        validatorBtn.classList.add('err');
+        validatorBtn.textContent = `Риг: ✖ ${errs} / ⚠ ${warns}`;
+      } else if (warns > 0) {
+        validatorBtn.classList.add('warn');
+        validatorBtn.textContent = `Риг: ⚠ ${warns}`;
+      } else if (infos > 0) {
+        validatorBtn.classList.add('ok');
+        validatorBtn.textContent = `Риг: ✅ (${infos} зам.)`;
+      } else {
+        validatorBtn.classList.add('ok');
+        validatorBtn.textContent = 'Риг: ✅ OK';
+      }
+
+      const body = [];
+      if (!all.length) {
+        body.push('<div class="v-empty">✅ Разрывов костей, съехавшего IK и потерянных ролей не найдено.</div>');
+      } else {
+        for (const it of all) {
+          const icon = it.level === 'err' ? '✖' : (it.level === 'warn' ? '⚠' : 'ℹ');
+          body.push(`<div class="v-item ${it.level}">${icon} ${escapeHtml(it.msg)}</div>`);
+        }
+      }
+      validatorBody.innerHTML = body.join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function updateValidatorFromSkeleton(skeleton, info, items, useSavedEdits) {
+      const liveIssues = [];
+      if (useSavedEdits) {
+        const byName = {};
+        for (const it of items) byName[it.name] = it;
+        for (const it of items) {
+          if (!it.parentName || !byName[it.parentName] || it.name.endsWith('_ik')) continue;
+          const p = byName[it.parentName];
+          const sameChain = (it.name.includes('_leg_') && p.name.includes('_leg_')) || (it.name.includes('_arm_') && p.name.includes('_arm_'));
+          if (!sameChain || !p.coords.end) continue;
+          const gap = Math.hypot(it.coords.start[0] - p.coords.end[0], it.coords.start[1] - p.coords.end[1]);
+          if (gap > 1.5) {
+            liveIssues.push({ level: 'err', rig: info.rigName, code: 'live_gap', msg: `[правка] Разрыв ${gap.toFixed(1)} px: ${p.name} → ${it.name}` });
+          }
+        }
+      }
+      const sig = `${info.rigName}|${liveIssues.map(x => x.msg).join(';')}`;
+      if (sig === state.lastValidatorSig) return;
+      state.lastValidatorSig = sig;
+      renderValidatorUi(state.globalIssues || [], liveIssues);
+    }
+
+    // События UI
+    assetSelect.addEventListener('change', () => loadAssetByIndex(Number(assetSelect.value)));
+    refreshBtn.addEventListener('click', refreshList);
+    catAnimsBtn.addEventListener('click', () => setCategory('anims'));
+    catPosesBtn.addEventListener('click', () => setCategory('poses'));
+    modeBtn.addEventListener('click', () => setMode(state.mode === 'grid' ? 'single' : 'grid'));
+    backGridBtn.addEventListener('click', () => setMode('grid'));
+    playBtn.addEventListener('click', () => {
+      if (!state.playing && state.mode === 'single') {
+        ensurePlayableAnimForSingle();
+      }
+      state.playing = !state.playing;
+      playBtn.textContent = state.playing ? 'Пауза' : 'Играть';
+    });
+    speedSelect.addEventListener('change', () => { state.speed = Number(speedSelect.value); });
+    bonesChk.addEventListener('change', () => { state.showBones = bonesChk.checked; markGridDirty(); });
+    ikChk.addEventListener('change', () => { state.showIk = ikChk.checked; markGridDirty(); });
+    validatorBtn.addEventListener('click', () => { validatorPanel.classList.toggle('show'); });
+    validatorCloseBtn.addEventListener('click', () => { validatorPanel.classList.remove('show'); });
+    editBonesBtn.addEventListener('click', () => setEditBones(!state.editBones));
+    copyConfigBtn.addEventListener('click', copyConfigToClipboard);
+    undoBoneBtn.addEventListener('click', undoBoneEdit);
+    resetRigBtn.addEventListener('click', () => {
+      if (!state.singleRunner) return;
+      const info = collectActiveRigAndBones(state.singleRunner.sk);
+      if (!state.boneEdits[info.rigName]) return;
+      pushUndoSnapshot(info.rigName);
+      delete state.boneEdits[info.rigName];
+      saveEditsToStorage();
+      editInfo.textContent = `Сброшены правки позы: ${info.rigName}`;
+    });
+    resetAllBtn.addEventListener('click', () => {
+      if (getEditedRigNames().length === 0) return;
+      if (!confirm('Сбросить правки костей для всех поз?')) return;
+      state.boneEdits = {};
+      state.editHistory = [];
+      saveEditsToStorage();
+      editInfo.textContent = 'Все правки костей сброшены';
+    });
+    pmaChk.addEventListener('change', () => { state.pma = pmaChk.checked; markGridDirty(); });
+    window.addEventListener('resize', markGridDirty);
+    skinSelect.addEventListener('change', rebuildViews);
+    singleAnimSelect.addEventListener('change', () => {
+      state.selectedAnim = singleAnimSelect.value;
+      state.singleRunner = buildRunner(state.selectedAnim);
+      syncTimelineUi(0);
+      if (state.editBones && state.singleRunner) {
+        state.singleRunner.animState.apply(state.singleRunner.sk);
+        state.singleRunner.sk.updateWorldTransform();
+        const info = collectActiveRigAndBones(state.singleRunner.sk);
+        editInfo.textContent = `Риг: ${info.rigName} · тяните точки суставов или двигайте бегунок таймлайна`;
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
+        if (e.target !== timelineRange) return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && state.editBones) {
+        e.preventDefault();
+        undoBoneEdit();
+        return;
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && shouldUseSavedBoneEdits(true) && state.singleRunner) {
+        if (state.hoveredSegment && state.hoveredSegment.isDeletable) {
+          e.preventDefault();
+          deleteAddedBone(state.singleRunner.sk, state.hoveredSegment.boneName);
+          return;
+        }
+      }
+      if (state.mode === 'single' && state.singleRunner) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (!state.playing) ensurePlayableAnimForSingle();
+          state.playing = !state.playing;
+          playBtn.textContent = state.playing ? 'Пауза' : 'Играть';
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (!ensurePlayableAnimForSingle()) return;
+          state.playing = false;
+          playBtn.textContent = 'Играть';
+          const entry = state.singleRunner.animState.getCurrent(0);
+          if (!entry || !entry.animation || entry.animation.duration <= 0) return;
+          const dur = entry.animation.duration;
+          const step = e.shiftKey ? 0.1 : (1 / 30);
+          const cur = Number(timelineRange.value) * dur;
+          seekSingleRunner(cur + (e.key === 'ArrowRight' ? step : -step));
+        }
+      }
+    });
+
+    timelineRange.addEventListener('pointerdown', () => { state.isScrubbing = true; });
+    window.addEventListener('pointerup', () => { state.isScrubbing = false; });
+
+    timelineRange.addEventListener('input', () => {
+      if (!state.singleRunner) return;
+      const targetRatio = Number(timelineRange.value);
+      state.playing = false;
+      playBtn.textContent = 'Играть';
+      if (!ensurePlayableAnimForSingle()) return;
+      const entry = state.singleRunner.animState.getCurrent(0);
+      if (!entry || !entry.animation) return;
+      const dur = entry.animation.duration || 0;
+      seekSingleRunner(targetRatio * dur);
+    });
+
+    // Зум, панорамирование и перетаскивание точек костей в одиночном режиме
+    singleCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      state.camZoom = Math.max(0.2, Math.min(8, state.camZoom * factor));
+    }, { passive: false });
+
+    let draggingPan = false, lastX = 0, lastY = 0;
+
+    function getCanvasMousePos(e) {
+      const rect = singleCanvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    singleCanvas.addEventListener('mousedown', (e) => {
+      if (shouldUseSavedBoneEdits(true) && state.singleRunner && e.button === 0 && !e.shiftKey) {
+        const pos = getCanvasMousePos(e);
+        // Если кнопки «+»/«×» на сегменте уже показаны и клик прямо по ним — приоритет кнопке
+        const seg = hitTestSegment(state.singleRunner.sk, singleCanvas, pos.x, pos.y);
+        if (state.hoveredSegment && seg && seg.boneName === state.hoveredSegment.boneName) {
+          if (seg.onDelete) {
+            deleteAddedBone(state.singleRunner.sk, seg.boneName);
+            return;
+          }
+          if (seg.onPlus) {
+            splitBoneAtMidpoint(state.singleRunner.sk, seg.boneName);
+            return;
+          }
+        }
+        const hit = hitTestHandle(state.singleRunner.sk, singleCanvas, pos.x, pos.y);
+        if (hit) {
+          ensureRigSnapshot(state.singleRunner.sk);
+          pushUndoSnapshot(hit.rigName);
+          state.dragHandle = hit;
+          state.hoveredSegment = null;
+          singleCanvas.style.cursor = 'grabbing';
+          editInfo.textContent = `${hit.primaryBone} (${hit.type === 'joint' ? 'сустав' : 'конец'}): [${round1(hit.lx)}, ${round1(hit.ly)}]`;
+          return;
+        }
+        if (seg && seg.onDelete) {
+          deleteAddedBone(state.singleRunner.sk, seg.boneName);
+          return;
+        }
+        if (seg && seg.onPlus) {
+          splitBoneAtMidpoint(state.singleRunner.sk, seg.boneName);
+          return;
+        }
+      }
+      draggingPan = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      singleCanvas.style.cursor = 'move';
+    });
+
+    singleCanvas.addEventListener('contextmenu', (e) => {
+      if (!shouldUseSavedBoneEdits(true) || !state.singleRunner) return;
+      const pos = getCanvasMousePos(e);
+      const seg = hitTestSegment(state.singleRunner.sk, singleCanvas, pos.x, pos.y);
+      if (seg && seg.isDeletable) {
+        e.preventDefault();
+        deleteAddedBone(state.singleRunner.sk, seg.boneName);
+      }
+    });
+
+    singleCanvas.addEventListener('dblclick', (e) => {
+      if (!shouldUseSavedBoneEdits(true) || !state.singleRunner) return;
+      const pos = getCanvasMousePos(e);
+      if (hitTestHandle(state.singleRunner.sk, singleCanvas, pos.x, pos.y)) return;
+      const seg = hitTestSegment(state.singleRunner.sk, singleCanvas, pos.x, pos.y);
+      if (seg) {
+        splitBoneAtMidpoint(state.singleRunner.sk, seg.boneName);
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (state.dragHandle) {
+        state.dragHandle = null;
+        saveEditsToStorage();
+        singleCanvas.style.cursor = state.hoveredHandle ? 'grab' : 'default';
+      }
+      if (draggingPan) {
+        draggingPan = false;
+        singleCanvas.style.cursor = 'default';
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (state.dragHandle && state.singleRunner) {
+        const pos = getCanvasMousePos(e);
+        const cam = getCameraTransform(singleCanvas, state.bounds, state.camZoom, state.camPanX, state.camPanY);
+        const wp = screenToWorld(pos.x, pos.y, cam);
+        const lx = round1(wp.x - state.dragHandle.rigX);
+        const ly = round1(wp.y - state.dragHandle.rigY);
+        const rigMap = state.boneEdits[state.dragHandle.rigName];
+        if (rigMap) {
+          for (const bind of state.dragHandle.bindings) {
+            const entry = rigMap[bind.boneName];
+            if (!entry) continue;
+            if (bind.kind === 'start') {
+              entry.start = [lx, ly];
+            } else if (bind.kind === 'end' && entry.end) {
+              entry.end = [lx, ly];
+            }
+          }
+        }
+        state.dragHandle.wx = wp.x;
+        state.dragHandle.wy = wp.y;
+        state.dragHandle.lx = lx;
+        state.dragHandle.ly = ly;
+        editInfo.textContent = `${state.dragHandle.primaryBone} (${state.dragHandle.type === 'joint' ? 'сустав' : 'конец'}): [${lx}, ${ly}]`;
+        return;
+      }
+
+      if (draggingPan) {
+        state.camPanX += e.clientX - lastX;
+        state.camPanY += e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        return;
+      }
+
+      if (shouldUseSavedBoneEdits(true) && state.singleRunner && state.mode === 'single') {
+        const rect = singleCanvas.getBoundingClientRect();
+        if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          const sx = e.clientX - rect.left;
+          const sy = e.clientY - rect.top;
+          const segCheck = state.hoveredSegment
+            ? hitTestSegment(state.singleRunner.sk, singleCanvas, sx, sy)
+            : null;
+          const onActiveBtn = !!(
+            state.hoveredSegment && segCheck && segCheck.boneName === state.hoveredSegment.boneName
+            && (segCheck.onPlus || segCheck.onDelete)
+          );
+          const hit = onActiveBtn ? null : hitTestHandle(state.singleRunner.sk, singleCanvas, sx, sy);
+          state.hoveredHandle = hit;
+          if (hit) {
+            state.hoveredSegment = null;
+            singleCanvas.style.cursor = 'grab';
+            editInfo.textContent = `${hit.primaryBone} (${hit.type === 'joint' ? 'сустав' : 'конец'}): [${round1(hit.lx)}, ${round1(hit.ly)}]`;
+          } else {
+            const seg = segCheck || hitTestSegment(state.singleRunner.sk, singleCanvas, sx, sy);
+            state.hoveredSegment = seg;
+            singleCanvas.style.cursor = seg ? ((seg.onPlus || seg.onDelete) ? 'pointer' : 'copy') : 'default';
+            if (seg) {
+              editInfo.textContent = seg.isDeletable
+                ? `Добавленная кость ${seg.boneName} · «×» / ПКМ / Del — удалить · «+» — разделить`
+                : `Кость ${seg.boneName} · нажмите «+» или двойной клик, чтобы разделить на две`;
+            }
+          }
+        } else {
+          state.hoveredHandle = null;
+          state.hoveredSegment = null;
+        }
+      }
+    });
+
+    let lastTime = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000) * (state.playing ? state.speed : 0);
+      lastTime = now;
+
+      if (state.skeletonData) {
+        if (state.mode === 'grid') {
+          for (const c of state.cards) {
+            if (c.hovered && dt > 0 && c.duration > 0) {
+              c.runner.animState.update(dt);
+              c.runner.animState.apply(c.runner.sk);
+              c.runner.sk.updateWorldTransform();
+              renderSkeleton(c.ctx, c.canvas, c.runner.sk, state.bounds);
+              c.needsDraw = false;
+            } else if (c.needsDraw && c.canvas.clientWidth > 0 && c.canvas.clientHeight > 0) {
+              renderSkeleton(c.ctx, c.canvas, c.runner.sk, state.bounds);
+              c.needsDraw = false;
+            }
+          }
+        } else if (state.singleRunner) {
+          const r = state.singleRunner;
+          if (dt > 0) {
+            r.animState.update(dt);
+            r.animState.apply(r.sk);
+            r.sk.updateWorldTransform();
+            if (!state.isScrubbing) {
+              syncTimelineUi();
+            }
+          }
+          renderSkeleton(singleCanvas.getContext('2d'), singleCanvas, r.sk, state.bounds, state.camZoom, state.camPanX, state.camPanY, true);
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    refreshList();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -22,3 +22,9 @@ node_modules/
 # WebStorm
 #//////////////////////////
 .idea/
+
+# Nested git repos / upstream read-only plugins
+gh-pages/
+extensions/plbx-cocos-extension/
+__pycache__/
+*.pyc

@@ -16,7 +16,7 @@ const DEFAULT_PHASE_WEIGHTS: LootPhaseWeights[] = [
 ];
 
 const DEFAULT_DISTANCE_THRESHOLDS = [0, 8000, 22000, 45000];
-const DEFAULT_SALES_THRESHOLDS = [0, 3000, 10000, 22000];
+const DEFAULT_SALES_THRESHOLDS = [0, 5000, 16000, 35000];
 const DEFAULT_CATEGORY_WEIGHT = 22;
 const DEFAULT_JEWELRY_WEIGHT = 12;
 
@@ -141,7 +141,7 @@ export class LootProgression {
 
     public static getSingleSellMultiplier() {
         const settings = LootProgression.resolveSettings();
-        return Math.max(0.05, Math.min(1, settings?.singleSellMultiplier ?? 0.4));
+        return Math.max(0.05, Math.min(1, settings?.singleSellMultiplier ?? 1));
     }
 
     public static getTripleBonusMultiplier() {
