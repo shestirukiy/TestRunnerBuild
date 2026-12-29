@@ -1147,7 +1147,8 @@
             let footDist = 0;
             if (ik.bones && ik.bones.length >= 2) {
               const firstName = ik.bones[0].data.name;
-              const footBone = skeleton.findBone(firstName + '_foot');
+              const baseLimb = firstName.replace(/_lower(_part\d+)?$/, '');
+              const footBone = skeleton.findBone(baseLimb + '_foot');
               if (footBone) {
                 footDist = Math.hypot(ix - footBone.worldX, iy - footBone.worldY);
                 if (footDist > 15) misplaced = true;
@@ -1959,9 +1960,10 @@
           if (!ik.target || !ik.bones || ik.bones.length < 2) continue;
           const first = ik.bones[0].data.name;
           if (!first.includes('_leg_')) continue;
-          const foot = byName[first + '_foot'];
+          const baseLimb = first.replace(/_lower(_part\d+)?$/, '');
+          const foot = byName[baseLimb + '_foot'];
           if (!foot) {
-            issues.push({ level: 'warn', rig: first.split('_')[0], code: 'ik_no_foot', msg: `IK ${ik.data.name}: нет кости ${first}_foot (роль стопы потеряна)` });
+            issues.push({ level: 'warn', rig: first.split('_')[0], code: 'ik_no_foot', msg: `IK ${ik.data.name}: нет кости ${baseLimb}_foot (роль стопы потеряна)` });
             continue;
           }
           const dist = Math.hypot(ik.target.worldX - foot.worldX, ik.target.worldY - foot.worldY);

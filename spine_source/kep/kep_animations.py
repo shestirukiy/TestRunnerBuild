@@ -1772,9 +1772,14 @@ def _apply_meet_halfway_transition(anim, skel, anatomies, rig_a, rig_b, t_swap,
         for cname in ("leg_near", "leg_far"):
             segs = ana["chain_segments"].get(cname)
             if segs and len(segs) >= 2:
-                hip0 = np.asarray(segs[0][1], float)
-                knee0 = np.asarray(segs[0][2], float)
-                low_end = np.asarray(segs[1][2], float)
+                if len(segs) >= 3 and segs[-1][0].endswith("_foot"):
+                    hip0 = np.asarray(segs[-3][1], float)
+                    knee0 = np.asarray(segs[-3][2], float)
+                    low_end = np.asarray(segs[-2][2], float)
+                else:
+                    hip0 = np.asarray(segs[0][1], float)
+                    knee0 = np.asarray(segs[0][2], float)
+                    low_end = np.asarray(segs[1][2], float)
                 L1 = float(np.linalg.norm(knee0 - hip0))
                 L2 = float(np.linalg.norm(low_end - knee0))
                 leg_specs.append((hip0, low_end, (L1 + L2) * 0.9985))

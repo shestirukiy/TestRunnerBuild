@@ -540,7 +540,8 @@
           "end": [
             273.5,
             56.5
-          ]
+          ],
+          "splitFrom": "run_fast_leg_far_lower"
         },
         "run_fast_leg_far_foot": {
           "start": [

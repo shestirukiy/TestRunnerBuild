@@ -313,6 +313,8 @@ def load_atlas():
     cur = None
     for l in lines[5:]:
         if not l.startswith("  ") and l.strip():
+            if l.strip().lower().endswith((".png", ".webp", ".jpg", ".jpeg")):
+                break
             cur = l.strip()
             regions[cur] = {}
         elif cur and ":" in l:
@@ -586,13 +588,24 @@ def ensure_crotch_atlas_regions(sprites, regions):
         }
     atlas_im.save(ATLAS_PNG)
 
-    # Update/append entries in `cap_all_poses.atlas` (and sync `size: W,H` header)
+    # Update/append entries in page 1 (`cap_all_poses.png`) of `cap_all_poses.atlas`,
+    # keeping any subsequent pages (e.g. `policeman.png`) strictly intact at the end.
     with open(ATLAS_PATH, encoding="utf-8") as f:
         atlas_lines = [l.rstrip("\r\n") for l in f]
     gen_names = {p[0] for p in placements}
     cleaned = []
+    tail_pages = []
+    in_tail = False
     skip = False
-    for line in atlas_lines:
+    for idx_l, line in enumerate(atlas_lines):
+        if not in_tail and idx_l >= 5 and not line.startswith("  ") and line.strip().lower().endswith((".png", ".webp", ".jpg", ".jpeg")):
+            in_tail = True
+            while cleaned and cleaned[-1] == "":
+                cleaned.pop()
+            tail_pages.append("")
+        if in_tail:
+            tail_pages.append(line)
+            continue
         if line.startswith("size:"):
             line = f"size: {atlas_im.size[0]},{atlas_im.size[1]}"
         if not line.startswith("  ") and line.strip():
@@ -610,6 +623,7 @@ def ensure_crotch_atlas_regions(sprites, regions):
             "  offset: 0, 0",
             "  index: -1",
         ])
+    cleaned.extend(tail_pages)
     with open(ATLAS_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(cleaned) + "\n")
 
@@ -2337,22 +2351,27 @@ def build_skeleton(poses, anatomies, sprites):
             bind[bname] = mat_rad(ck_p0[0], ck_p0[1], 0.0)
             world_angle[(rig, "cheek")] = 0.0
 
-        # Foot IK targets + 2-bone IK + lower/foot rotation lock for static standing poses.
-        # If the shin (`lower`) was split into `_lower_part2` (+ `_part3`), locking the world
-        # rotation of `segs[2]` (`_lower_part2`) to the stationary `ik_target` freezes the entire
-        # lower shin + foot chain with 0.00 px sole drift while thigh/upper-shin bend naturally!
+        # Foot IK targets + 2-bone IK + foot rotation lock for static standing poses.
+        # Always anchor IK on the real ankle (`*_foot.start`) so macaroni shin splits
+        # (`_lower` + `_lower_part2`) never pull `ik_target` / `foot_lock` up to mid-shin!
+        # - For 3-bone legs (`thigh -> lower -> foot`): IK solves `[thigh, lower]`.
+        # - For 4-bone legs (`thigh -> lower -> lower_part2 -> foot`): IK solves `[lower, lower_part2]`
+        #   so the split shin bends smoothly like a noodle while the ankle & foot stay locked at 0.00 px.
         if rig in STATIC_IK_RIGS:
             for cname in ("leg_near", "leg_far"):
                 segs = ana["chain_segments"].get(cname)
                 if not segs or len(segs) < 2:
                     continue
-                upper_role, hip_p, knee_p = segs[0]
-                lower_role, _, lower_end_p = segs[1]
+                if len(segs) >= 3 and segs[-1][0].endswith("_foot"):
+                    upper_role, hip_p, knee_p = segs[-3]
+                    lower_role, _, lower_end_p = segs[-2]
+                    lock_role = segs[-1][0]
+                else:
+                    upper_role, hip_p, knee_p = segs[0]
+                    lower_role, _, lower_end_p = segs[1]
+                    lock_role = segs[2][0] if len(segs) >= 3 else f"{cname}_foot"
                 upper_bname = f"{rig}_{upper_role}"
                 lower_bname = f"{rig}_{lower_role}"
-
-                # Child bone immediately after `lower` (`*_lower_part2` if split, else `*_foot`)
-                lock_role = segs[2][0] if len(segs) >= 3 else f"{cname}_foot"
                 lock_bname = f"{rig}_{lock_role}"
                 has_lock = lock_bname in bind
 
