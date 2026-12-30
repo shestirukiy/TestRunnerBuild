@@ -106,7 +106,11 @@ def main():
     args = parser.parse_args()
 
     port = args.port or pick_port(18938)
-    socketserver.TCPServer.allow_reuse_address = True
+
+    class ThreadingSpineServer(socketserver.ThreadingTCPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+        request_queue_size = 64
 
     rel_viewer = os.path.relpath(os.path.join(SCRIPT_DIR, "index.html"), PROJECT_ROOT).replace("\\", "/")
     url = f"http://127.0.0.1:{port}/{urllib.parse.quote(rel_viewer)}"
@@ -118,7 +122,7 @@ def main():
     if args.open:
         webbrowser.open(url)
 
-    with socketserver.TCPServer(("127.0.0.1", port), SpineViewerHandler) as httpd:
+    with ThreadingSpineServer(("127.0.0.1", port), SpineViewerHandler) as httpd:
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:

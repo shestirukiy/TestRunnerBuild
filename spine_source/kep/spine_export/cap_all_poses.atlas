@@ -1572,176 +1572,274 @@ car_kep_torso_v2_clean
   offset: 0, 0
   index: -1
 
-policeman.png
-size: 2048,1092
+policeman_3stages_v02.png
+size: 2048,2048
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
-pol_marathon_torso
+pol_fat_p2_leg_far
   rotate: false
   xy: 4, 4
-  size: 270, 380
-  orig: 270, 380
+  size: 388, 329
+  orig: 388, 329
+  offset: 0, 0
+  index: -1
+pol_fat_p1_leg_near
+  rotate: false
+  xy: 396, 4
+  size: 397, 320
+  orig: 397, 320
+  offset: 0, 0
+  index: -1
+pol_marathon_p1_leg_near
+  rotate: false
+  xy: 797, 4
+  size: 361, 315
+  orig: 361, 315
   offset: 0, 0
   index: -1
 pol_fat_torso
   rotate: false
-  xy: 278, 4
-  size: 288, 374
-  orig: 288, 374
+  xy: 1162, 4
+  size: 323, 304
+  orig: 323, 304
   offset: 0, 0
   index: -1
-pol_fat_head
+pol_fit_p1_leg_near
   rotate: false
-  xy: 570, 4
-  size: 257, 338
-  orig: 257, 338
+  xy: 1489, 4
+  size: 356, 300
+  orig: 356, 300
   offset: 0, 0
   index: -1
 pol_fit_torso
   rotate: false
-  xy: 831, 4
-  size: 263, 331
-  orig: 263, 331
+  xy: 4, 337
+  size: 266, 293
+  orig: 266, 293
   offset: 0, 0
   index: -1
-pol_fit_head
+pol_marathon_torso
   rotate: false
-  xy: 1098, 4
-  size: 259, 329
-  orig: 259, 329
+  xy: 274, 337
+  size: 266, 293
+  orig: 266, 293
+  offset: 0, 0
+  index: -1
+pol_fat_p1_arm_near
+  rotate: false
+  xy: 544, 337
+  size: 241, 291
+  orig: 241, 291
+  offset: 0, 0
+  index: -1
+pol_fit_p1_arm_near
+  rotate: false
+  xy: 789, 337
+  size: 240, 291
+  orig: 240, 291
+  offset: 0, 0
+  index: -1
+pol_marathon_p1_arm_near
+  rotate: false
+  xy: 1033, 337
+  size: 240, 291
+  orig: 240, 291
+  offset: 0, 0
+  index: -1
+pol_marathon_p2_leg_far
+  rotate: false
+  xy: 1277, 337
+  size: 289, 280
+  orig: 289, 280
+  offset: 0, 0
+  index: -1
+pol_marathon_p2_leg_near
+  rotate: false
+  xy: 1570, 337
+  size: 254, 270
+  orig: 254, 270
+  offset: 0, 0
+  index: -1
+pol_fat_p2_leg_near
+  rotate: false
+  xy: 4, 634
+  size: 324, 265
+  orig: 324, 265
+  offset: 0, 0
+  index: -1
+pol_fat_head
+  rotate: false
+  xy: 332, 634
+  size: 223, 259
+  orig: 223, 259
+  offset: 0, 0
+  index: -1
+pol_fit_p2_leg_far
+  rotate: false
+  xy: 559, 634
+  size: 317, 257
+  orig: 317, 257
+  offset: 0, 0
+  index: -1
+pol_marathon_p1_leg_far
+  rotate: false
+  xy: 880, 634
+  size: 295, 255
+  orig: 295, 255
+  offset: 0, 0
+  index: -1
+pol_fit_p1_leg_far
+  rotate: false
+  xy: 1179, 634
+  size: 310, 252
+  orig: 310, 252
+  offset: 0, 0
+  index: -1
+pol_fat_p1_leg_far
+  rotate: false
+  xy: 1493, 634
+  size: 319, 241
+  orig: 319, 241
   offset: 0, 0
   index: -1
 pol_marathon_head
   rotate: false
-  xy: 1361, 4
-  size: 257, 329
-  orig: 257, 329
+  xy: 1816, 634
+  size: 222, 233
+  orig: 222, 233
   offset: 0, 0
   index: -1
-pol_fat_arm_near
+pol_fit_head
   rotate: false
-  xy: 1622, 4
-  size: 229, 281
-  orig: 229, 281
+  xy: 4, 903
+  size: 221, 229
+  orig: 221, 229
   offset: 0, 0
   index: -1
-pol_fit_arm_near
+pol_marathon_medal
   rotate: false
-  xy: 4, 388
-  size: 221, 270
-  orig: 221, 270
+  xy: 229, 903
+  size: 128, 221
+  orig: 128, 221
   offset: 0, 0
   index: -1
-pol_marathon_arm_near
+pol_fit_p2_leg_near
   rotate: false
-  xy: 229, 388
-  size: 236, 270
-  orig: 236, 270
+  xy: 361, 903
+  size: 273, 209
+  orig: 273, 209
   offset: 0, 0
   index: -1
-pol_marathon_leg_near_front
+pol_fat_p2_arm_near
   rotate: false
-  xy: 469, 388
-  size: 301, 270
-  orig: 301, 270
+  xy: 638, 903
+  size: 370, 184
+  orig: 370, 184
   offset: 0, 0
   index: -1
-pol_marathon_leg_far_front
+pol_fat_p1_arm_far
   rotate: false
-  xy: 774, 388
-  size: 284, 270
-  orig: 284, 270
+  xy: 1012, 903
+  size: 231, 178
+  orig: 231, 178
   offset: 0, 0
   index: -1
-pol_fit_leg_near_front
+pol_fit_p1_arm_far
   rotate: false
-  xy: 1062, 388
-  size: 300, 255
-  orig: 300, 255
+  xy: 1247, 903
+  size: 231, 178
+  orig: 231, 178
   offset: 0, 0
   index: -1
-pol_fat_leg_near_front
+pol_marathon_p1_arm_far
   rotate: false
-  xy: 1366, 388
-  size: 277, 253
-  orig: 277, 253
+  xy: 1482, 903
+  size: 231, 178
+  orig: 231, 178
   offset: 0, 0
   index: -1
-pol_fit_leg_far_front
+pol_fat_belt
   rotate: false
-  xy: 1647, 388
-  size: 282, 250
-  orig: 282, 250
+  xy: 1717, 903
+  size: 312, 170
+  orig: 312, 170
   offset: 0, 0
   index: -1
-pol_fat_leg_far_front
+pol_fit_p2_arm_near
   rotate: false
-  xy: 4, 662
-  size: 266, 242
-  orig: 266, 242
+  xy: 4, 1136
+  size: 313, 159
+  orig: 313, 159
   offset: 0, 0
   index: -1
-pol_fit_leg_near_back
+pol_marathon_p2_arm_near
   rotate: false
-  xy: 274, 662
-  size: 337, 213
-  orig: 337, 213
+  xy: 321, 1136
+  size: 313, 159
+  orig: 313, 159
   offset: 0, 0
   index: -1
-pol_fat_leg_near_back
+pol_fat_hat
   rotate: false
-  xy: 615, 662
-  size: 345, 209
-  orig: 345, 209
+  xy: 638, 1136
+  size: 254, 159
+  orig: 254, 159
   offset: 0, 0
   index: -1
-pol_fit_leg_far_back
+pol_fat_pelvis
   rotate: false
-  xy: 964, 662
-  size: 340, 206
-  orig: 340, 206
+  xy: 896, 1136
+  size: 281, 155
+  orig: 281, 155
   offset: 0, 0
   index: -1
-pol_fat_leg_far_back
+pol_fit_hat
   rotate: false
-  xy: 1308, 662
-  size: 351, 198
-  orig: 351, 198
+  xy: 1181, 1136
+  size: 256, 155
+  orig: 256, 155
   offset: 0, 0
   index: -1
-pol_marathon_leg_far_back
+pol_marathon_hat
   rotate: false
-  xy: 1663, 662
-  size: 267, 189
-  orig: 267, 189
+  xy: 1441, 1136
+  size: 256, 154
+  orig: 256, 154
   offset: 0, 0
   index: -1
-pol_marathon_leg_near_back
+pol_fit_pelvis
   rotate: false
-  xy: 4, 908
-  size: 257, 177
-  orig: 257, 177
+  xy: 1701, 1136
+  size: 209, 151
+  orig: 209, 151
   offset: 0, 0
   index: -1
-pol_fat_arm_far
+pol_fit_belt
   rotate: false
-  xy: 265, 908
-  size: 209, 175
-  orig: 209, 175
+  xy: 4, 1299
+  size: 211, 138
+  orig: 211, 138
   offset: 0, 0
   index: -1
-pol_fit_arm_far
+pol_marathon_belt
   rotate: false
-  xy: 478, 908
-  size: 204, 161
-  orig: 204, 161
+  xy: 219, 1299
+  size: 191, 134
+  orig: 191, 134
   offset: 0, 0
   index: -1
-pol_marathon_arm_far
+pol_marathon_pelvis
   rotate: false
-  xy: 686, 908
-  size: 189, 159
-  orig: 189, 159
+  xy: 414, 1299
+  size: 217, 127
+  orig: 217, 127
+  offset: 0, 0
+  index: -1
+pol_patch
+  rotate: false
+  xy: 635, 1299
+  size: 67, 72
+  orig: 67, 72
   offset: 0, 0
   index: -1

@@ -74,24 +74,111 @@
     button.danger:hover { border-color: #ff6b6b; background: #331d22; }
     .edit-bar {
       display: none;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       gap: 10px;
+      height: 44px;
+      min-height: 44px;
+      max-height: 44px;
+      flex-shrink: 0;
+      overflow: hidden;
       background: #221d1a;
       border: 1px solid #59392a;
       border-radius: 10px;
-      padding: 8px 14px;
+      padding: 0 14px;
       font-size: 13px;
     }
     .edit-bar.show { display: flex; }
+    .edit-bar button, .edit-bar label.chk {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
     .edit-info {
       color: #ffd3b6;
       font-variant-numeric: tabular-nums;
-      min-width: 220px;
+      flex: 1 1 240px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .edit-hint {
       color: var(--muted);
       font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 34%;
+      flex-shrink: 1;
+    }
+    .weights-legend {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      width: 245px;
+      max-height: 54%;
+      overflow-y: auto;
+      background: rgba(18, 20, 27, 0.90);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: var(--text);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 15;
+    }
+    .weights-legend.show { display: block; }
+    .weights-legend-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 11.5px;
+      color: #d6deee;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .weights-legend-clear {
+      font-size: 10.5px;
+      color: var(--accent);
+      cursor: pointer;
+      user-select: none;
+    }
+    .weights-legend-clear:hover { text-decoration: underline; }
+    .wl-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 5px;
+      border-radius: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .wl-row:hover { background: rgba(255, 255, 255, 0.08); }
+    .wl-row.active { background: rgba(79, 140, 255, 0.24); outline: 1px solid rgba(79, 140, 255, 0.6); }
+    .wl-row.pinned { background: rgba(255, 196, 64, 0.22); outline: 1px solid rgba(255, 196, 64, 0.8); }
+    .wl-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.65);
+    }
+    .wl-name {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wl-meta {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      flex-shrink: 0;
     }
     .badge {
       display: inline-block;
@@ -329,14 +416,15 @@
     <div class="single-wrap" id="singleWrap" style="display:none">
       <div class="edit-bar" id="editBar">
         <span class="edit-info" id="editInfo">Наведите на точку кости и перетащите</span>
+        <label class="chk" title="Показывать веса вершин мешей в режиме правки костей (круговые диаграммы и подсветка влияния, как в Spine)"><input type="checkbox" id="weightsChk" checked> Веса</label>
         <button id="undoBoneBtn" title="Отменить последнее перемещение (Ctrl+Z)">↶ Отменить</button>
         <button id="resetRigBtn" class="danger" title="Сбросить правки текущей позы">Сбросить позу</button>
         <button id="resetAllBtn" class="danger" title="Сбросить правки всех поз">Сбросить всё</button>
-        <span class="spacer"></span>
-        <span class="edit-hint">ЛКМ по точке — двигать · «+» или двойной клик — разделить · «×» / ПКМ / Del по добавленной — удалить · Пустое место — панорама</span>
+        <span class="edit-hint" title="ЛКМ по точке — двигать · «+» или двойной клик — разделить · «×» / ПКМ / Del по добавленной — удалить · Клик по кости в легенде весов — закрепить подсветку · Пустое место — панорама">ЛКМ — двигать · «+»/2×клик — разделить · Del — удалить · Панорама</span>
       </div>
       <div class="single-stage">
         <canvas id="singleCanvas"></canvas>
+        <div class="weights-legend" id="weightsLegend"></div>
       </div>
       <div class="single-bar">
         <button id="backGridBtn">← К сетке</button>
@@ -379,6 +467,8 @@
     const singleWrap = document.getElementById('singleWrap');
     const editBar = document.getElementById('editBar');
     const editInfo = document.getElementById('editInfo');
+    const weightsChk = document.getElementById('weightsChk');
+    const weightsLegend = document.getElementById('weightsLegend');
     const undoBoneBtn = document.getElementById('undoBoneBtn');
     const resetRigBtn = document.getElementById('resetRigBtn');
     const resetAllBtn = document.getElementById('resetAllBtn');
@@ -402,6 +492,9 @@
       showBones: false,
       showIk: true,
       editBones: false,
+      showWeights: true,
+      selectedWeightBone: null,
+      lastWeightsLegendSig: '',
       lastValidatorSig: '',
       pma: false,
       selectedAnim: null,
@@ -921,6 +1014,194 @@
       return best;
     }
 
+    // Spine-style палитра цветов костей для визуализации весов (высокий контраст, детерминированная)
+    const SPINE_WEIGHT_PALETTE = [
+      '#ff4d6d', '#38bdf8', '#4ade80', '#fbbf24', '#c084fc', '#fb923c',
+      '#2dd4bf', '#f472b6', '#a3e635', '#60a5fa', '#facc15', '#e879f9',
+      '#34d399', '#f87171', '#818cf8', '#22d3ee', '#fdba74', '#86efac',
+    ];
+    function getBoneWeightColor(boneName, fallbackIdx = 0) {
+      let h = 2166136261;
+      for (let i = 0; i < boneName.length; i++) {
+        h ^= boneName.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const idx = Math.abs(h + fallbackIdx) % SPINE_WEIGHT_PALETTE.length;
+      return SPINE_WEIGHT_PALETTE[idx];
+    }
+
+    function hexToRgba(hex, a) {
+      const n = parseInt(hex.slice(1), 16);
+      const r = (n >> 16) & 255;
+      const g = (n >> 8) & 255;
+      const b = n & 255;
+      return `rgba(${r}, ${g}, ${b}, ${a})`;
+    }
+
+    function drawMeshWeightsOverlay(ctx, skeleton, scale, rigName, focusBoneName) {
+      const drawOrder = skeleton.drawOrder;
+      const boneStats = new Map(); // boneName -> { color, verts, maxW, boneIdx }
+      const focusIdx = focusBoneName
+        ? skeleton.bones.findIndex(b => b.data.name === focusBoneName)
+        : -1;
+
+      for (let i = 0; i < drawOrder.length; i++) {
+        const slot = drawOrder[i];
+        const att = slot.getAttachment();
+        if (!(att instanceof spine.MeshAttachment) || !att.bones) continue;
+
+        const len = att.worldVerticesLength;
+        ensureTempVerts(len);
+        att.computeWorldVertices(slot, 0, len, tempVerts, 0, 2);
+
+        const nVerts = len >> 1;
+        const bm = att.bones;
+        const vt = att.vertices;
+        const tris = att.triangles;
+
+        // Декодируем веса для каждой вершины меша
+        const vertInfluences = new Array(nVerts);
+        const focusWeights = focusIdx >= 0 ? new Float32Array(nVerts) : null;
+        let meshHasFocus = false;
+
+        let bPtr = 0;
+        let vPtr = 0;
+        for (let v = 0; v < nVerts; v++) {
+          const cnt = bm[bPtr++];
+          const infl = [];
+          for (let j = 0; j < cnt; j++) {
+            const bIdx = bm[bPtr++];
+            const w = vt[vPtr + 2];
+            vPtr += 3;
+            const bone = skeleton.bones[bIdx];
+            const bname = bone ? bone.data.name : ('#' + bIdx);
+            const col = getBoneWeightColor(bname, bIdx);
+            infl.push({ bIdx, bname, w, col });
+
+            let st = boneStats.get(bname);
+            if (!st) {
+              st = { name: bname, color: col, verts: 0, maxW: 0, bIdx };
+              boneStats.set(bname, st);
+            }
+            if (w >= 0.01) {
+              st.verts++;
+              if (w > st.maxW) st.maxW = w;
+            }
+            if (focusWeights && bIdx === focusIdx && w >= 0.01) {
+              focusWeights[v] = w;
+              meshHasFocus = true;
+            }
+          }
+          vertInfluences[v] = infl;
+        }
+
+        // 1. Тепловая заливка треугольников для выбранной/наведённой кости (как в Spine)
+        if (focusWeights && meshHasFocus) {
+          const fCol = getBoneWeightColor(focusBoneName, focusIdx);
+          ctx.save();
+          for (let t = 0; t < tris.length; t += 3) {
+            const a = tris[t], b = tris[t + 1], c = tris[t + 2];
+            const avgW = (focusWeights[a] + focusWeights[b] + focusWeights[c]) / 3;
+            if (avgW < 0.01) continue;
+            ctx.fillStyle = hexToRgba(fCol, 0.08 + 0.44 * avgW);
+            ctx.beginPath();
+            ctx.moveTo(tempVerts[a * 2], tempVerts[a * 2 + 1]);
+            ctx.lineTo(tempVerts[b * 2], tempVerts[b * 2 + 1]);
+            ctx.lineTo(tempVerts[c * 2], tempVerts[c * 2 + 1]);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 2. Сетка треугольников меша (wireframe)
+        ctx.save();
+        ctx.strokeStyle = (focusIdx >= 0 && meshHasFocus)
+          ? 'rgba(255, 255, 255, 0.36)'
+          : (focusIdx >= 0 ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 255, 255, 0.22)');
+        ctx.lineWidth = 0.9 / scale;
+        ctx.beginPath();
+        for (let t = 0; t < tris.length; t += 3) {
+          const i0 = tris[t] * 2, i1 = tris[t + 1] * 2, i2 = tris[t + 2] * 2;
+          ctx.moveTo(tempVerts[i0], tempVerts[i0 + 1]);
+          ctx.lineTo(tempVerts[i1], tempVerts[i1 + 1]);
+          ctx.lineTo(tempVerts[i2], tempVerts[i2 + 1]);
+          ctx.lineTo(tempVerts[i0], tempVerts[i0 + 1]);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Круговые диаграммы весов на каждой вершине (Spine Pie Charts)
+        ctx.save();
+        for (let v = 0; v < nVerts; v++) {
+          const infl = vertInfluences[v];
+          if (!infl || infl.length === 0) continue;
+          const vx = tempVerts[v * 2];
+          const vy = tempVerts[v * 2 + 1];
+          const fw = focusWeights ? focusWeights[v] : 0;
+          const isFocusVert = focusIdx >= 0 && fw >= 0.01;
+          const dimmed = focusIdx >= 0 && !isFocusVert;
+          const r = (isFocusVert ? (4.6 + 2.2 * fw) : (dimmed ? 3.0 : 4.2)) / scale;
+
+          ctx.globalAlpha = dimmed ? 0.25 : 0.96;
+          let ang = -Math.PI * 0.5;
+          if (infl.length === 1) {
+            ctx.beginPath();
+            ctx.arc(vx, vy, r, 0, Math.PI * 2);
+            ctx.fillStyle = infl[0].col;
+            ctx.fill();
+          } else {
+            for (let j = 0; j < infl.length; j++) {
+              const slice = infl[j].w * Math.PI * 2;
+              if (slice <= 0.001) continue;
+              ctx.beginPath();
+              ctx.moveTo(vx, vy);
+              ctx.arc(vx, vy, r, ang, ang + slice);
+              ctx.closePath();
+              ctx.fillStyle = infl[j].col;
+              ctx.fill();
+              ang += slice;
+            }
+          }
+          ctx.beginPath();
+          ctx.arc(vx, vy, r, 0, Math.PI * 2);
+          ctx.lineWidth = (isFocusVert ? 1.5 : 0.9) / scale;
+          ctx.strokeStyle = isFocusVert ? '#ffffff' : 'rgba(10, 12, 18, 0.85)';
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Обновляем плавающую легенду весов (без перерисовки DOM, если состав/фокус не изменился)
+      const list = Array.from(boneStats.values()).sort((a, b) => b.verts - a.verts);
+      const sig = rigName + '|' + (focusBoneName || '') + '|' + (state.selectedWeightBone || '') + '|'
+        + list.map(x => `${x.name}:${x.verts}:${Math.round(x.maxW * 100)}`).join(',');
+      if (sig !== state.lastWeightsLegendSig) {
+        state.lastWeightsLegendSig = sig;
+        if (list.length === 0) {
+          weightsLegend.innerHTML = '<div class="weights-legend-hdr"><span>Веса мешей (Spine)</span></div><div style="color:var(--muted);padding:2px 0;">В этой позе нет взвешенных мешей</div>';
+        } else {
+          const prefix = rigName && rigName !== 'root' ? (rigName + '_') : '';
+          const clearHtml = state.selectedWeightBone
+            ? '<span class="weights-legend-clear" data-clear="1">Сбросить выбор</span>'
+            : '<span style="color:var(--muted);font-weight:400;font-size:10.5px;">клик = закрепить</span>';
+          const rows = list.map(item => {
+            const shortName = prefix && item.name.startsWith(prefix) ? item.name.slice(prefix.length) : item.name;
+            const isPinned = state.selectedWeightBone === item.name;
+            const isActive = !isPinned && focusBoneName === item.name;
+            const cls = isPinned ? 'wl-row pinned' : (isActive ? 'wl-row active' : 'wl-row');
+            return `<div class="${cls}" data-bone="${item.name}" title="${item.name}: ${item.verts} вершин, макс. вес ${Math.round(item.maxW * 100)}%">`
+              + `<span class="wl-dot" style="background:${item.color}"></span>`
+              + `<span class="wl-name">${shortName}</span>`
+              + `<span class="wl-meta">${item.verts}v · ${Math.round(item.maxW * 100)}%</span>`
+              + `</div>`;
+          }).join('');
+          weightsLegend.innerHTML = `<div class="weights-legend-hdr"><span>Веса (${list.length} костей)</span>${clearHtml}</div>${rows}`;
+        }
+      }
+      weightsLegend.classList.add('show');
+    }
+
     function renderSkeleton(ctx, canvas, skeleton, bounds, camZoom = 1, panX = 0, panY = 0, isSingle = false) {
       const dpr = window.devicePixelRatio || 1;
       const w = canvas.clientWidth;
@@ -1000,6 +1281,18 @@
         }
       }
 
+      const showWeightsNow = isSingle && state.editBones && state.showWeights;
+      const focusWeightBone = showWeightsNow
+        ? (state.selectedWeightBone
+          || (state.dragHandle && state.dragHandle.primaryBone)
+          || (state.hoveredHandle && state.hoveredHandle.primaryBone)
+          || (state.hoveredSegment && state.hoveredSegment.boneName)
+          || null)
+        : null;
+      if (isSingle && !showWeightsNow) {
+        weightsLegend.classList.remove('show');
+      }
+
       let tooltipHandle = null;
       let plusSegment = null;
       const gapMarkers = [];
@@ -1009,6 +1302,10 @@
         const { info, items } = getRigBoneItems(skeleton, useSavedEdits);
         const { rigX, rigY, activeRigs } = info;
         const editingNow = isSingle && state.editBones && useSavedEdits;
+
+        if (showWeightsNow) {
+          drawMeshWeightsOverlay(ctx, skeleton, scale, info.rigName, focusWeightBone);
+        }
         const coordByName = {};
         for (const item of items) {
           coordByName[item.name] = item.coords;
@@ -1042,10 +1339,12 @@
           const isLeg = bname.includes('_leg_');
           const isArm = bname.includes('_arm_');
           const isProp = bname.includes('_dome') || bname.includes('_hood') || bname.includes('_prop_');
-          const col = isLeg ? 'rgba(80, 255, 160, 0.94)'
+          const defaultCol = isLeg ? 'rgba(80, 255, 160, 0.94)'
                     : isArm ? 'rgba(255, 200, 70, 0.96)'
                     : isProp ? 'rgba(220, 120, 255, 0.94)'
                     : 'rgba(80, 225, 255, 0.96)';
+          const col = showWeightsNow ? getBoneWeightColor(bname) : defaultCol;
+          const isWeightFocused = showWeightsNow && focusWeightBone === bname;
 
           // Тонкая связь с родителем + детектор разрывов внутри одной цепи конечностей
           if (item.parentName && coordByName[item.parentName]) {
@@ -1097,7 +1396,7 @@
               };
             }
             ctx.strokeStyle = isSegHovered ? '#ffffff' : col;
-            ctx.lineWidth = (isSegHovered ? 4.2 : (c.edited ? 3.2 : 2.6)) / scale;
+            ctx.lineWidth = (isSegHovered || isWeightFocused ? 4.4 : (c.edited ? 3.2 : 2.6)) / scale;
             ctx.beginPath();
             ctx.moveTo(x, y);
             ctx.lineTo(tx, ty);
@@ -2070,6 +2369,27 @@
     speedSelect.addEventListener('change', () => { state.speed = Number(speedSelect.value); });
     bonesChk.addEventListener('change', () => { state.showBones = bonesChk.checked; markGridDirty(); });
     ikChk.addEventListener('change', () => { state.showIk = ikChk.checked; markGridDirty(); });
+    weightsChk.addEventListener('change', () => {
+      state.showWeights = weightsChk.checked;
+      if (!state.showWeights) {
+        state.selectedWeightBone = null;
+        weightsLegend.classList.remove('show');
+      }
+      state.lastWeightsLegendSig = '';
+    });
+    weightsLegend.addEventListener('click', (e) => {
+      const clearBtn = e.target.closest('[data-clear]');
+      if (clearBtn) {
+        state.selectedWeightBone = null;
+        state.lastWeightsLegendSig = '';
+        return;
+      }
+      const row = e.target.closest('.wl-row[data-bone]');
+      if (!row) return;
+      const bname = row.getAttribute('data-bone');
+      state.selectedWeightBone = (state.selectedWeightBone === bname) ? null : bname;
+      state.lastWeightsLegendSig = '';
+    });
     validatorBtn.addEventListener('click', () => { validatorPanel.classList.toggle('show'); });
     validatorCloseBtn.addEventListener('click', () => { validatorPanel.classList.remove('show'); });
     editBonesBtn.addEventListener('click', () => setEditBones(!state.editBones));
@@ -2097,6 +2417,8 @@
     skinSelect.addEventListener('change', rebuildViews);
     singleAnimSelect.addEventListener('change', () => {
       state.selectedAnim = singleAnimSelect.value;
+      state.selectedWeightBone = null;
+      state.lastWeightsLegendSig = '';
       state.singleRunner = buildRunner(state.selectedAnim);
       syncTimelineUi(0);
       if (state.editBones && state.singleRunner) {
