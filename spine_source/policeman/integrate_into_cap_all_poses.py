@@ -94,7 +94,7 @@ def main():
     merged_skin.update(new_pol_skin)
 
     # 4. Clean Kep animations (strip old pol_* slot/bone tracks, hide new pol_* slots)
-    old_pol_anim_prefixes = ("police_", "lineup_all_3", "pose_1_fat", "pose_2_fit", "pose_3_marathon")
+    old_pol_anim_prefixes = ("police_", "lineup_all_3", "pose_1_fat", "pose_2_fit", "pose_3_marathon", "pol_fat_hold_hat", "pol_fit_hold_hat", "pol_marathon_hold_hat", "chase_")
     merged_anims = {}
     for aname, anim in cap["animations"].items():
         if aname.startswith(old_pol_anim_prefixes):
@@ -108,13 +108,130 @@ def main():
         clean_anim["slots"] = clean_slots
         merged_anims[aname] = clean_anim
 
-    # 5. Add all new Policeman v02 animations (hiding all Kep slots)
+    # 5. Add all new Policeman v02 animations (hiding all Kep slots so setup-pose Kep rigs at ±9000px never inflate bounds!)
     for aname, anim in pol["animations"].items():
         pa = copy.deepcopy(anim)
         pslots = pa.setdefault("slots", {})
         for ksn in kep_slot_names:
             pslots[ksn] = {"attachment": [{"time": 0.0, "name": None}]}
         merged_anims[aname] = pa
+
+    # 5b. Combined chase animation: fat cop holding hat (left) chasing running Kep (right)
+    # Time-stretch policeman tracks to match Kep's exact loop duration so neither freezes or stutters!
+    kep_run_name = "run_fast" if "run_fast" in merged_anims else ("run" if "run" in merged_anims else None)
+    if kep_run_name and "police_1_fat_hold_hat" in pol["animations"]:
+        def anim_duration(a):
+            mx = 0.0
+            for trk in a.get("bones", {}).values():
+                for kfs in trk.values():
+                    if kfs:
+                        mx = max(mx, float(kfs[-1].get("time", 0.0)))
+            for trk in a.get("slots", {}).values():
+                for kfs in trk.values():
+                    if kfs:
+                        mx = max(mx, float(kfs[-1].get("time", 0.0)))
+            return mx
+
+        def scale_anim_time(a, ratio):
+            for trk in a.get("bones", {}).values():
+                for kfs in trk.values():
+                    for kf in kfs:
+                        if "time" in kf:
+                            kf["time"] = round(float(kf["time"]) * ratio, 4)
+            for trk in a.get("slots", {}).values():
+                for kfs in trk.values():
+                    for kf in kfs:
+                        if "time" in kf:
+                            kf["time"] = round(float(kf["time"]) * ratio, 4)
+
+        def tile_anim(a, n_repeats, period):
+            """Repeat a looping Spine animation `n_repeats` times at its exact native speed."""
+            if n_repeats <= 1 or period <= 0:
+                return
+            for trk in a.get("bones", {}).values():
+                for kind, kfs in trk.items():
+                    if len(kfs) <= 1:
+                        continue
+                    tiled = []
+                    for r in range(n_repeats):
+                        t_off = r * period
+                        for idx, kf in enumerate(kfs):
+                            if r > 0 and idx == 0:
+                                continue  # avoid duplicate keyframe at boundary
+                            nk = copy.deepcopy(kf)
+                            nk["time"] = round(float(kf.get("time", 0.0)) + t_off, 4)
+                            tiled.append(nk)
+                    trk[kind] = tiled
+            for trk in a.get("slots", {}).values():
+                for kind, kfs in trk.items():
+                    if len(kfs) <= 1:
+                        continue
+                    tiled = []
+                    for r in range(n_repeats):
+                        t_off = r * period
+                        for idx, kf in enumerate(kfs):
+                            if r > 0 and idx == 0:
+                                continue
+                            nk = copy.deepcopy(kf)
+                            nk["time"] = round(float(kf.get("time", 0.0)) + t_off, 4)
+                            tiled.append(nk)
+                    trk[kind] = tiled
+
+        kep_run = copy.deepcopy(merged_anims[kep_run_name])
+        pol_hh = copy.deepcopy(pol["animations"]["police_1_fat_hold_hat"])
+        t_kep = anim_duration(kep_run)
+        t_pol = anim_duration(pol_hh)
+        # Both Kep and Policeman share unified base period (0.84s) — zero tiling or stretching needed.
+        if t_kep > 0 and t_pol > 0 and abs(t_kep - t_pol) > 0.005:
+            if abs(t_kep * 5.0 - t_pol * 6.0) < 0.02:
+                tile_anim(kep_run, 5, t_kep)
+                tile_anim(pol_hh, 6, t_pol)
+            else:
+                scale_anim_time(pol_hh, t_kep / t_pol)
+
+        chase_bones = {}
+        chase_slots = {}
+        # Move Kep's `root` translate/scale onto Kep's own root-children so `pol_fat` NEVER inherits Kep's bounce/squash!
+        # Compensate child Y by `by0 * sy` because `root.scale` originally pivoted at y=0, not at `by0`.
+        kep_root_trk = kep_run.get("bones", {}).pop("root", None)
+        for bn, trk in kep_run.get("bones", {}).items():
+            chase_bones[bn] = copy.deepcopy(trk)
+        kep_root_children = [b["name"] for b in old_kep_bones if b.get("parent") == "root"]
+        root_tr = kep_root_trk.get("translate", []) if kep_root_trk else []
+        root_sc = kep_root_trk.get("scale", []) if kep_root_trk else []
+        sc_by_t = {kf["time"]: kf for kf in root_sc}
+        for krc in kep_root_children:
+            if krc not in chase_bones:
+                continue
+            bt = chase_bones[krc]
+            base_tr = bt.get("translate", [{"time": 0.0, "x": 0.0, "y": 0.0}])
+            bx0 = base_tr[0].get("x", 0.0)
+            by0 = base_tr[0].get("y", 0.0)
+            if root_tr:
+                bt["translate"] = [
+                    {
+                        "time": kf["time"],
+                        "x": round(bx0 + kf.get("x", 0.0) + 280.0, 2),
+                        "y": round(by0 * sc_by_t.get(kf["time"], {}).get("y", 1.0) + kf.get("y", 0.0), 2),
+                    }
+                    for kf in root_tr
+                ]
+            else:
+                for kf in base_tr:
+                    kf["x"] = round(kf.get("x", 0.0) + 280.0, 2)
+                bt["translate"] = base_tr
+            if root_sc:
+                bt["scale"] = copy.deepcopy(root_sc)
+        for sn, trk in kep_run.get("slots", {}).items():
+            if not sn.startswith("pol_"):
+                chase_slots[sn] = copy.deepcopy(trk)
+        # Fat cop hold-hat tracks (keep at -320px left of center; setup_x=-520 so translate x=+200)
+        for bn, trk in pol_hh.get("bones", {}).items():
+            chase_bones[bn] = copy.deepcopy(trk)
+        chase_bones["pol_fat"] = {"translate": [{"time": 0.0, "x": 200.0, "y": 0.0}]}
+        for sn, trk in pol_hh.get("slots", {}).items():
+            chase_slots[sn] = copy.deepcopy(trk)
+        merged_anims["chase_kep_vs_fat_hat"] = {"bones": chase_bones, "slots": chase_slots}
 
     cap["bones"] = merged_bones
     cap["slots"] = merged_slots

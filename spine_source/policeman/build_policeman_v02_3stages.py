@@ -35,6 +35,8 @@ import build_kep_anatomical as bka  # noqa: E402
 import kep_animations as ka        # noqa: E402
 
 TEX_SCALE = 0.642  # Matches policeman height (~790-810 px) cleanly to Kep (756 px)
+BASE_RUN_T = 0.84  # Unified base run cycle matching Kep (`run` / `run_fast` = 0.84s); game controls tempo via timeScale
+KEP_GROUND_Y = -11.5  # Exact lowest foot vertex Y of Kep `run` / `run_fast` in Spine world space
 
 STAGES = [
     {
@@ -42,8 +44,8 @@ STAGES = [
         "rig": "pol_fat",
         "anim": "police_1_fat",
         "pose_prefix": "pose_1_fat",
-        "T": 0.70,
-        "bounce": 22.0,
+        "T": BASE_RUN_T,
+        "bounce": 25.0,
         "lean": -7.0,
         "leg_amp": 26.0,
         "knee_amp": 30.0,
@@ -51,14 +53,15 @@ STAGES = [
         "arm_el_amp": 12.0,
         "setup_x": -520.0,
         "has_medal": False,
+        "height_scale": 1.0,
     },
     {
         "slug": "stage2_fit",
         "rig": "pol_fit",
         "anim": "police_2_fit",
         "pose_prefix": "pose_2_fit",
-        "T": 0.60,
-        "bounce": 26.0,
+        "T": BASE_RUN_T,
+        "bounce": 28.0,
         "lean": -9.0,
         "leg_amp": 30.0,
         "knee_amp": 34.0,
@@ -66,14 +69,15 @@ STAGES = [
         "arm_el_amp": 13.5,
         "setup_x": 0.0,
         "has_medal": False,
+        "height_scale": 1.073,
     },
     {
         "slug": "stage3_marathon",
         "rig": "pol_marathon",
         "anim": "police_3_marathon",
         "pose_prefix": "pose_3_marathon",
-        "T": 0.52,
-        "bounce": 30.0,
+        "T": BASE_RUN_T,
+        "bounce": 16.0,
         "lean": -11.5,
         "leg_amp": 34.0,
         "knee_amp": 38.0,
@@ -81,26 +85,72 @@ STAGES = [
         "arm_el_amp": 15.0,
         "setup_x": 520.0,
         "has_medal": True,
+        "height_scale": 1.030,
     },
 ]
 
 # Slot draw order (bottom -> top)
+# arm_far_hat_back sits behind torso/head/hat; arm_far_hat_front (fingers) sits ABOVE hat!
+# Near arm + patch + epaulette sit ABOVE head & hat so the forward-pumping arm passes in front of the face!
 BASE_SLOTS = [
     ("p1_arm_far", "p1_arm_far", "arm_far"),
+    ("arm_far_hat_back", "arm_far_hat_back", "arm_far_hat_back"),
     ("p1_leg_far", "p1_leg_far", "leg_far"),
     ("p2_leg_far", "p2_leg_far", "leg_far"),
     ("pelvis", "pelvis", "pelvis"),
     ("p1_leg_near", "p1_leg_near", "leg_near"),
     ("p2_leg_near", "p2_leg_near", "leg_near"),
     ("torso", "torso", "torso"),
+    ("pocket_chest", "pocket_chest", "pocket_chest"),
+    ("pocket_lower", "pocket_lower", "pocket_lower"),
     ("belt", "belt", "belt_holster_radio"),
+    ("radio", "radio", "radio"),
+    ("buckle", "buckle", "buckle"),
     ("medal", "medal", "medal"),
     ("head", "head", "head"),
     ("hat", "hat", "hat"),
+    ("arm_far_hat_front", "arm_far_hat_front", "arm_far_hat_front"),
     ("p1_arm_near", "p1_arm_near", "arm_near"),
     ("p2_arm_near", "p2_arm_near", "arm_near"),
     ("patch", "patch", "patch"),
+    ("epaulette", "epaulette", "epaulette"),
 ]
+
+
+def _extract_epaulette(torso_im):
+    """Extract the near-shoulder epaulette (convex hull of gold stripes/button + red piping + black border)."""
+    import cv2
+
+    arr = np.array(torso_im)
+    h, w = arr.shape[:2]
+    a = arr[:, :, 3]
+    hsv = cv2.cvtColor(arr[:, :, :3], cv2.COLOR_RGB2HSV)
+    H, S, V = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+
+    roi = np.zeros((h, w), dtype=bool)
+    roi[:int(h * 0.28), :int(w * 0.50)] = True
+
+    gold = roi & (a > 128) & (H >= 14) & (H <= 36) & (S >= 100) & (V >= 120)
+    red = roi & (a > 128) & ((H <= 12) | (H >= 165)) & (S >= 90) & (V >= 70)
+    seed = (gold | red)
+    ys_s, xs_s = np.where(seed)
+    pts = np.column_stack([xs_s, ys_s]).astype(np.int32)
+    hull = cv2.convexHull(pts)
+    hull_mask = np.zeros((h, w), dtype=np.uint8)
+    cv2.fillConvexPoly(hull_mask, hull, 1)
+
+    k_out = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))
+    ep_full = (cv2.dilate(hull_mask, k_out) > 0) & (a > 20) & roi
+
+    ys, xs = np.where(ep_full)
+    pad = 2
+    x0, x1 = max(0, int(xs.min()) - pad), min(w, int(xs.max()) + pad + 1)
+    y0, y1 = max(0, int(ys.min()) - pad), min(h, int(ys.max()) + pad + 1)
+    crop = arr[y0:y1, x0:x1].copy()
+    cm = ep_full[y0:y1, x0:x1]
+    soft_a = cv2.GaussianBlur((cm.astype(np.float32) * 255.0), (3, 3), 0.7)
+    crop[:, :, 3] = np.minimum(crop[:, :, 3], np.clip(soft_a, 0, 255).astype(np.uint8))
+    return Image.fromarray(crop, "RGBA"), (x0, y0, x1 - x0, y1 - y0)
 
 
 def _find_patch_mask(im_rgba):
@@ -163,6 +213,60 @@ def _clean_sleeve_patch(im_rgba):
     return Image.fromarray(arr, "RGBA")
 
 
+def _clean_far_arm_patch(im_rgba):
+    """Remove the partial yellow/gold sleeve patch remnant on the upper-left edge of arm_far."""
+    import cv2
+
+    arr = np.array(im_rgba).copy()
+    h, w = arr.shape[:2]
+    a = arr[:, :, 3]
+    hsv = cv2.cvtColor(arr[:, :, :3], cv2.COLOR_RGB2HSV)
+    H, S, V = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+
+    # Restrict search strictly to the upper-left sleeve area (away from the peach fist on the right)
+    roi = np.zeros((h, w), dtype=bool)
+    roi[:int(h * 0.60), :int(w * 0.45)] = True
+    gold = roi & (a > 128) & (H >= 12) & (H <= 40) & (S >= 60) & (V >= 80)
+    if not gold.any():
+        return im_rgba
+
+    ys, xs = np.where(gold)
+    pts = np.column_stack([xs, ys]).astype(np.int32)
+    hull = cv2.convexHull(pts)
+    hull_mask = np.zeros((h, w), dtype=np.uint8)
+    cv2.fillConvexPoly(hull_mask, hull, 1)
+
+    # Dilate enough to cover the dark inner outline around the yellow patch edge
+    k_dil = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17))
+    patch_mask = (cv2.dilate(hull_mask, k_dil) > 0) & (a > 20) & roi
+
+    sil = (a > 20).astype(np.uint8)
+    dist = cv2.distanceTransform(sil, cv2.DIST_L2, 5)
+
+    # Sample local navy sleeve color from clean sleeve pixels just below/around the patch
+    k_ring = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (33, 33))
+    ring = (cv2.dilate(patch_mask.astype(np.uint8), k_ring) > 0) & (~patch_mask) & (dist >= 10.0) & roi
+    navy_ring = ring & (V >= 35) & (V <= 115) & (H >= 95) & (H <= 140)
+    if navy_ring.sum() < 20:
+        navy_ring = ring & (V >= 30)
+    fill_rgb = np.median(arr[navy_ring, :3], axis=0) if navy_ring.any() else np.array([33.0, 38.0, 68.0])
+
+    # Protect the outer black sleeve outline (dist >= 8.5 px)
+    erase = (patch_mask & (dist >= 8.5)).astype(np.float32)
+    feather = cv2.GaussianBlur(erase, (7, 7), 1.8)
+    feather = np.clip(feather * 1.2, 0.0, 1.0)
+    core = cv2.erode(erase, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    blend = np.maximum(feather, core)
+    # Also suppress any remaining warm/yellow pixels slightly closer to the outline (dist >= 6.5)
+    warm_rem = (patch_mask & (dist >= 6.5) & (H >= 10) & (H <= 45) & (S >= 45)).astype(np.float32)
+    blend = np.maximum(blend, cv2.GaussianBlur(warm_rem, (5, 5), 1.2))
+    blend = np.clip(blend, 0.0, 1.0)
+
+    for c in range(3):
+        arr[:, :, c] = np.clip(arr[:, :, c] * (1.0 - blend) + fill_rgb[c] * blend, 0, 255).astype(np.uint8)
+    return Image.fromarray(arr, "RGBA")
+
+
 def build_shared_patch_sprite():
     """Extract ONE clean upright police sleeve patch texture shared by all 3 policeman stages."""
     import cv2
@@ -189,7 +293,208 @@ def build_shared_patch_sprite():
     return patch_upright.resize((nw, nh), Image.Resampling.LANCZOS)
 
 
-def load_stage_sprites_and_layers(cfg):
+def _extract_torso_pocket_mask(arr, x0_f, y0_f, x1_f, y1_f):
+    """Find filled silhouette mask of a pocket outline inside normalized ROI on navy torso."""
+    import cv2
+
+    h, w = arr.shape[:2]
+    rx0, rx1 = int(w * x0_f), int(w * x1_f)
+    ry0, ry1 = int(h * y0_f), int(h * y1_f)
+    sub = arr[ry0:ry1, rx0:rx1]
+    a = sub[:, :, 3]
+    gray = cv2.cvtColor(sub[:, :, :3], cv2.COLOR_RGB2GRAY)
+    dark = (a > 128) & (gray < 28)
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+    closed = cv2.morphologyEx(dark.astype(np.uint8), cv2.MORPH_CLOSE, k)
+    n_lbl, lbls, stats, _ = cv2.connectedComponentsWithStats(closed)
+    full_mask = np.zeros((h, w), dtype=bool)
+    if n_lbl <= 1:
+        return full_mask
+    best_l = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    comp = (lbls == best_l).astype(np.uint8)
+    cnts, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    filled = np.zeros_like(comp)
+    cv2.drawContours(filled, cnts, -1, 1, thickness=cv2.FILLED)
+    filled = cv2.dilate(filled, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0
+    full_mask[ry0:ry1, rx0:rx1] = filled
+    return full_mask
+
+
+def _erase_torso_mask(im_rgba, mask_bool):
+    """Seamlessly erase a pocket/mark from navy torso using local surrounding navy cloth color."""
+    import cv2
+
+    if not mask_bool.any():
+        return im_rgba
+    arr = np.array(im_rgba).copy()
+    a = arr[:, :, 3]
+    sil = (a > 20).astype(np.uint8)
+    dist = cv2.distanceTransform(sil, cv2.DIST_L2, 5)
+    k_ring = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))
+    ring = (cv2.dilate(mask_bool.astype(np.uint8), k_ring) > 0) & (~mask_bool) & (dist >= 10.0)
+    hsv = cv2.cvtColor(arr[:, :, :3], cv2.COLOR_RGB2HSV)
+    navy_ring = ring & (hsv[:, :, 2] >= 42) & (hsv[:, :, 2] <= 115) & (hsv[:, :, 0] >= 95) & (hsv[:, :, 0] <= 140)
+    if navy_ring.sum() < 20:
+        navy_ring = ring & (hsv[:, :, 2] >= 35)
+    fill_rgb = np.median(arr[navy_ring, :3], axis=0) if navy_ring.any() else np.array([34.0, 41.0, 74.0])
+
+    erase = (cv2.dilate(mask_bool.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0) & (dist >= 8.0)
+    feather = cv2.GaussianBlur(erase.astype(np.float32), (7, 7), 1.8)
+    core = cv2.erode(erase.astype(np.float32), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    blend = np.clip(np.maximum(feather * 1.2, core), 0.0, 1.0)
+    for c in range(3):
+        arr[:, :, c] = np.clip(arr[:, :, c] * (1.0 - blend) + fill_rgb[c] * blend, 0, 255).astype(np.uint8)
+    return Image.fromarray(arr, "RGBA")
+
+
+def _clean_torso_pockets(im_rgba, is_fat):
+    """Remove baked-in chest & lower pockets from torso so shared movable pocket slots sit cleanly on top."""
+    arr = np.array(im_rgba)
+    if is_fat:
+        m_chest = _extract_torso_pocket_mask(arr, 0.45, 0.38, 0.705, 0.67)
+        m_lower = _extract_torso_pocket_mask(arr, 0.36, 0.62, 0.58, 0.85)
+    else:
+        m_chest = _extract_torso_pocket_mask(arr, 0.34, 0.36, 0.68, 0.56)
+        m_lower = _extract_torso_pocket_mask(arr, 0.25, 0.56, 0.50, 0.76)
+    out = _erase_torso_mask(im_rgba, m_chest | m_lower)
+    return out
+
+
+def _clean_belt_radio_and_buckle(im_rgba, slug):
+    """Clean old radio/pouch and old buckle from stage2_fit / stage3_marathon belts so the shared
+    stage1_fat radio and constant-size gold buckle mount cleanly on top with zero protruding edges."""
+    import cv2
+
+    if slug == "stage1_fat":
+        return im_rgba
+    arr = np.array(im_rgba).copy()
+    bh, bw = arr.shape[:2]
+    a = arr[:, :, 3]
+    hsv = cv2.cvtColor(arr[:, :, :3], cv2.COLOR_RGB2HSV)
+    H, S, V = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+
+    # Sample brown leather strap color
+    brown = (a > 128) & (H >= 4) & (H <= 20) & (S >= 75) & (V >= 45) & (V <= 155)
+    strap_rgb = np.median(arr[brown, :3], axis=0) if brown.any() else np.array([105.0, 56.0, 38.0])
+
+    # Erase old pouch/antenna sticking out above/below the strap in radio zone
+    if slug == "stage2_fit":
+        rx0, rx1 = int(bw * 0.41), int(bw * 0.65)
+        strap_y0, strap_y1 = int(bh * 0.37), int(bh * 0.60)
+        bk_x0 = int(bw * 0.72)
+    else:  # stage3_marathon
+        rx0, rx1 = int(bw * 0.45), int(bw * 0.71)
+        strap_y0, strap_y1 = int(bh * 0.34), int(bh * 0.57)
+        bk_x0 = int(bw * 0.77)
+
+    # Clear antenna & lower pouch outside the strap band in [rx0..rx1]
+    arr[:strap_y0, rx0:rx1, 3] = 0
+    arr[strap_y1:, rx0:rx1, 3] = 0
+    # Fill strap band inside [rx0..rx1] with clean brown strap + dark top/bottom borders
+    arr[strap_y0:strap_y1, rx0:rx1, :3] = strap_rgb.astype(np.uint8)
+    arr[strap_y0:strap_y1, rx0:rx1, 3] = 255
+    arr[strap_y0:strap_y0 + 7, rx0:rx1, :3] = 12
+    arr[strap_y1 - 7:strap_y1, rx0:rx1, :3] = 12
+
+    # Trim protruding old buckle edges on right side so constant-size pol_buckle covers cleanly
+    gold_old = (a > 20) & (H >= 13) & (H <= 36) & (S >= 75) & (V >= 95)
+    gold_old[:, :bk_x0] = False
+    if gold_old.any():
+        k_bk = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))
+        bk_erase = cv2.dilate(gold_old.astype(np.uint8), k_bk) > 0
+        # Above/below strap -> transparent; inside strap -> brown leather
+        outside_strap = np.ones((bh, bw), dtype=bool)
+        outside_strap[strap_y0:strap_y1 + 10, :] = False
+        arr[bk_erase & outside_strap, 3] = 0
+        arr[bk_erase & (~outside_strap), :3] = strap_rgb.astype(np.uint8)
+
+    return Image.fromarray(arr, "RGBA")
+
+
+def build_shared_uniform_props():
+    """Extract 4 shared uniform sprites from stage1_fat at constant TEX_SCALE (same design & size across all 3 stages!):
+    - pol_pocket_chest: full chest pocket with flap & button
+    - pol_pocket_lower: diagonal lower welt pocket
+    - pol_radio: fat-stage walkie-talkie with screen, speaker grilles & antenna
+    - pol_buckle: constant-size gold belt buckle
+    Returns (sprites_dict, fat_centers_dict) where fat_centers are pixel centers in stage1_fat torso/belt coords.
+    """
+    import cv2
+
+    s1 = PARTS_DIR / "stage1_fat" / "phase_1_from_psd"
+    fat_t = np.array(Image.open(s1 / "torso.png").convert("RGBA"))
+    fat_b = np.array(Image.open(s1 / "belt_holster_radio.png").convert("RGBA"))
+    bh, bw = fat_b.shape[:2]
+
+    def crop_masked(arr, mask, pad=3):
+        ys, xs = np.where(mask)
+        h, w = arr.shape[:2]
+        x0, x1 = max(0, int(xs.min()) - pad), min(w, int(xs.max()) + pad + 1)
+        y0, y1 = max(0, int(ys.min()) - pad), min(h, int(ys.max()) + pad + 1)
+        crop = arr[y0:y1, x0:x1].copy()
+        m = cv2.GaussianBlur(mask[y0:y1, x0:x1].astype(np.float32) * 255.0, (3, 3), 0.7)
+        crop[:, :, 3] = np.minimum(crop[:, :, 3], np.clip(m, 0, 255).astype(np.uint8))
+        im = Image.fromarray(crop, "RGBA")
+        nw = max(4, int(round(im.width * TEX_SCALE)))
+        nh = max(4, int(round(im.height * TEX_SCALE)))
+        return im.resize((nw, nh), Image.Resampling.LANCZOS), ((x0 + x1) * 0.5, (y0 + y1) * 0.5)
+
+    # 1. Chest pocket (tight right edge 0.702 avoids jacket crease lines)
+    m_chest = _extract_torso_pocket_mask(fat_t, 0.45, 0.38, 0.702, 0.67)
+    im_chest, c_chest = crop_masked(fat_t, m_chest, pad=3)
+
+    # 2. Lower diagonal pocket
+    m_lower = _extract_torso_pocket_mask(fat_t, 0.36, 0.62, 0.58, 0.85)
+    im_lower, c_lower = crop_masked(fat_t, m_lower, pad=3)
+
+    # 3. Radio (cleanly separated from brown belt & black strap border whiskers)
+    hsv_b = cv2.cvtColor(fat_b[:, :, :3], cv2.COLOR_RGB2HSV)
+    Hb, Sb, Vb = hsv_b[:, :, 0], hsv_b[:, :, 1], hsv_b[:, :, 2]
+    ab = fat_b[:, :, 3]
+    r_roi = np.zeros((bh, bw), dtype=bool)
+    r_roi[:, int(bw * 0.42):int(bw * 0.63)] = True
+    radio_core = r_roi & (ab > 128) & (Sb < 55) & (Vb < 165)
+    # Open slightly to strip thin horizontal belt-outline whiskers, then close to keep antenna attached
+    radio_clean = cv2.morphologyEx(radio_core.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    radio_clean = cv2.morphologyEx(radio_clean, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    n_lbl, lbls, stats, _ = cv2.connectedComponentsWithStats(radio_clean)
+    best_l = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    r_comp = (lbls == best_l).astype(np.uint8)
+    cnts, _ = cv2.findContours(r_comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    r_fill = np.zeros((bh, bw), dtype=np.uint8)
+    cv2.drawContours(r_fill, cnts, -1, 1, thickness=cv2.FILLED)
+    is_brown = (Hb >= 4) & (Hb <= 22) & (Sb >= 65) & (Vb >= 42)
+    m_radio = (cv2.dilate(r_fill, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0) & (ab > 20) & (~is_brown)
+    im_radio, c_radio = crop_masked(fat_b, m_radio, pad=2)
+
+    # 4. Gold belt buckle (constant size across all 3 stages!)
+    bk_roi = np.zeros((bh, bw), dtype=bool)
+    bk_roi[:, int(bw * 0.72):int(bw * 0.96)] = True
+    gold_bk = bk_roi & (ab > 128) & (Hb >= 14) & (Hb <= 34) & (Sb >= 85) & (Vb >= 110)
+    ys_g, xs_g = np.where(gold_bk)
+    hull_g = cv2.convexHull(np.column_stack([xs_g, ys_g]).astype(np.int32))
+    bk_hull = np.zeros((bh, bw), dtype=np.uint8)
+    cv2.fillConvexPoly(bk_hull, hull_g, 1)
+    bk_outer = (cv2.dilate(bk_hull, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17))) > 0) & (bk_hull == 0)
+    m_buckle = ((bk_hull > 0) | (bk_outer & (Vb < 45))) & (ab > 20) & bk_roi
+    im_buckle, c_buckle = crop_masked(fat_b, m_buckle, pad=2)
+
+    props = {
+        "pol_pocket_chest": im_chest,
+        "pol_pocket_lower": im_lower,
+        "pol_radio": im_radio,
+        "pol_buckle": im_buckle,
+    }
+    fat_centers = {
+        "pocket_chest": c_chest,
+        "pocket_lower": c_lower,
+        "radio": c_radio,
+        "buckle": c_buckle,
+    }
+    return props, fat_centers
+
+
+def load_stage_sprites_and_layers(cfg, shared_props=None, fat_prop_centers=None):
     """Load scaled sprites from parts/<slug>/psd_layout.json and align phase_2 to phase_1 torso."""
     slug = cfg["slug"]
     rig = cfg["rig"]
@@ -229,6 +534,7 @@ def load_stage_sprites_and_layers(cfg):
     if cfg["has_medal"]:
         wanted.append(("medal", p1, "medal", 0.0, 0.0))
 
+    sc = TEX_SCALE * cfg.get("height_scale", 1.0)
     layers = {}
     sprites = {}
     for key, src_map, src_name, ox, oy in wanted:
@@ -240,26 +546,38 @@ def load_stage_sprites_and_layers(cfg):
             m_meta = json.loads((m_dir / "psd_layout.json").read_text(encoding="utf-8"))
             m_info = m_meta["phases"]["phase_1"]["layers"]["torso"]
             im = Image.open(m_dir / m_info["file"]).convert("RGBA")
+            im = _clean_torso_pockets(im, is_fat=False)
             x_px = info["xy"][0] + info["size"][0] - m_info["size"][0] + ox
             y_px = info["xy"][1] + oy
             src_w, src_h = m_info["size"]
         else:
             im = Image.open(sdir / info["file"]).convert("RGBA")
-            if key in ("p1_arm_near", "p2_arm_near"):
+            orig_patch_xy = None
+            if key == "torso":
+                im = _clean_torso_pockets(im, is_fat=(slug == "stage1_fat"))
+            elif key == "belt":
+                im = _clean_belt_radio_and_buckle(im, slug)
+            elif key in ("p1_arm_near", "p2_arm_near"):
+                pm = _find_patch_mask(im)
+                if pm.any():
+                    pys, pxs = np.where(pm)
+                    orig_patch_xy = (float(pxs.mean()), float(pys.mean()))
                 im = _clean_sleeve_patch(im)
+            elif key == "p1_arm_far":
+                im = _clean_far_arm_patch(im)
             x_px = info["xy"][0] + ox
             y_px = info["xy"][1] + oy
             src_w, src_h = info["size"]
-        nw = max(4, int(round(im.width * TEX_SCALE)))
-        nh = max(4, int(round(im.height * TEX_SCALE)))
+        nw = max(4, int(round(im.width * sc)))
+        nh = max(4, int(round(im.height * sc)))
         im_sc = im.resize((nw, nh), Image.Resampling.LANCZOS)
         att_name = f"{rig}_{key}"
         sprites[att_name] = im_sc
 
         cx = x_px + src_w * 0.5
         cy = y_px + src_h * 0.5
-        tx = (cx - center_x) * TEX_SCALE
-        ty = (foot_y - cy) * TEX_SCALE
+        tx = (cx - center_x) * sc
+        ty = (foot_y - cy) * sc
         layers[key] = {
             "att": att_name,
             "im": im_sc,
@@ -273,6 +591,148 @@ def load_stage_sprites_and_layers(cfg):
             "y0": float(ty - nh * 0.5),
             "y1": float(ty + nh * 0.5),
         }
+        if key in ("p1_arm_near", "p2_arm_near") and orig_patch_xy is not None:
+            px_sp = (x_px + orig_patch_xy[0] - center_x) * sc
+            py_sp = (foot_y - (y_px + orig_patch_xy[1])) * sc
+            layers[key]["orig_patch_sp"] = np.array([px_sp, py_sp], dtype=float)
+
+        # Extract near-shoulder epaulette from torso as an independent seam-hider layer
+        if key == "torso":
+            ep_im, (ex0, ey0, ew, eh) = _extract_epaulette(im)
+            enw = max(4, int(round(ep_im.width * sc)))
+            enh = max(4, int(round(ep_im.height * sc)))
+            ep_sc = ep_im.resize((enw, enh), Image.Resampling.LANCZOS)
+            ep_att = f"{rig}_epaulette"
+            sprites[ep_att] = ep_sc
+            ecx = x_px + ex0 + ew * 0.5
+            ecy = y_px + ey0 + eh * 0.5
+            etx = (ecx - center_x) * sc
+            ety = (foot_y - ecy) * sc
+            layers["epaulette"] = {
+                "att": ep_att,
+                "im": ep_sc,
+                "tx": float(etx),
+                "ty": float(ety),
+                "rot": 0.0,
+                "sx": 1.0,
+                "sy": 1.0,
+                "x0": float(etx - enw * 0.5),
+                "x1": float(etx + enw * 0.5),
+                "y0": float(ety - enh * 0.5),
+                "y1": float(ety + enh * 0.5),
+            }
+
+    # Load shared 2-layer hold-hat far arm sprites (back: behind torso/hat, front: fingers over hat)
+    hh_meta_path = PARTS_DIR / "shared" / "arm_far_hat_meta.json"
+    if hh_meta_path.exists():
+        hh_meta = json.loads(hh_meta_path.read_text(encoding="utf-8"))
+        ref_hat_xy = hh_meta["ref_hat_xy"]
+        ref_hat_sz = hh_meta["ref_hat_size"]
+        ref_hat_cx = ref_hat_xy[0] + ref_hat_sz[0] * 0.5
+        ref_hat_cy = ref_hat_xy[1] + ref_hat_sz[1] * 0.5
+
+        st_hat_xy = p1["hat"]["xy"]
+        st_hat_sz = p1["hat"]["size"]
+        st_hat_cx = st_hat_xy[0] + st_hat_sz[0] * 0.5
+        st_hat_cy = st_hat_xy[1] + st_hat_sz[1] * 0.5
+        hat_rel_sc = st_hat_sz[0] / max(1.0, float(ref_hat_sz[0]))
+
+        for part_key, layer_key in (("back", "arm_far_hat_back"), ("front", "arm_far_hat_front")):
+            pinfo = hh_meta[part_key]
+            im_hh = Image.open(PARTS_DIR / "shared" / pinfo["file"]).convert("RGBA")
+            px0, py0 = pinfo["xy"]
+            pw, ph = pinfo["size"]
+            # Map relative to this stage's hat center & scale
+            pcx_ref = px0 + pw * 0.5
+            pcy_ref = py0 + ph * 0.5
+            cx = st_hat_cx + (pcx_ref - ref_hat_cx) * hat_rel_sc
+            cy = st_hat_cy + (pcy_ref - ref_hat_cy) * hat_rel_sc
+            nw = max(4, int(round(pw * hat_rel_sc * sc)))
+            nh = max(4, int(round(ph * hat_rel_sc * sc)))
+            im_sc = im_hh.resize((nw, nh), Image.Resampling.LANCZOS)
+            att_name = f"{rig}_{layer_key}"
+            sprites[att_name] = im_sc
+            tx = (cx - center_x) * sc
+            ty = (foot_y - cy) * sc
+            layers[layer_key] = {
+                "att": att_name,
+                "im": im_sc,
+                "tx": float(tx),
+                "ty": float(ty),
+                "rot": 0.0,
+                "sx": 1.0,
+                "sy": 1.0,
+                "x0": float(tx - nw * 0.5),
+                "x1": float(tx + nw * 0.5),
+                "y0": float(ty - nh * 0.5),
+                "y1": float(ty + nh * 0.5),
+            }
+
+    # Mount 4 shared constant-design uniform props (chest pocket, lower pocket, radio, constant-size buckle)
+    if shared_props and fat_prop_centers:
+        t_lay = layers["torso"]
+        b_lay = layers["belt"]
+        tw_sp, th_sp = t_lay["x1"] - t_lay["x0"], t_lay["y1"] - t_lay["y0"]
+        bw_sp, bh_sp = b_lay["x1"] - b_lay["x0"], b_lay["y1"] - b_lay["y0"]
+
+        # Exact vector from lower pocket -> chest pocket on stage1_fat sketch (in Spine px),
+        # reused across all 3 stages so pocket spacing is 100% identical in every variation.
+        fat_pocket_dx = (fat_prop_centers["pocket_chest"][0] - fat_prop_centers["pocket_lower"][0]) * TEX_SCALE
+        fat_pocket_dy = (fat_prop_centers["pocket_lower"][1] - fat_prop_centers["pocket_chest"][1]) * TEX_SCALE
+
+        if slug == "stage1_fat":
+            t_info = p1["torso"]
+            b_info = p1["belt_holster_radio"]
+            def to_sp(base_xy, local_c):
+                return (
+                    (base_xy[0] + local_c[0] - center_x) * sc,
+                    (foot_y - (base_xy[1] + local_c[1])) * sc,
+                )
+            prop_pos = {
+                "pocket_chest": to_sp(t_info["xy"], fat_prop_centers["pocket_chest"]),
+                "pocket_lower": to_sp(t_info["xy"], fat_prop_centers["pocket_lower"]),
+                "radio": to_sp(b_info["xy"], fat_prop_centers["radio"]),
+                "buckle": to_sp(b_info["xy"], fat_prop_centers["buckle"]),
+            }
+        elif slug == "stage2_fit":
+            chest_pos = (t_lay["x0"] + tw_sp * 0.545, t_lay["y0"] + th_sp * 0.545)
+            prop_pos = {
+                "pocket_chest": chest_pos,
+                "pocket_lower": (chest_pos[0] - fat_pocket_dx, chest_pos[1] - fat_pocket_dy),
+                "radio": (b_lay["x0"] + bw_sp * 0.53, b_lay["y0"] + bh_sp * 0.54),
+                "buckle": (b_lay["x0"] + bw_sp * 0.84, b_lay["y0"] + bh_sp * 0.49),
+            }
+        else:  # stage3_marathon
+            chest_pos = (t_lay["x0"] + tw_sp * 0.545, t_lay["y0"] + th_sp * 0.545)
+            prop_pos = {
+                "pocket_chest": chest_pos,
+                "pocket_lower": (chest_pos[0] - fat_pocket_dx, chest_pos[1] - fat_pocket_dy),
+                "radio": (b_lay["x0"] + bw_sp * 0.58, b_lay["y0"] + bh_sp * 0.55),
+                "buckle": (b_lay["x0"] + bw_sp * 0.89, b_lay["y0"] + bh_sp * 0.51),
+            }
+
+        for lkey, att_name in (
+            ("pocket_chest", "pol_pocket_chest"),
+            ("pocket_lower", "pol_pocket_lower"),
+            ("radio", "pol_radio"),
+            ("buckle", "pol_buckle"),
+        ):
+            im_p = shared_props[att_name]
+            px, py = prop_pos[lkey]
+            pw, ph = im_p.width, im_p.height
+            layers[lkey] = {
+                "att": att_name,
+                "im": im_p,
+                "tx": float(px),
+                "ty": float(py),
+                "rot": 0.0,
+                "sx": 1.0,
+                "sy": 1.0,
+                "x0": float(px - pw * 0.5),
+                "x1": float(px + pw * 0.5),
+                "y0": float(py - ph * 0.5),
+                "y1": float(py + ph * 0.5),
+            }
 
     return layers, sprites
 
@@ -400,12 +860,20 @@ def build_stage_anatomy(cfg, layers):
             (f"{cname}{sf}", pts[i], pts[i + 1]) for i, sf in enumerate(sffx)
         ]
 
-    medal_seg = None
+    medal_segs = None
     if cfg["has_medal"]:
         m = layers["medal"]
-        m_top = np.array([m["tx"], m["y1"] - 10.0], dtype=float)
-        m_bot = np.array([m["tx"], m["y0"] + 16.0], dtype=float)
-        medal_seg = ("medal", "chest", m_top, m_bot)
+        mw = m["x1"] - m["x0"]
+        mh = m["y1"] - m["y0"]
+        m_top = np.array([m["x0"] + 0.46 * mw, m["y1"] - 0.12 * mh], dtype=float)
+        m_mid = np.array([m["x0"] + 0.58 * mw, m["y1"] - 0.40 * mh], dtype=float)
+        m_clasp = np.array([m["x0"] + 0.68 * mw, m["y1"] - 0.63 * mh], dtype=float)
+        m_bot = np.array([m["x0"] + 0.68 * mw, m["y0"] + 0.06 * mh], dtype=float)
+        medal_segs = [
+            ("medal", m_top, m_mid),
+            ("medal_mid", m_mid, m_clasp),
+            ("medal_disc", m_clasp, m_bot),
+        ]
 
     return {
         "cfg": cfg,
@@ -419,10 +887,11 @@ def build_stage_anatomy(cfg, layers):
             "head_tip": head_tip,
             "hat": hat_p,
             "hat_tip": hat_tip,
+            "arm_f_sh": arm_f_sh,
         },
         "chains": chains,
         "chain_segments": chain_segments,
-        "medal_seg": medal_seg,
+        "medal_segs": medal_segs,
     }
 
 
@@ -636,6 +1105,158 @@ def build_anchored_limb_mesh(rig, layer, segs, bind, bone_index,
     }
 
 
+def build_medal_weighted_mesh(rig, layer, medal_segs, bind, bone_index):
+    """Build soft-ribbon + rigid-disc weighted Spine 3.8 MeshAttachment for marathon medal:
+    - Top collar straps (v_frac <= 0.18): 100% anchored to `{rig}_chest` (torso).
+    - Mid V-ribbon (0.18..0.62): smooth fabric bend across `chest -> medal -> medal_mid -> medal_disc`.
+    - Round gold medallion disc (v_frac >= 0.63): 100% rigid on `{rig}_medal_disc` (zero warping!).
+    """
+    im = layer["im"]
+    w, h = im.size
+    alpha = np.array(im)[:, :, 3]
+    extra_pts = []
+    for _, p0, p1 in medal_segs:
+        q0 = np.asarray(bka.spine_to_local_px(layer, p0[0], p0[1]), float)
+        q1 = np.asarray(bka.spine_to_local_px(layer, p1[0], p1[1]), float)
+        extra_pts.extend([tuple(q0 * (1 - t) + q1 * t) for t in np.linspace(0, 1, 5)])
+
+    points, tris, hull = make_mesh_safe(alpha, extra_pts)
+    names = [f"{rig}_chest", f"{rig}_medal", f"{rig}_medal_mid", f"{rig}_medal_disc"]
+    mh = max(1e-3, layer["y1"] - layer["y0"])
+
+    weights = np.zeros((len(points), 4), dtype=float)
+    v_fracs = np.zeros(len(points), dtype=float)
+    for i, (qx, qy) in enumerate(points):
+        p = bka.local_px_to_spine(layer, qx, qy)
+        vf = float(np.clip((layer["y1"] - p[1]) / mh, 0.0, 1.0))
+        v_fracs[i] = vf
+        if vf <= 0.18:
+            weights[i] = [1.0, 0.0, 0.0, 0.0]
+        elif vf < 0.42:
+            t = ka._smoothstep((vf - 0.18) / (0.42 - 0.18))
+            weights[i] = [1.0 - t, t, 0.0, 0.0]
+        elif vf < 0.56:
+            t = ka._smoothstep((vf - 0.42) / (0.56 - 0.42))
+            weights[i] = [0.0, 1.0 - t, t, 0.0]
+        elif vf < 0.63:
+            t = ka._smoothstep((vf - 0.56) / (0.63 - 0.56))
+            weights[i] = [0.0, 0.0, 1.0 - t, t]
+        else:
+            weights[i] = [0.0, 0.0, 0.0, 1.0]
+
+    # Smooth ribbon weights slightly while keeping the gold medallion disc 100% rigid
+    nbr = [set() for _ in points]
+    for tri in tris:
+        for a, b in zip(tri, tri[1:] + tri[:1]):
+            if math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]) < 45:
+                nbr[a].add(b)
+                nbr[b].add(a)
+    for _ in range(2):
+        smoothed = 0.65 * weights + 0.35 * np.array([
+            weights[list(ns)].mean(axis=0) if ns else weights[i]
+            for i, ns in enumerate(nbr)
+        ])
+        ribbon_mask = v_fracs < 0.62
+        weights[ribbon_mask] = smoothed[ribbon_mask]
+
+    inv = [np.linalg.inv(bind[n]) for n in names]
+    verts = []
+    for (qx, qy), ws in zip(points, weights):
+        p = bka.local_px_to_spine(layer, qx, qy)
+        ids = [i for i in np.argsort(-ws)[:4] if ws[i] >= 0.02]
+        if not ids:
+            ids = [int(np.argmax(ws))]
+        total = float(ws[ids].sum())
+        verts.append(len(ids))
+        for k in ids:
+            q = inv[k] @ np.r_[p, 1.0]
+            verts.extend([bone_index[names[k]], round(float(q[0]), 4), round(float(q[1]), 4), round(float(ws[k] / total), 6)])
+
+    return {
+        "type": "mesh",
+        "path": layer["att"],
+        "width": w,
+        "height": h,
+        "uvs": [round(v, 6) for qx, qy in points for v in (qx / w, qy / h)],
+        "triangles": [int(i) for tri in tris for i in tri],
+        "vertices": verts,
+        "hull": hull,
+        "edges": [v for i in range(hull) for v in (2 * i, 2 * ((i + 1) % hull))],
+    }
+
+
+def build_hold_hat_sleeve_mesh(rig, layer, bind, bone_index):
+    """Build 2-anchor weighted Spine 3.8 MeshAttachment for `arm_far_hat_back`:
+    - Lower shoulder region (v_up <= 0.28): 100% anchored to `{rig}_chest` (never detaches from torso).
+    - Mid elbow bend (0.28..0.68): blends through `{rig}_arm_far_hat_mid` (subtle springy elbow flex).
+    - Upper wrist & palm seam (v_up >= 0.72): 100% anchored to `{rig}_hat` -> 0.000 px seam gap with
+      `arm_far_hat_front` (fingers over hat, also on `{rig}_hat`)!
+    """
+    im = layer["im"]
+    w, h = im.size
+    alpha = np.array(im)[:, :, 3]
+    points, tris, hull = make_mesh_safe(alpha)
+    names = [f"{rig}_chest", f"{rig}_arm_far_hat_mid", f"{rig}_hat"]
+    lh = max(1e-3, layer["y1"] - layer["y0"])
+
+    weights = np.zeros((len(points), 3), dtype=float)
+    v_ups = np.zeros(len(points), dtype=float)
+    for i, (qx, qy) in enumerate(points):
+        p = bka.local_px_to_spine(layer, qx, qy)
+        # v_up = 0 at bottom (shoulder), 1 at top (wrist/palm seam on hat)
+        vu = float(np.clip((p[1] - layer["y0"]) / lh, 0.0, 1.0))
+        v_ups[i] = vu
+        if vu <= 0.22:
+            weights[i] = [1.0, 0.0, 0.0]
+        elif vu < 0.50:
+            t = ka._smoothstep((vu - 0.22) / (0.50 - 0.22))
+            weights[i] = [1.0 - t, t, 0.0]
+        elif vu < 0.74:
+            t = ka._smoothstep((vu - 0.50) / (0.74 - 0.50))
+            weights[i] = [0.0, 1.0 - t, t]
+        else:
+            weights[i] = [0.0, 0.0, 1.0]
+
+    nbr = [set() for _ in points]
+    for tri in tris:
+        for a, b in zip(tri, tri[1:] + tri[:1]):
+            if math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]) < 45:
+                nbr[a].add(b)
+                nbr[b].add(a)
+    for _ in range(3):
+        sm = 0.65 * weights + 0.35 * np.array([
+            weights[list(ns)].mean(axis=0) if ns else weights[i]
+            for i, ns in enumerate(nbr)
+        ])
+        mid_mask = (v_ups > 0.18) & (v_ups < 0.74)
+        weights[mid_mask] = sm[mid_mask]
+
+    inv = [np.linalg.inv(bind[n]) for n in names]
+    verts = []
+    for (qx, qy), ws in zip(points, weights):
+        p = bka.local_px_to_spine(layer, qx, qy)
+        ids = [i for i in np.argsort(-ws)[:3] if ws[i] >= 0.02]
+        if not ids:
+            ids = [int(np.argmax(ws))]
+        total = float(ws[ids].sum())
+        verts.append(len(ids))
+        for k in ids:
+            q = inv[k] @ np.r_[p, 1.0]
+            verts.extend([bone_index[names[k]], round(float(q[0]), 4), round(float(q[1]), 4), round(float(ws[k] / total), 6)])
+
+    return {
+        "type": "mesh",
+        "path": layer["att"],
+        "width": w,
+        "height": h,
+        "uvs": [round(v, 6) for qx, qy in points for v in (qx / w, qy / h)],
+        "triangles": [int(i) for tri in tris for i in tri],
+        "vertices": verts,
+        "hull": hull,
+        "edges": [v for i in range(hull) for v in (2 * i, 2 * ((i + 1) % hull))],
+    }
+
+
 def build_skeleton(anatomies, patch_im):
     bones = [{"name": "root"}]
     slots = []
@@ -669,9 +1290,18 @@ def build_skeleton(anatomies, patch_im):
         add_bone(bones, world_map, f"{rig}_head", f"{rig}_neck", head_p, head_tip, transform="noScale")
         add_bone(bones, world_map, f"{rig}_hat", f"{rig}_head", hat_p, hat_tip, transform="noScale")
 
-        if an["medal_seg"] is not None:
-            _, _, m0, m1 = an["medal_seg"]
-            add_bone(bones, world_map, f"{rig}_medal", f"{rig}_chest", m0, m1, transform="noScale")
+        if "arm_far_hat_back" in layers:
+            hh_b = layers["arm_far_hat_back"]
+            el_p = np.array([hh_b["x0"] + (hh_b["x1"] - hh_b["x0"]) * 0.72, hh_b["y0"] + (hh_b["y1"] - hh_b["y0"]) * 0.45], dtype=float)
+            wr_p = np.array([hh_b["x0"] + (hh_b["x1"] - hh_b["x0"]) * 0.42, hh_b["y1"] - 18.0], dtype=float)
+            add_bone(bones, world_map, f"{rig}_arm_far_hat_mid", f"{rig}_chest", el_p, wr_p, transform="noScale")
+
+        if an["medal_segs"] is not None:
+            prev_m = f"{rig}_chest"
+            for mrole, m0, m1 in an["medal_segs"]:
+                mbname = f"{rig}_{mrole}"
+                add_bone(bones, world_map, mbname, prev_m, m0, m1, transform="noScale")
+                prev_m = mbname
 
         # Limb 4-bone noodle chains (all child bones noScale so torso S&S doesn't distort limbs)
         for cname, segs in an["chain_segments"].items():
@@ -682,11 +1312,34 @@ def build_skeleton(anatomies, patch_im):
                 add_bone(bones, world_map, bname, prev_b, p0, p1, transform="noScale")
                 prev_b = bname
 
-        # Dedicated sleeve patch bone (parented to chest, setup at 38% along p1_arm_near[0])
+        # Place shared sleeve patch cleanly on the lateral mid-deltoid/upper-bicep of arm_near
+        # (far enough down along arm0 so it NEVER slides underneath the epaulette at any frame!)
+        patch_offsets = {}
+        for pkey in ("p1_arm_near", "p2_arm_near"):
+            _, ap0, ap1 = an["chain_segments"][pkey][0]
+            aL = max(1e-3, float(np.linalg.norm(ap1 - ap0)))
+            if pkey == "p1_arm_near":
+                patch_offsets[pkey] = (0.44 * aL, -4.0)
+            else:
+                patch_offsets[pkey] = (0.38 * aL, 2.0)
+        an["patch_offsets"] = patch_offsets
+
+        # Dedicated sleeve patch bone (parented to chest, setup at exact p1 lateral shoulder spot)
         _, p1_a0, p1_a1 = an["chain_segments"]["p1_arm_near"][0]
-        patch_p0 = p1_a0 + 0.38 * (p1_a1 - p1_a0)
-        patch_p1 = patch_p0 + 0.35 * (p1_a1 - p1_a0)
+        p1_v = p1_a1 - p1_a0
+        p1_u = p1_v / max(1e-3, float(np.linalg.norm(p1_v)))
+        p1_n = np.array([-p1_u[1], p1_u[0]])
+        al1, pe1 = patch_offsets["p1_arm_near"]
+        patch_p0 = p1_a0 + al1 * p1_u + pe1 * p1_n
+        patch_p1 = patch_p0 + 24.0 * p1_u
         add_bone(bones, world_map, f"{rig}_patch", f"{rig}_chest", patch_p0, patch_p1, transform="noScale")
+
+        # Dedicated movable bones for shared uniform props (pockets, radio, constant-size buckle)
+        for pkey in ("pocket_chest", "pocket_lower", "radio", "buckle"):
+            if pkey in layers:
+                pl = layers[pkey]
+                p0 = np.array([pl["tx"], pl["ty"]], dtype=float)
+                add_bone(bones, world_map, f"{rig}_{pkey}", f"{rig}_breath", p0, p0 + np.array([16.0, 0.0]), transform="noScale")
 
         # Build bone index & rig-local bind matrices for geodesic mesh skinning
         bone_idx = {b["name"]: i for i, b in enumerate(bones)}
@@ -699,6 +1352,8 @@ def build_skeleton(anatomies, patch_im):
         # Slots & attachments
         for slot_suffix, layer_key, _ in BASE_SLOTS:
             if layer_key == "medal" and not cfg["has_medal"]:
+                continue
+            if layer_key in ("arm_far_hat_back", "arm_far_hat_front") and layer_key not in layers:
                 continue
             sname = f"{rig}_s_{slot_suffix}"
             if layer_key == "patch":
@@ -721,8 +1376,22 @@ def build_skeleton(anatomies, patch_im):
             att_name = lay["att"]
             is_limb = layer_key in an["chain_segments"]
 
-            # Initial attachment visibility: show phase_1 + shared body by default
-            init_att = att_name if not layer_key.startswith("p2_") else None
+            # Initial attachment visibility: show phase_1 + shared body by default (hold-hat hidden by default)
+            init_att = att_name if (not layer_key.startswith("p2_") and not layer_key.startswith("arm_far_hat_")) else None
+
+            if layer_key == "arm_far_hat_back":
+                slot_bone = f"{rig}_chest"
+                mesh = build_hold_hat_sleeve_mesh(rig, lay, bind, bone_idx)
+                skin_default[sname] = {att_name: mesh}
+                slots.append({"name": sname, "bone": slot_bone})
+                continue
+
+            if layer_key == "medal" and an["medal_segs"] is not None:
+                slot_bone = f"{rig}_medal"
+                mesh = build_medal_weighted_mesh(rig, lay, an["medal_segs"], bind, bone_idx)
+                skin_default[sname] = {att_name: mesh}
+                slots.append({"name": sname, "bone": slot_bone, "attachment": att_name})
+                continue
 
             if is_limb:
                 segs = an["chain_segments"][layer_key]
@@ -746,13 +1415,15 @@ def build_skeleton(anatomies, patch_im):
             else:
                 if layer_key == "pelvis":
                     slot_bone = f"{rig}_body"
-                elif layer_key in ("torso", "belt"):
+                elif layer_key in ("torso", "belt", "epaulette"):
                     slot_bone = f"{rig}_breath"
+                elif layer_key in ("pocket_chest", "pocket_lower", "radio", "buckle"):
+                    slot_bone = f"{rig}_{layer_key}"
                 elif layer_key == "medal":
                     slot_bone = f"{rig}_medal"
                 elif layer_key == "head":
                     slot_bone = f"{rig}_head"
-                elif layer_key == "hat":
+                elif layer_key in ("hat", "arm_far_hat_front"):
                     slot_bone = f"{rig}_hat"
                 else:
                     slot_bone = f"{rig}_body"
@@ -798,7 +1469,7 @@ def hide_other_rigs(anim, all_rigs, visible_rigs, skel):
             anim["slots"][s["name"]] = {"attachment": [{"time": 0.0, "name": None}]}
 
 
-def build_stage_run_tracks(anim, skel, an, recenter_to_zero=True):
+def build_stage_run_tracks(anim, skel, an, recenter_to_zero=True, hold_hat=False):
     """Generate grounded 2-phase run cycle ported from Kep (`kep_animations.py`):
     - Stance vs Swing asymmetry: stance leg straightens, levels its foot parallel to the ground
       for real ground contact & push-off; swing leg folds knee high to clear ground.
@@ -817,16 +1488,26 @@ def build_stage_run_tracks(anim, skel, an, recenter_to_zero=True):
         anim["bones"][rig] = {"translate": [{"time": 0.0, "x": round(-cfg["setup_x"], 2), "y": 0.0}]}
 
     # Slot visibility swaps at t=0 (phase_1) and t=half (phase_2).
-    # p1_arm_far stays continuously visible behind torso (just like Kep's run_fast arm_far)!
+    # In normal run, p1_arm_far stays continuously visible behind torso; in hold_hat mode,
+    # p1_arm_far is hidden and the 2-layer hold-hat arm (back behind torso/hat + front fingers over hat) is shown!
     p1_slots = [f"{rig}_s_p1_leg_far", f"{rig}_s_p1_leg_near", f"{rig}_s_p1_arm_near"]
     p2_slots = [f"{rig}_s_p2_leg_far", f"{rig}_s_p2_leg_near", f"{rig}_s_p2_arm_near"]
-    shared_slots = [f"{rig}_s_p1_arm_far", f"{rig}_s_pelvis", f"{rig}_s_torso", f"{rig}_s_belt", f"{rig}_s_head", f"{rig}_s_hat", f"{rig}_s_patch"]
+    shared_slots = [f"{rig}_s_pelvis", f"{rig}_s_torso", f"{rig}_s_pocket_chest", f"{rig}_s_pocket_lower", f"{rig}_s_belt", f"{rig}_s_radio", f"{rig}_s_buckle", f"{rig}_s_epaulette", f"{rig}_s_head", f"{rig}_s_hat", f"{rig}_s_patch"]
     if cfg["has_medal"]:
         shared_slots.append(f"{rig}_s_medal")
+    has_hh = f"{rig}_s_arm_far_hat_back" in {s["name"] for s in skel["slots"]}
+    if hold_hat and has_hh:
+        shared_slots.extend([f"{rig}_s_arm_far_hat_back", f"{rig}_s_arm_far_hat_front"])
+        hidden_far_slots = [f"{rig}_s_p1_arm_far"]
+    else:
+        shared_slots.append(f"{rig}_s_p1_arm_far")
+        hidden_far_slots = [f"{rig}_s_arm_far_hat_back", f"{rig}_s_arm_far_hat_front"] if has_hh else []
 
     slot_att = {s["name"]: list(skel["skins"][0]["attachments"][s["name"]].keys())[0] for s in skel["slots"]}
     for sn in shared_slots:
         anim["slots"][sn] = {"attachment": [{"time": 0.0, "name": slot_att[sn]}]}
+    for sn in hidden_far_slots:
+        anim["slots"][sn] = {"attachment": [{"time": 0.0, "name": None}]}
     for sn in p1_slots:
         anim["slots"][sn] = {"attachment": [
             {"time": 0.0, "name": slot_att[sn]},
@@ -1132,14 +1813,16 @@ def build_stage_run_tracks(anim, skel, an, recenter_to_zero=True):
             if idx == 0:
                 anim["bones"][bn]["translate"] = tr_keys
 
-    # Dedicated sleeve patch (`{rig}_patch`): follows the active near upper-arm continuously
-    # across the entire cycle [0, T] with ZERO swap jump and ONE shared texture!
+    # Dedicated sleeve patch (`{rig}_patch`): glides smoothly along the exact lateral side
+    # of the upper shoulder between p1_arm_near's and p2_arm_near's painted shoulder centers,
+    # meeting at exact midpoint (al_mid, pe_mid) at BOTH swaps -> 0.000 px jump!
     patch_bn = f"{rig}_patch"
     pb = bones_by_name[patch_bn]
     pb_x, pb_y, pb_rot = pb.get("x", 0.0), pb.get("y", 0.0), pb.get("rotation", 0.0)
-    a1_len = bones_by_name[ch_arms["p1"]["arm_near"][0]].get("length", 68.0)
-    a2_len = bones_by_name[ch_arms["p2"]["arm_near"][0]].get("length", 68.0)
-    patch_dist = 0.38 * 0.5 * (a1_len + a2_len)
+    al1, pe1 = an["patch_offsets"]["p1_arm_near"]
+    al2, pe2 = an["patch_offsets"]["p2_arm_near"]
+    al_mid = 0.5 * (al1 + al2)
+    pe_mid = 0.5 * (pe1 + pe2)
 
     patch_tr, patch_rot = [], []
     prev_pr = None
@@ -1148,20 +1831,27 @@ def build_stage_run_tracks(anim, skel, an, recenter_to_zero=True):
         arm0_bn = ch_arms[ph]["arm_near"][0]
         arm0_b = bones_by_name[arm0_bn]
         ax0, ay0, arot0 = arm0_b.get("x", 0.0), arm0_b.get("y", 0.0), arm0_b.get("rotation", 0.0)
+        al_ph, pe_ph = (al1, pe1) if ph == "p1" else (al2, pe2)
         start_step = 0 if k == 0 else 1
         for step in range(start_step, n_steps + 1):
             u = step / n_steps
             t = round(t0 + u * half, 4)
+            # w_mid = 1 at swaps (u=0, u=1), 0 at phase peak (u=0.5)
+            w_mid = 0.5 * (1.0 + math.cos(2.0 * math.pi * u))
+            al_cur = al_ph * (1.0 - w_mid) + al_mid * w_mid
+            pe_cur = pe_ph * (1.0 - w_mid) + pe_mid * w_mid
+
             dd = eval_arm_corrected(ph, u).get(arm0_bn, {})
             dtx, dty = dd.get("translate", (0.0, 0.0))
             drot = dd.get("rotate", 0.0)
-            # Active upper-arm root in chest-local coordinates
             cx_a = ax0 + dtx
             cy_a = ay0 + dty
             ang_a = arot0 + drot
             rad_a = math.radians(ang_a)
-            px_l = cx_a + patch_dist * math.cos(rad_a)
-            py_l = cy_a + patch_dist * math.sin(rad_a)
+            ca_a, sa_a = math.cos(rad_a), math.sin(rad_a)
+            # Local bone +X = (ca_a, sa_a), +Y (normal) = (-sa_a, ca_a)
+            px_l = cx_a + al_cur * ca_a - pe_cur * sa_a
+            py_l = cy_a + al_cur * sa_a + pe_cur * ca_a
 
             rot_delta = ka._wrap_deg(ang_a - pb_rot)
             if prev_pr is not None:
@@ -1228,9 +1918,11 @@ def build_stage_run_tracks(anim, skel, an, recenter_to_zero=True):
     # at flight/push-off peak (u=0.25, u=0.75 of full T), body springs upward by cfg["bounce"].
     times = [round(T * i / (2 * n_steps), 4) for i in range(2 * n_steps + 1)]
     pass_y = min(foot_low_y.get(0.0, 0.0), foot_low_y.get(round(half, 4), 0.0))
-    body_tr, body_rot = [], []
+    body_tr, body_rot, body_sc = [], [], []
     breath_sc = []
-    chest_rot, neck_rot, head_rot, hat_rot, medal_rot = [], [], [], [], []
+    chest_rot, neck_rot, head_rot, hat_rot, hat_tr = [], [], [], [], []
+    hh_mid_rot = []
+    medal_rot, medal_mid_rot, medal_disc_rot = [], [], []
 
     for t in times:
         u = (t / T) % 1.0
@@ -1241,34 +1933,146 @@ def build_stage_run_tracks(anim, skel, an, recenter_to_zero=True):
         c1 = math.cos(2.0 * math.pi * u)
         s1 = math.sin(2.0 * math.pi * u)
 
-        # Anchor stance foot on ground line (compensate foot_low_y at contact, spring up in flight)
+        # Anchor stance foot on ground line (keep stance baseline during flight so bounce adds cleanly above contact)
         fy = foot_low_y.get(t, pass_y)
-        ground_corr = -fy * (1.0 - flight) * 0.65
+        base_corr = -pass_y * 0.65
+        ground_corr = base_corr + (-fy * 0.65 - base_corr) * (1.0 - flight)
         by = ground_corr + cfg["bounce"] * flight
         bx = 4.0 * s2
         body_tr.append({"time": t, "x": round(bx, 2), "y": round(by, 2)})
         body_rot.append({"time": t, "angle": round(cfg["lean"] + 2.6 * s2, 2)})
 
-        # Squash at contact (c2=+1), stretch at push-off/flight (c2=-1)
-        sy = 1.0 - 0.045 * c2
+        # Whole-body + chest squash at contact (c2=+1), stretch at push-off/flight (c2=-1)
+        b_sy = 1.0 - 0.032 * c2
+        body_sc.append({"time": t, "x": round(1.0 / b_sy, 4), "y": round(b_sy, 4)})
+        sy = 1.0 - 0.030 * c2
         sx = 1.0 / sy
         breath_sc.append({"time": t, "x": round(sx, 4), "y": round(sy, 4)})
 
         chest_rot.append({"time": t, "angle": round(2.2 * c1, 2)})
         neck_rot.append({"time": t, "angle": round(-1.8 * s2, 2)})
         head_rot.append({"time": t, "angle": round(-cfg["lean"] * 0.65 - 2.6 * math.sin(4.0 * math.pi * u - 0.45), 2)})
-        hat_rot.append({"time": t, "angle": round(-2.8 * math.sin(4.0 * math.pi * u - 0.85), 2)})
+        if hold_hat:
+            # Hand actively presses cap down onto head -> 7x less wobble and seated -1.5px lower!
+            hat_rot.append({"time": t, "angle": round(-0.65 * math.sin(4.0 * math.pi * u - 0.85), 2)})
+            hat_tr.append({"time": t, "x": 0.0, "y": round(-1.5 + 0.35 * math.sin(4.0 * math.pi * u - 0.75), 2)})
+            hh_mid_rot.append({"time": t, "angle": round(2.4 * math.sin(4.0 * math.pi * u - 0.30), 2)})
+        else:
+            # Free cap bounces & wobbles noticeably with each stride
+            hat_rot.append({"time": t, "angle": round(-4.8 * math.sin(4.0 * math.pi * u - 0.85), 2)})
+            hat_tr.append({"time": t, "x": 0.0, "y": round(2.4 * 0.5 * (1.0 - math.cos(4.0 * math.pi * u - 0.75)), 2)})
         if cfg["has_medal"]:
-            medal_rot.append({"time": t, "angle": round(15.0 * math.sin(4.0 * math.pi * u - 0.65) + 4.0 * s1, 2)})
+            # Soft-cloth ribbon + heavy medallion disc coupled pendulum wave with progressive phase lag:
+            # top ribbon barely moves (anchored to chest), mid ribbon bends, bottom disc whips freely!
+            medal_rot.append({"time": t, "angle": round(5.5 * math.sin(4.0 * math.pi * u - 0.35) + 1.5 * s1, 2)})
+            medal_mid_rot.append({"time": t, "angle": round(14.5 * math.sin(4.0 * math.pi * u - 0.90) + 3.5 * math.sin(2.0 * math.pi * u - 0.45), 2)})
+            medal_disc_rot.append({"time": t, "angle": round(18.0 * math.sin(4.0 * math.pi * u - 1.45) + 4.5 * math.sin(2.0 * math.pi * u - 0.80), 2)})
 
-    anim["bones"][f"{rig}_body"] = {"translate": body_tr, "rotate": body_rot}
+    anim["bones"][f"{rig}_body"] = {"translate": body_tr, "rotate": body_rot, "scale": body_sc}
     anim["bones"][f"{rig}_breath"] = {"scale": breath_sc}
     anim["bones"][f"{rig}_chest"] = {"rotate": chest_rot}
     anim["bones"][f"{rig}_neck"] = {"rotate": neck_rot}
     anim["bones"][f"{rig}_head"] = {"rotate": head_rot}
-    anim["bones"][f"{rig}_hat"] = {"rotate": hat_rot}
+    anim["bones"][f"{rig}_hat"] = {"rotate": hat_rot, "translate": hat_tr}
+    if hold_hat and has_hh:
+        anim["bones"][f"{rig}_arm_far_hat_mid"] = {"rotate": hh_mid_rot}
     if cfg["has_medal"]:
         anim["bones"][f"{rig}_medal"] = {"rotate": medal_rot}
+        anim["bones"][f"{rig}_medal_mid"] = {"rotate": medal_mid_rot}
+        anim["bones"][f"{rig}_medal_disc"] = {"rotate": medal_disc_rot}
+
+    # 4. Exact mesh-based ground alignment: shift `{rig}_body` translate.y so the lowest
+    #    actual shoe mesh vertex across the full cycle touches y = +1.0 px (same ground as Kep!).
+    def _sample_num_tl(tl, t, key, default=0.0):
+        if not tl:
+            return default
+        if t <= tl[0]["time"]:
+            return float(tl[0].get(key, default))
+        if t >= tl[-1]["time"]:
+            return float(tl[-1].get(key, default))
+        for idx in range(len(tl) - 1):
+            k0, k1 = tl[idx], tl[idx + 1]
+            if k0["time"] <= t <= k1["time"]:
+                dt = k1["time"] - k0["time"]
+                a = (t - k0["time"]) / dt if dt > 1e-9 else 0.0
+                v0, v1 = float(k0.get(key, default)), float(k1.get(key, default))
+                if key == "angle":
+                    return v0 + ((v1 - v0 + 180.0) % 360.0 - 180.0) * a
+                return v0 + (v1 - v0) * a
+        return default
+
+    skin_atts = skel["skins"][0]["attachments"]
+    rig_leg_slots = [
+        s for s in skel["slots"]
+        if s["name"].startswith(f"{rig}_s_") and "_leg_" in s["name"]
+    ]
+    bones_list = skel["bones"]
+    actual_min_y = 1e9
+    for t in times:
+        W_all = {}
+        for b in bones_list:
+            bn = b["name"]
+            if bn != "root" and not bn.startswith(f"{rig}"):
+                continue
+            bt = anim["bones"].get(bn, {})
+            tx = _sample_num_tl(bt.get("translate"), t, "x", 0.0)
+            ty = _sample_num_tl(bt.get("translate"), t, "y", 0.0)
+            rot = _sample_num_tl(bt.get("rotate"), t, "angle", 0.0)
+            sx = _sample_num_tl(bt.get("scale"), t, "x", 1.0)
+            sy = _sample_num_tl(bt.get("scale"), t, "y", 1.0)
+            lx, ly = b.get("x", 0.0) + tx, b.get("y", 0.0) + ty
+            lr = math.radians(b.get("rotation", 0.0) + rot)
+            lsx, lsy = b.get("scaleX", 1.0) * sx, b.get("scaleY", 1.0) * sy
+            cr, sr = math.cos(lr), math.sin(lr)
+            la, lb, lc, ld = cr * lsx, -sr * lsy, sr * lsx, cr * lsy
+            p = b.get("parent")
+            if p is None or p not in W_all:
+                W_all[bn] = (la, lb, lc, ld, lx, ly)
+            else:
+                pa, pb, pc, pd, pwx, pwy = W_all[p]
+                W_all[bn] = (
+                    pa * la + pb * lc, pa * lb + pb * ld,
+                    pc * la + pd * lc, pc * lb + pd * ld,
+                    pa * lx + pb * ly + pwx, pc * lx + pd * ly + pwy,
+                )
+        for s in rig_leg_slots:
+            sn = s["name"]
+            stl = anim["slots"].get(sn, {}).get("attachment")
+            att_name = None
+            if stl:
+                for kf in stl:
+                    if kf["time"] <= t + 1e-6:
+                        att_name = kf.get("name")
+                    else:
+                        break
+            if not att_name:
+                continue
+            att = skin_atts.get(sn, {}).get(att_name)
+            if not att or att.get("type") != "mesh":
+                continue
+            verts, uvs = att["vertices"], att["uvs"]
+            if len(verts) == len(uvs):
+                _, _, wc, wd, _, wy = W_all[s["bone"]]
+                for vi in range(0, len(verts), 2):
+                    py = wc * verts[vi] + wd * verts[vi + 1] + wy
+                    if py < actual_min_y:
+                        actual_min_y = py
+            else:
+                vi = 0
+                for _ in range(len(uvs) // 2):
+                    cnt = int(verts[vi]); vi += 1
+                    py = 0.0
+                    for _ in range(cnt):
+                        bi = int(verts[vi]); vx = verts[vi + 1]; vy = verts[vi + 2]; w = verts[vi + 3]; vi += 4
+                        _, _, wc, wd, _, wy = W_all[bones_list[bi]["name"]]
+                        py += (wc * vx + wd * vy + wy) * w
+                    if py < actual_min_y:
+                        actual_min_y = py
+
+    if actual_min_y < 1e8:
+        ground_lift = round(KEP_GROUND_Y - actual_min_y, 2)
+        for kf in anim["bones"][f"{rig}_body"]["translate"]:
+            kf["y"] = round(kf["y"] + ground_lift, 2)
 
 
 def build_pose_anim(skel, an, phase_num):
@@ -1284,21 +2088,24 @@ def build_pose_anim(skel, an, phase_num):
         sn = s["name"]
         if not sn.startswith(f"{rig}_s_"):
             continue
-        if phase_num == 1:
+        if "_s_arm_far_hat_" in sn:
+            vis = False
+        elif phase_num == 1:
             vis = not ("_s_p2_" in sn)
         else:
             vis = not ("_s_p1_" in sn)
         anim["slots"][sn] = {"attachment": [{"time": 0.0, "name": slot_att[sn] if vis else None}]}
 
-    # Place shared sleeve patch cleanly onto p2_arm_near in static phase_2 pose
+    # Place shared sleeve patch cleanly onto p2_arm_near's exact lateral shoulder spot in static phase_2 pose
     if phase_num == 2:
         bones_by_name = {b["name"]: b for b in skel["bones"]}
         pb = bones_by_name[f"{rig}_patch"]
         a2 = bones_by_name[f"{rig}_p2_arm_near"]
+        al2, pe2 = an["patch_offsets"]["p2_arm_near"]
         rad_a = math.radians(a2.get("rotation", 0.0))
-        dist = 0.38 * a2.get("length", 68.0)
-        px_l = a2.get("x", 0.0) + dist * math.cos(rad_a)
-        py_l = a2.get("y", 0.0) + dist * math.sin(rad_a)
+        ca_a, sa_a = math.cos(rad_a), math.sin(rad_a)
+        px_l = a2.get("x", 0.0) + al2 * ca_a - pe2 * sa_a
+        py_l = a2.get("y", 0.0) + al2 * sa_a + pe2 * ca_a
         anim["bones"][f"{rig}_patch"] = {
             "translate": [{"time": 0.0, "x": round(px_l - pb.get("x", 0.0), 3), "y": round(py_l - pb.get("y", 0.0), 3)}],
             "rotate": [{"time": 0.0, "angle": round(ka._wrap_deg(a2.get("rotation", 0.0) - pb.get("rotation", 0.0)), 3)}],
@@ -1306,13 +2113,45 @@ def build_pose_anim(skel, an, phase_num):
     return anim
 
 
+def build_hold_hat_overlay_anim(skel, an):
+    """Spine Track-1 overlay animation for holding the peaked cap:
+    Overrides ONLY the far-arm slots (`p1_arm_far` off, `arm_far_hat_back` + `arm_far_hat_front` on),
+    damps `{rig}_hat` wobble, and adds subtle springy elbow flex on `{rig}_arm_far_hat_mid`.
+    In Cocos: `skeleton.setAnimation(1, '<rig>_hold_hat', true)` over any running animation!
+    """
+    rig = an["rig"]
+    T = an["cfg"]["T"]
+    n_steps = 16
+    slot_att = {s["name"]: list(skel["skins"][0]["attachments"][s["name"]].keys())[0] for s in skel["slots"]}
+    times = [round(T * i / (2 * n_steps), 4) for i in range(2 * n_steps + 1)]
+    hat_rot, hat_tr, mid_rot = [], [], []
+    for t in times:
+        u = (t / T) % 1.0
+        hat_rot.append({"time": t, "angle": round(-0.65 * math.sin(4.0 * math.pi * u - 0.85), 2)})
+        hat_tr.append({"time": t, "x": 0.0, "y": round(-1.5 + 0.35 * math.sin(4.0 * math.pi * u - 0.75), 2)})
+        mid_rot.append({"time": t, "angle": round(2.4 * math.sin(4.0 * math.pi * u - 0.30), 2)})
+    return {
+        "bones": {
+            f"{rig}_hat": {"rotate": hat_rot, "translate": hat_tr},
+            f"{rig}_arm_far_hat_mid": {"rotate": mid_rot},
+        },
+        "slots": {
+            f"{rig}_s_p1_arm_far": {"attachment": [{"time": 0.0, "name": None}]},
+            f"{rig}_s_arm_far_hat_back": {"attachment": [{"time": 0.0, "name": slot_att[f"{rig}_s_arm_far_hat_back"]}]},
+            f"{rig}_s_arm_far_hat_front": {"attachment": [{"time": 0.0, "name": slot_att[f"{rig}_s_arm_far_hat_front"]}]},
+        },
+    }
+
+
 def main():
     all_sprites = {}
     patch_im = build_shared_patch_sprite()
     all_sprites["pol_patch"] = patch_im
+    shared_props, fat_prop_centers = build_shared_uniform_props()
+    all_sprites.update(shared_props)
     anatomies = []
     for cfg in STAGES:
-        layers, sprites = load_stage_sprites_and_layers(cfg)
+        layers, sprites = load_stage_sprites_and_layers(cfg, shared_props=shared_props, fat_prop_centers=fat_prop_centers)
         all_sprites.update(sprites)
         anatomies.append(build_stage_anatomy(cfg, layers))
 
@@ -1325,13 +2164,20 @@ def main():
     for an in anatomies:
         anim = {"bones": {}, "slots": {}}
         hide_other_rigs(anim, all_rigs, {an["rig"]}, skel)
-        build_stage_run_tracks(anim, skel, an, recenter_to_zero=True)
+        build_stage_run_tracks(anim, skel, an, recenter_to_zero=True, hold_hat=False)
         skel["animations"][an["cfg"]["anim"]] = anim
 
-    # Combined 3-stage side-by-side lineup animation (synced to T=0.60s)
+    # Full hold-hat run animations for all 3 stages (damped cap + 2-layer hand over/under cap)
+    for an in anatomies:
+        anim_hh = {"bones": {}, "slots": {}}
+        hide_other_rigs(anim_hh, all_rigs, {an["rig"]}, skel)
+        build_stage_run_tracks(anim_hh, skel, an, recenter_to_zero=True, hold_hat=True)
+        skel["animations"][f"{an['cfg']['anim']}_hold_hat"] = anim_hh
+
+    # Combined 3-stage side-by-side lineup animation (unified BASE_RUN_T=0.84s matching Kep)
     lineup = {"bones": {}, "slots": {}}
     for an in anatomies:
-        an_copy = dict(an, cfg=dict(an["cfg"], T=0.60))
+        an_copy = dict(an, cfg=dict(an["cfg"], T=BASE_RUN_T))
         build_stage_run_tracks(lineup, skel, an_copy, recenter_to_zero=False)
     skel["animations"]["lineup_all_3"] = lineup
 
