@@ -22,14 +22,15 @@ from scipy.ndimage import distance_transform_edt
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
 
-KEP_DIR = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+KEP_DIR = os.path.dirname(SCRIPTS_DIR)
 EXPORT_DIR = os.path.join(KEP_DIR, "spine_export")
 BACKUP_JSON = os.path.join(KEP_DIR, "Дубликаты", "cap_all_poses_flat_backup.json")
 ATLAS_PATH = os.path.join(EXPORT_DIR, "cap_all_poses.atlas")
 ATLAS_PNG = os.path.join(EXPORT_DIR, "cap_all_poses.png")
 OUT_JSON = os.path.join(EXPORT_DIR, "cap_all_poses.json")
-OVERRIDES_JSON = os.path.join(KEP_DIR, "rig_overrides.json")
-QA_BONES_PNG = os.path.join(KEP_DIR, "bone_placement_kep.png")
+OVERRIDES_JSON = os.path.join(SCRIPTS_DIR, "rig_overrides.json")
+QA_BONES_PNG = os.path.join(KEP_DIR, "01_Генерации", "Черновики", "bone_placement_kep.png")
 
 MESH_MARGIN = 3
 
@@ -1502,7 +1503,7 @@ def _sample_geodesic_weights(points, geo, sources, sil, w, h, sigma):
     return np.array(weights)
 
 
-def build_weighted_mesh(rig, layer, chain_roles, anatomy, bind, bone_index, extra_anchor_role=None, crotch_anchor_role=None, anchor_range=(-10.0, 22.0), dense_anchor=False, plant_feet=False):
+def build_weighted_mesh(rig, layer, chain_roles, anatomy, bind, bone_index, extra_anchor_role=None, crotch_anchor_role=None, anchor_range=(-10.0, 22.0), dense_anchor=False, plant_feet=False, butt_anchor=False):
     """Build geodesic weighted Spine 3.8 MeshAttachment for a limb layer.
     If `crotch_anchor_role` (e.g. 'body' or 'chest') is set, vertices above/behind the root joint
     are smoothly pinned to `{rig}_{crotch_anchor_role}` across `anchor_range`.
@@ -1588,13 +1589,28 @@ def build_weighted_mesh(rig, layer, chain_roles, anatomy, bind, bone_index, extr
             for idx_p, (qx, qy) in enumerate(points):
                 s_val = float(np.dot(np.array([qx, qy]) - crotch_q0, crotch_u))
                 if s_val <= s_min:
-                    wb = 1.0
+                    wb = 0.88 if butt_anchor else 1.0
                 elif s_val >= s_max:
                     wb = 0.0
                 else:
                     t = (s_val - s_min) / (s_max - s_min)
-                    wb = 1.0 - (t * t * (3.0 - 2.0 * t))
+                    wb = (0.88 if butt_anchor else 1.0) * (1.0 - (t * t * (3.0 - 2.0 * t)))
+                if butt_anchor and s_val < s_max + 28.0:
+                    # Upper-back thigh / buttock zone in local sprite px (-X is back/left, -Y is up toward waist)
+                    dx_back = float(crotch_q0[0] - qx)
+                    dy_up = float(crotch_q0[1] - qy)
+                    back_f = max(0.0, min(1.0, (dx_back + 14.0) / 55.0))
+                    up_f = max(0.0, min(1.0, (dy_up + 30.0) / 55.0))
+                    along_t = max(0.0, min(1.0, (s_val - s_min) / max(1.0, (s_max + 28.0) - s_min)))
+                    along_f = 1.0 - (along_t * along_t * (3.0 - 2.0 * along_t))
+                    wb = max(wb, 0.92 * (0.55 * up_f + 0.45 * back_f) * along_f)
                 body_col[idx_p, 0] = wb
+            if butt_anchor:
+                for _ in range(4):
+                    body_col[:, 0] = 0.60 * body_col[:, 0] + 0.40 * np.array([
+                        body_col[list(ns), 0].mean() if ns else body_col[i, 0]
+                        for i, ns in enumerate(nbr)
+                    ])
             weights = np.hstack([weights * (1.0 - body_col), body_col])
 
     # Plant foot vertices strictly onto stationary foot bones in static IK rigs (zero sole drift)
@@ -2444,10 +2460,15 @@ def build_skeleton(poses, anatomies, sprites):
             # Decide bone & whether it's a weighted mesh
             if role in ("leg_near", "leg_far"):
                 bname = f"{rig}_{role}"
+                is_run_leg = rig in ("run", "run_phase2", "run_fast", "run_police", "damage")
                 att_data = build_weighted_mesh(
                     rig, l, [role], ana, bind, bone_index,
-                    extra_anchor_role=None, crotch_anchor_role=None,
+                    extra_anchor_role=None,
+                    crotch_anchor_role="body" if is_run_leg else None,
+                    anchor_range=(-10.0, 52.0),
+                    dense_anchor=is_run_leg,
                     plant_feet=(rig in STATIC_IK_RIGS),
+                    butt_anchor=is_run_leg,
                 )
             elif role in ("legs_pair", "legs_kick"):
                 bname = f"{rig}_body"
@@ -2779,7 +2800,9 @@ def build_skeleton(poses, anatomies, sprites):
     #   - 4 geodesic-weighted 3-bone noodle left arms (`hang`, `kiss`, `wave`, `gun`) from shared shoulder
     # All slots start with attachment=None and live in `optional_slots`, so existing animations stay 100% untouched.
     # -----------------------------------------------------------------------
-    car_layout_p = os.path.join(KEP_DIR, "car_parts_v2_layout.json")
+    car_layout_p = os.path.join(KEP_DIR, "scripts", "props", "car_parts_v2_layout.json")
+    if not os.path.isfile(car_layout_p):
+        car_layout_p = os.path.join(KEP_DIR, "car_parts_v2_layout.json")
     if "car_body" in sprites and "car_wheel" in sprites and os.path.isfile(car_layout_p):
         cl = json.load(open(car_layout_p, encoding="utf-8"))
         torso_c = np.array(cl["torso_center"], float)

@@ -417,6 +417,7 @@
       <div class="edit-bar" id="editBar">
         <span class="edit-info" id="editInfo">Наведите на точку кости и перетащите</span>
         <label class="chk" title="Показывать веса вершин мешей в режиме правки костей (круговые диаграммы и подсветка влияния, как в Spine)"><input type="checkbox" id="weightsChk" checked> Веса</label>
+        <label class="chk" title="Показывать альтернативные кости неактивной фазы (p1/p2) поверх текущей позы"><input type="checkbox" id="altPhaseBonesChk"> Кости 2-й фазы</label>
         <button id="undoBoneBtn" title="Отменить последнее перемещение (Ctrl+Z)">↶ Отменить</button>
         <button id="resetRigBtn" class="danger" title="Сбросить правки текущей позы">Сбросить позу</button>
         <button id="resetAllBtn" class="danger" title="Сбросить правки всех поз">Сбросить всё</button>
@@ -428,7 +429,9 @@
       </div>
       <div class="single-bar">
         <button id="backGridBtn">← К сетке</button>
+        <button id="prevAnimBtn" title="Предыдущая поза / анимация ([)">◀</button>
         <select id="singleAnimSelect"></select>
+        <button id="nextAnimBtn" title="Следующая поза / анимация (])">▶</button>
         <input type="range" id="timelineRange" min="0" max="1" step="0.001" value="0">
         <span id="timeLabel" class="card-meta">0.00 / 0.00 s</span>
       </div>
@@ -468,12 +471,15 @@
     const editBar = document.getElementById('editBar');
     const editInfo = document.getElementById('editInfo');
     const weightsChk = document.getElementById('weightsChk');
+    const altPhaseBonesChk = document.getElementById('altPhaseBonesChk');
     const weightsLegend = document.getElementById('weightsLegend');
     const undoBoneBtn = document.getElementById('undoBoneBtn');
     const resetRigBtn = document.getElementById('resetRigBtn');
     const resetAllBtn = document.getElementById('resetAllBtn');
     const singleCanvas = document.getElementById('singleCanvas');
+    const prevAnimBtn = document.getElementById('prevAnimBtn');
     const singleAnimSelect = document.getElementById('singleAnimSelect');
+    const nextAnimBtn = document.getElementById('nextAnimBtn');
     const timelineRange = document.getElementById('timelineRange');
     const timeLabel = document.getElementById('timeLabel');
     const backGridBtn = document.getElementById('backGridBtn');
@@ -493,6 +499,7 @@
       showIk: true,
       editBones: false,
       showWeights: true,
+      showAltPhaseBones: false,
       selectedWeightBone: null,
       lastWeightsLegendSig: '',
       lastValidatorSig: '',
@@ -510,6 +517,7 @@
       hoveredHandle: null,
       hoveredSegment: null,
       dragHandle: null,
+      selectedHandles: new Set(),
       lastMouseScreen: null,
       isScrubbing: false,
     };
@@ -593,6 +601,7 @@
     function loadEditsFromStorage() {
       state.boneEdits = {};
       state.editHistory = [];
+      state.selectedHandles.clear();
       try {
         const raw = localStorage.getItem(getStorageKey());
         if (raw) {
@@ -732,6 +741,9 @@
     function shouldUseSavedBoneEdits(isSingle = true) {
       if (!isSingle || !state.editBones || state.playing || state.isScrubbing) return false;
       if (!state.singleRunner) return true;
+      if (state.singleRunner.sequence) {
+        return state.singleRunner.seqTime < 0.001;
+      }
       const entry = state.singleRunner.animState.getCurrent(0);
       if (!entry || !entry.animation) return true;
       const dur = entry.animation.duration || 0;
@@ -776,6 +788,12 @@
           if (seen.has(name)) continue;
           const entry = rigMap[name];
           if (!entry || entry.deleted || !entry.start) continue;
+          const isSplit = !!entry.splitFrom;
+          // Hide bones belonging to the inactive phase (e.g. p1_* when editing p2, or vice versa) unless toggled on
+          if (!state.showAltPhaseBones) {
+            if (!isSplit) continue;
+            if (!seen.has(entry.splitFrom) && !(rigMap[entry.splitFrom] && rigMap[entry.splitFrom].splitFrom)) continue;
+          }
           items.push({
             name,
             parentName: entry.splitFrom || null,
@@ -785,10 +803,10 @@
               end: entry.end || null,
               origStart: entry.origStart || entry.start,
               origEnd: entry.origEnd || entry.end || null,
-              edited: true,
+              edited: isBoneChanged(entry),
             },
-            isSplit: true,
-            isDeletable: true,
+            isSplit,
+            isDeletable: isSplit || isPartBoneName(name),
           });
         }
       }
@@ -991,11 +1009,22 @@
 
       state.hoveredSegment = null;
       state.hoveredHandle = null;
+      state.selectedHandles.clear();
       saveEditsToStorage();
       editInfo.textContent = parentName
         ? `Удалена кость ${boneName} (склеена с ${parentName})`
         : `Удалена добавленная кость ${boneName}`;
       return true;
+    }
+
+    function getHandleKey(h) {
+      return `${h.rigName}::${h.primaryBone}::${h.primaryKind}`;
+    }
+
+    function getSelectedHandlesForSkeleton(skeleton) {
+      if (!state.selectedHandles.size) return [];
+      const { handles } = buildEditHandles(skeleton);
+      return handles.filter((h) => state.selectedHandles.has(getHandleKey(h)));
     }
 
     function hitTestHandle(skeleton, canvas, screenX, screenY) {
@@ -1501,16 +1530,26 @@
           const { handles } = buildEditHandles(skeleton);
           const activeH = state.dragHandle || state.hoveredHandle;
           for (const h of handles) {
-            const isSelected = activeH
+            const isMultiSelected = state.selectedHandles.has(getHandleKey(h));
+            const isActive = activeH
               && activeH.primaryBone === h.primaryBone
               && activeH.primaryKind === h.primaryKind;
-            const r = (isSelected ? 7.5 : (h.type === 'joint' ? 6 : 5)) / scale;
-            if (isSelected) tooltipHandle = h;
+            const isHighlighted = isActive || isMultiSelected;
+            const r = (isHighlighted ? 7.5 : (h.type === 'joint' ? 6 : 5)) / scale;
+            if (isActive) tooltipHandle = h;
+
+            if (isMultiSelected) {
+              ctx.beginPath();
+              ctx.arc(h.wx, h.wy, r + 4 / scale, 0, Math.PI * 2);
+              ctx.strokeStyle = '#4ade80';
+              ctx.lineWidth = 2.2 / scale;
+              ctx.stroke();
+            }
 
             ctx.beginPath();
             if (h.type === 'joint') {
               ctx.arc(h.wx, h.wy, r, 0, Math.PI * 2);
-              ctx.fillStyle = isSelected ? '#ffdd44' : 'rgba(255, 72, 72, 0.98)';
+              ctx.fillStyle = isActive ? '#ffdd44' : (isMultiSelected ? '#4ade80' : 'rgba(255, 72, 72, 0.98)');
             } else {
               // Кончик (tip) — ромб, чтобы легко отличать от сустава
               ctx.moveTo(h.wx, h.wy + r * 1.15);
@@ -1518,11 +1557,11 @@
               ctx.lineTo(h.wx, h.wy - r * 1.15);
               ctx.lineTo(h.wx - r * 1.15, h.wy);
               ctx.closePath();
-              ctx.fillStyle = isSelected ? '#ffdd44' : 'rgba(90, 225, 255, 0.98)';
+              ctx.fillStyle = isActive ? '#ffdd44' : (isMultiSelected ? '#4ade80' : 'rgba(90, 225, 255, 0.98)');
             }
             ctx.fill();
-            ctx.lineWidth = (isSelected ? 2.4 : 1.6) / scale;
-            ctx.strokeStyle = isSelected ? '#ffffff' : 'rgba(255, 255, 255, 0.88)';
+            ctx.lineWidth = (isHighlighted ? 2.4 : 1.6) / scale;
+            ctx.strokeStyle = isHighlighted ? '#ffffff' : 'rgba(255, 255, 255, 0.88)';
             ctx.stroke();
           }
         }
@@ -1687,6 +1726,82 @@
       return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
     }
 
+    function getAlternatingSequence(animName) {
+      if (!state.skeletonData || !animName) return null;
+      if (!/^police_.*_damage$/.test(animName)) return null;
+      const runName = animName.replace(/_damage$/, '');
+      const runAnim = state.skeletonData.findAnimation(runName);
+      const dmgAnim = state.skeletonData.findAnimation(animName);
+      if (!runAnim || !dmgAnim || runAnim.duration <= 0 || dmgAnim.duration <= 0) return null;
+      return [
+        { name: runName, anim: runAnim, duration: runAnim.duration, label: 'бег' },
+        { name: animName, anim: dmgAnim, duration: dmgAnim.duration, label: 'падение' },
+      ];
+    }
+
+    function getRunnerDuration(r) {
+      if (!r) return 0;
+      if (r.sequence) return r.totalDuration || 0;
+      const entry = r.animState.getCurrent(0);
+      return (entry && entry.animation) ? (entry.animation.duration || 0) : 0;
+    }
+
+    function applyRunnerTime(r, timeSec) {
+      if (!r) return 0;
+      if (r.sequence) {
+        const dur = r.totalDuration || 0;
+        const clamped = dur > 0 ? Math.max(0, Math.min(dur, timeSec)) : 0;
+        r.seqTime = clamped;
+        const runDur = r.sequence[0].duration;
+        const segIdx = clamped < runDur ? 0 : 1;
+        const seg = r.sequence[segIdx];
+        const localT = segIdx === 0 ? clamped : Math.min(seg.duration, clamped - runDur);
+        if (r.activeSegIdx !== segIdx) {
+          r.animState.setAnimation(0, seg.name, false);
+          r.activeSegIdx = segIdx;
+        }
+        const entry = r.animState.getCurrent(0);
+        if (entry) {
+          entry.trackTime = localT;
+          entry.animationLast = -1;
+        }
+        r.sk.setToSetupPose();
+        if (skinSelect.value && skinSelect.value !== 'default') {
+          r.sk.setSkinByName(skinSelect.value);
+        }
+        r.sk.setSlotsToSetupPose();
+        r.animState.apply(r.sk);
+        r.sk.updateWorldTransform();
+        return clamped;
+      }
+      const entry = r.animState.getCurrent(0);
+      if (!entry || !entry.animation) return 0;
+      const dur = entry.animation.duration || 0;
+      const clamped = dur > 0 ? Math.max(0, Math.min(dur, timeSec)) : 0;
+      entry.trackTime = clamped;
+      entry.animationLast = -1;
+      r.sk.setToSetupPose();
+      if (skinSelect.value && skinSelect.value !== 'default') {
+        r.sk.setSkinByName(skinSelect.value);
+      }
+      r.sk.setSlotsToSetupPose();
+      r.animState.apply(r.sk);
+      r.sk.updateWorldTransform();
+      return clamped;
+    }
+
+    function advanceRunner(r, dt) {
+      if (!r || dt <= 0) return;
+      if (r.sequence && r.totalDuration > 0) {
+        const nextT = (r.seqTime + dt) % r.totalDuration;
+        applyRunnerTime(r, nextT);
+        return;
+      }
+      r.animState.update(dt);
+      r.animState.apply(r.sk);
+      r.sk.updateWorldTransform();
+    }
+
     function buildRunner(animName) {
       const sk = new spine.Skeleton(state.skeletonData);
       if (skinSelect.value && skinSelect.value !== 'default') {
@@ -1694,10 +1809,18 @@
       }
       sk.setToSetupPose();
       const animState = new spine.AnimationState(new spine.AnimationStateData(state.skeletonData));
+      const sequence = getAlternatingSequence(animName);
+      if (sequence) {
+        const totalDuration = sequence[0].duration + sequence[1].duration;
+        const runner = { sk, animState, animName, sequence, totalDuration, seqTime: 0, activeSegIdx: -1 };
+        applyRunnerTime(runner, 0);
+        return runner;
+      }
       animState.setAnimation(0, animName, true);
       animState.apply(sk);
       sk.updateWorldTransform();
-      return { sk, animState, animName };
+      const animObj = state.skeletonData.findAnimation(animName);
+      return { sk, animState, animName, sequence: null, totalDuration: animObj ? animObj.duration : 0, seqTime: 0, activeSegIdx: 0 };
     }
 
     function getFilteredAnims() {
@@ -1750,9 +1873,13 @@
 
       for (const anim of anims) {
         const displayName = anim.name.startsWith('pose_') ? anim.name.slice(5) : anim.name;
+        const altSeq = getAlternatingSequence(anim.name);
+        const totalDur = altSeq ? (altSeq[0].duration + altSeq[1].duration) : anim.duration;
         const opt = document.createElement('option');
         opt.value = anim.name;
-        opt.textContent = anim.duration > 0 ? `${displayName} (${anim.duration.toFixed(2)}s)` : `${displayName} (поза, 0s)`;
+        opt.textContent = altSeq
+          ? `${displayName} (бег⇄падение · ${totalDur.toFixed(2)}s)`
+          : (anim.duration > 0 ? `${displayName} (${anim.duration.toFixed(2)}s)` : `${displayName} (поза, 0s)`);
         singleAnimSelect.appendChild(opt);
 
         const card = document.createElement('div');
@@ -1777,7 +1904,9 @@
         nameSpan.textContent = displayName;
         const metaSpan = document.createElement('span');
         metaSpan.className = 'card-meta';
-        metaSpan.textContent = anim.duration > 0 ? `${anim.duration.toFixed(2)}s · loop` : 'pose';
+        metaSpan.textContent = altSeq
+          ? `${totalDur.toFixed(2)}s · бег⇄падение`
+          : (anim.duration > 0 ? `${anim.duration.toFixed(2)}s · loop` : 'pose');
         footer.appendChild(nameSpan);
         footer.appendChild(metaSpan);
 
@@ -1868,8 +1997,8 @@
         timeLabel.textContent = '0.00 / 0.00 s';
         return;
       }
-      const entry = state.singleRunner.animState.getCurrent(0);
-      const dur = (entry && entry.animation) ? (entry.animation.duration || 0) : 0;
+      const r = state.singleRunner;
+      const dur = getRunnerDuration(r);
       const hasPlayable = state.skeletonData && state.skeletonData.animations.some(a => a.duration > 0);
       timelineRange.disabled = dur <= 0 && !hasPlayable;
       if (dur <= 0) {
@@ -1877,7 +2006,16 @@
         timeLabel.textContent = '0.00 / 0.00 s';
         return;
       }
-      const t = explicitTime !== null
+      let t = 0;
+      if (r.sequence) {
+        t = explicitTime !== null ? Math.max(0, Math.min(dur, explicitTime)) : r.seqTime;
+        const phase = t < r.sequence[0].duration ? r.sequence[0].label : r.sequence[1].label;
+        timelineRange.value = String(t / dur);
+        timeLabel.textContent = `${t.toFixed(2)} / ${dur.toFixed(2)} s · ${phase}`;
+        return;
+      }
+      const entry = r.animState.getCurrent(0);
+      t = explicitTime !== null
         ? Math.max(0, Math.min(dur, explicitTime))
         : (entry.trackTime >= dur && !state.playing ? dur : ((entry.trackTime % dur) + dur) % dur);
       timelineRange.value = String(t / dur);
@@ -1887,19 +2025,7 @@
     function seekSingleRunner(timeSec) {
       if (!state.singleRunner) return;
       const r = state.singleRunner;
-      const entry = r.animState.getCurrent(0);
-      if (!entry || !entry.animation) return;
-      const dur = entry.animation.duration || 0;
-      const clamped = dur > 0 ? Math.max(0, Math.min(dur, timeSec)) : 0;
-      entry.trackTime = clamped;
-      entry.animationLast = -1;
-      r.sk.setToSetupPose();
-      if (skinSelect.value && skinSelect.value !== 'default') {
-        r.sk.setSkinByName(skinSelect.value);
-      }
-      r.sk.setSlotsToSetupPose();
-      r.animState.apply(r.sk);
-      r.sk.updateWorldTransform();
+      const clamped = applyRunnerTime(r, timeSec);
       syncTimelineUi(clamped);
       renderSkeleton(singleCanvas.getContext('2d'), singleCanvas, r.sk, state.bounds, state.camZoom, state.camPanX, state.camPanY, true);
     }
@@ -2076,6 +2202,7 @@
       singleWrap.classList.toggle('editing', state.editBones);
       state.hoveredHandle = null;
       state.dragHandle = null;
+      state.selectedHandles.clear();
 
       if (state.editBones && state.skeletonData) {
         state.showBones = true;
@@ -2090,7 +2217,7 @@
           state.singleRunner.animState.apply(state.singleRunner.sk);
           state.singleRunner.sk.updateWorldTransform();
           const info = collectActiveRigAndBones(state.singleRunner.sk);
-          editInfo.textContent = `Риг: ${info.rigName} · тяните точки суставов или двигайте бегунок таймлайна`;
+          editInfo.textContent = `Риг: ${info.rigName} · тяните точки (Ctrl+клик — выбрать несколько) или двигайте таймлайн`;
         }
       } else {
         singleCanvas.style.cursor = 'default';
@@ -2415,9 +2542,23 @@
     pmaChk.addEventListener('change', () => { state.pma = pmaChk.checked; markGridDirty(); });
     window.addEventListener('resize', markGridDirty);
     skinSelect.addEventListener('change', rebuildViews);
+    altPhaseBonesChk.addEventListener('change', () => {
+      state.showAltPhaseBones = altPhaseBonesChk.checked;
+      markGridDirty();
+    });
+    function stepSingleAnim(delta) {
+      const n = singleAnimSelect.options.length;
+      if (n <= 1) return;
+      const nextIdx = (singleAnimSelect.selectedIndex + delta + n) % n;
+      singleAnimSelect.selectedIndex = nextIdx;
+      singleAnimSelect.dispatchEvent(new Event('change'));
+    }
+    prevAnimBtn.addEventListener('click', () => stepSingleAnim(-1));
+    nextAnimBtn.addEventListener('click', () => stepSingleAnim(1));
     singleAnimSelect.addEventListener('change', () => {
       state.selectedAnim = singleAnimSelect.value;
       state.selectedWeightBone = null;
+      state.selectedHandles.clear();
       state.lastWeightsLegendSig = '';
       state.singleRunner = buildRunner(state.selectedAnim);
       syncTimelineUi(0);
@@ -2425,13 +2566,18 @@
         state.singleRunner.animState.apply(state.singleRunner.sk);
         state.singleRunner.sk.updateWorldTransform();
         const info = collectActiveRigAndBones(state.singleRunner.sk);
-        editInfo.textContent = `Риг: ${info.rigName} · тяните точки суставов или двигайте бегунок таймлайна`;
+        editInfo.textContent = `Риг: ${info.rigName} · тяните точки (Ctrl+клик — выбрать несколько) или двигайте таймлайн`;
       }
     });
 
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
         if (e.target !== timelineRange) return;
+      }
+      if (e.key === 'Escape' && state.selectedHandles.size > 0) {
+        state.selectedHandles.clear();
+        editInfo.textContent = 'Выделение точек снято';
+        return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && state.editBones) {
         e.preventDefault();
@@ -2446,6 +2592,16 @@
         }
       }
       if (state.mode === 'single' && state.singleRunner) {
+        if (e.key === '[' || e.key === 'х' || e.key === 'Х') {
+          e.preventDefault();
+          stepSingleAnim(-1);
+          return;
+        }
+        if (e.key === ']' || e.key === 'ъ' || e.key === 'Ъ') {
+          e.preventDefault();
+          stepSingleAnim(1);
+          return;
+        }
         if (e.code === 'Space') {
           e.preventDefault();
           if (!state.playing) ensurePlayableAnimForSingle();
@@ -2456,9 +2612,8 @@
           if (!ensurePlayableAnimForSingle()) return;
           state.playing = false;
           playBtn.textContent = 'Играть';
-          const entry = state.singleRunner.animState.getCurrent(0);
-          if (!entry || !entry.animation || entry.animation.duration <= 0) return;
-          const dur = entry.animation.duration;
+          const dur = getRunnerDuration(state.singleRunner);
+          if (dur <= 0) return;
           const step = e.shiftKey ? 0.1 : (1 / 30);
           const cur = Number(timelineRange.value) * dur;
           seekSingleRunner(cur + (e.key === 'ArrowRight' ? step : -step));
@@ -2475,9 +2630,8 @@
       state.playing = false;
       playBtn.textContent = 'Играть';
       if (!ensurePlayableAnimForSingle()) return;
-      const entry = state.singleRunner.animState.getCurrent(0);
-      if (!entry || !entry.animation) return;
-      const dur = entry.animation.duration || 0;
+      const dur = getRunnerDuration(state.singleRunner);
+      if (dur <= 0) return;
       seekSingleRunner(targetRatio * dur);
     });
 
@@ -2489,10 +2643,65 @@
     }, { passive: false });
 
     let draggingPan = false, lastX = 0, lastY = 0;
+    let panStartX = 0, panStartY = 0, panMoved = false;
+    let pendingCtrlHandle = null;
 
     function getCanvasMousePos(e) {
       const rect = singleCanvas.getBoundingClientRect();
       return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function updateSelectedHandlesInfo() {
+      const count = state.selectedHandles.size;
+      if (count > 0) {
+        editInfo.textContent = `Выбрано точек: ${count} · тяните любую выбранную точку (Ctrl+клик — добавить/снять, Esc — сбросить)`;
+      } else {
+        editInfo.textContent = 'Выделение точек снято';
+      }
+    }
+
+    function startDragHandles(skeleton, primaryHit, startScreenPos, handlesToDrag) {
+      ensureRigSnapshot(skeleton);
+      pushUndoSnapshot(primaryHit.rigName);
+      const cam = getCameraTransform(singleCanvas, state.bounds, state.camZoom, state.camPanX, state.camPanY);
+      const startWp = screenToWorld(startScreenPos.x, startScreenPos.y, cam);
+      const rigMap = state.boneEdits[primaryHit.rigName] || {};
+
+      const seen = new Set();
+      const dragItems = [];
+      for (const h of handlesToDrag) {
+        if (h.rigName !== primaryHit.rigName) continue;
+        for (const bind of h.bindings) {
+          const bk = `${bind.boneName}::${bind.kind}`;
+          if (seen.has(bk)) continue;
+          seen.add(bk);
+          const entry = rigMap[bind.boneName];
+          if (!entry) continue;
+          const pt = bind.kind === 'start' ? entry.start : entry.end;
+          if (!pt) continue;
+          dragItems.push({
+            boneName: bind.boneName,
+            kind: bind.kind,
+            origLx: pt[0],
+            origLy: pt[1],
+          });
+        }
+      }
+
+      state.dragHandle = {
+        ...primaryHit,
+        startWpX: startWp.x,
+        startWpY: startWp.y,
+        handleCount: handlesToDrag.length,
+        dragItems,
+      };
+      state.hoveredSegment = null;
+      singleCanvas.style.cursor = 'grabbing';
+      if (handlesToDrag.length > 1) {
+        editInfo.textContent = `Перемещение ${handlesToDrag.length} точек · тяните мышью (Esc — сбросить выбор)`;
+      } else {
+        editInfo.textContent = `${primaryHit.primaryBone} (${primaryHit.type === 'joint' ? 'сустав' : 'конец'}): [${round1(primaryHit.lx)}, ${round1(primaryHit.ly)}]`;
+      }
     }
 
     singleCanvas.addEventListener('mousedown', (e) => {
@@ -2512,12 +2721,23 @@
         }
         const hit = hitTestHandle(state.singleRunner.sk, singleCanvas, pos.x, pos.y);
         if (hit) {
-          ensureRigSnapshot(state.singleRunner.sk);
-          pushUndoSnapshot(hit.rigName);
-          state.dragHandle = hit;
-          state.hoveredSegment = null;
-          singleCanvas.style.cursor = 'grabbing';
-          editInfo.textContent = `${hit.primaryBone} (${hit.type === 'joint' ? 'сустав' : 'конец'}): [${round1(hit.lx)}, ${round1(hit.ly)}]`;
+          const key = getHandleKey(hit);
+          if (e.ctrlKey || e.metaKey) {
+            const wasSelected = state.selectedHandles.has(key);
+            if (!wasSelected) {
+              state.selectedHandles.add(key);
+            }
+            pendingCtrlHandle = { hit, key, wasSelected, startX: pos.x, startY: pos.y };
+            updateSelectedHandlesInfo();
+            return;
+          }
+          if (state.selectedHandles.has(key) && state.selectedHandles.size > 1) {
+            const selectedList = getSelectedHandlesForSkeleton(state.singleRunner.sk);
+            startDragHandles(state.singleRunner.sk, hit, pos, selectedList.length > 1 ? selectedList : [hit]);
+          } else {
+            state.selectedHandles.clear();
+            startDragHandles(state.singleRunner.sk, hit, pos, [hit]);
+          }
           return;
         }
         if (seg && seg.onDelete) {
@@ -2530,8 +2750,9 @@
         }
       }
       draggingPan = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
+      panStartX = lastX = e.clientX;
+      panStartY = lastY = e.clientY;
+      panMoved = false;
       singleCanvas.style.cursor = 'move';
     });
 
@@ -2555,46 +2776,99 @@
       }
     });
 
-    window.addEventListener('mouseup', () => {
+    window.addEventListener('mouseup', (e) => {
+      if (pendingCtrlHandle) {
+        if (pendingCtrlHandle.wasSelected) {
+          state.selectedHandles.delete(pendingCtrlHandle.key);
+        }
+        updateSelectedHandlesInfo();
+        pendingCtrlHandle = null;
+      }
       if (state.dragHandle) {
         state.dragHandle = null;
         saveEditsToStorage();
         singleCanvas.style.cursor = state.hoveredHandle ? 'grab' : 'default';
       }
       if (draggingPan) {
+        if (!panMoved && !(e.ctrlKey || e.metaKey) && state.selectedHandles.size > 0) {
+          state.selectedHandles.clear();
+          updateSelectedHandlesInfo();
+        }
         draggingPan = false;
         singleCanvas.style.cursor = 'default';
       }
     });
 
     window.addEventListener('mousemove', (e) => {
+      if (pendingCtrlHandle && state.singleRunner) {
+        const pos = getCanvasMousePos(e);
+        if (Math.hypot(pos.x - pendingCtrlHandle.startX, pos.y - pendingCtrlHandle.startY) >= 4) {
+          const selectedList = getSelectedHandlesForSkeleton(state.singleRunner.sk);
+          startDragHandles(
+            state.singleRunner.sk,
+            pendingCtrlHandle.hit,
+            { x: pendingCtrlHandle.startX, y: pendingCtrlHandle.startY },
+            selectedList.length > 0 ? selectedList : [pendingCtrlHandle.hit]
+          );
+          pendingCtrlHandle = null;
+        } else {
+          return;
+        }
+      }
+
       if (state.dragHandle && state.singleRunner) {
         const pos = getCanvasMousePos(e);
         const cam = getCameraTransform(singleCanvas, state.bounds, state.camZoom, state.camPanX, state.camPanY);
         const wp = screenToWorld(pos.x, pos.y, cam);
-        const lx = round1(wp.x - state.dragHandle.rigX);
-        const ly = round1(wp.y - state.dragHandle.rigY);
         const rigMap = state.boneEdits[state.dragHandle.rigName];
-        if (rigMap) {
-          for (const bind of state.dragHandle.bindings) {
-            const entry = rigMap[bind.boneName];
-            if (!entry) continue;
-            if (bind.kind === 'start') {
-              entry.start = [lx, ly];
-            } else if (bind.kind === 'end' && entry.end) {
-              entry.end = [lx, ly];
+        if (state.dragHandle.handleCount > 1) {
+          const dx = wp.x - state.dragHandle.startWpX;
+          const dy = wp.y - state.dragHandle.startWpY;
+          if (rigMap && state.dragHandle.dragItems) {
+            for (const item of state.dragHandle.dragItems) {
+              const entry = rigMap[item.boneName];
+              if (!entry) continue;
+              const nx = round1(item.origLx + dx);
+              const ny = round1(item.origLy + dy);
+              if (item.kind === 'start') {
+                entry.start = [nx, ny];
+              } else if (item.kind === 'end' && entry.end) {
+                entry.end = [nx, ny];
+              }
             }
           }
+          state.dragHandle.wx = wp.x;
+          state.dragHandle.wy = wp.y;
+          state.dragHandle.lx = round1(wp.x - state.dragHandle.rigX);
+          state.dragHandle.ly = round1(wp.y - state.dragHandle.rigY);
+          editInfo.textContent = `Перемещение ${state.dragHandle.handleCount} точек: Δ[${round1(dx)}, ${round1(dy)}]`;
+        } else {
+          const lx = round1(wp.x - state.dragHandle.rigX);
+          const ly = round1(wp.y - state.dragHandle.rigY);
+          if (rigMap) {
+            for (const bind of state.dragHandle.bindings) {
+              const entry = rigMap[bind.boneName];
+              if (!entry) continue;
+              if (bind.kind === 'start') {
+                entry.start = [lx, ly];
+              } else if (bind.kind === 'end' && entry.end) {
+                entry.end = [lx, ly];
+              }
+            }
+          }
+          state.dragHandle.wx = wp.x;
+          state.dragHandle.wy = wp.y;
+          state.dragHandle.lx = lx;
+          state.dragHandle.ly = ly;
+          editInfo.textContent = `${state.dragHandle.primaryBone} (${state.dragHandle.type === 'joint' ? 'сустав' : 'конец'}): [${lx}, ${ly}]`;
         }
-        state.dragHandle.wx = wp.x;
-        state.dragHandle.wy = wp.y;
-        state.dragHandle.lx = lx;
-        state.dragHandle.ly = ly;
-        editInfo.textContent = `${state.dragHandle.primaryBone} (${state.dragHandle.type === 'joint' ? 'сустав' : 'конец'}): [${lx}, ${ly}]`;
         return;
       }
 
       if (draggingPan) {
+        if (!panMoved && Math.hypot(e.clientX - panStartX, e.clientY - panStartY) >= 4) {
+          panMoved = true;
+        }
         state.camPanX += e.clientX - lastX;
         state.camPanY += e.clientY - lastY;
         lastX = e.clientX;
@@ -2646,9 +2920,7 @@
         if (state.mode === 'grid') {
           for (const c of state.cards) {
             if (c.hovered && dt > 0 && c.duration > 0) {
-              c.runner.animState.update(dt);
-              c.runner.animState.apply(c.runner.sk);
-              c.runner.sk.updateWorldTransform();
+              advanceRunner(c.runner, dt);
               renderSkeleton(c.ctx, c.canvas, c.runner.sk, state.bounds);
               c.needsDraw = false;
             } else if (c.needsDraw && c.canvas.clientWidth > 0 && c.canvas.clientHeight > 0) {
@@ -2659,9 +2931,7 @@
         } else if (state.singleRunner) {
           const r = state.singleRunner;
           if (dt > 0) {
-            r.animState.update(dt);
-            r.animState.apply(r.sk);
-            r.sk.updateWorldTransform();
+            advanceRunner(r, dt);
             if (!state.isScrubbing) {
               syncTimelineUi();
             }
